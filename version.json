@@ -1,7 +1,7 @@
 {
   "latest": "1.0.45",
-  "app_latest": "1.0.48",
-  "note": "Better answers to long questions and follow-ups, and better sound on laptop speakers. Get a free report if you share an interview as text.",
+  "app_latest": "1.0.55",
+  "note": "Testing alone? Before your call starts, the app now answers the questions you ask into your mic. If your main AI key stops working, a backup key takes over.",
   "url": "https://interviewsarthi.com/#download",
   "products": {
     "prep": {
