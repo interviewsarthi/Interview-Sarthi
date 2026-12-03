@@ -148,6 +148,7 @@ body.interview #app { max-width: 900px; padding-top: max(8px, env(safe-area-inse
 .testlogin[hidden] { display: none; }
 .acct-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .acct-card[hidden] { display: none; }
+.acct-top [hidden] { display: none; }
 .acct-card p { margin: 0; }
 .acct-name { font-weight: 700; font-size: 17px; }
 .acct-line { color: var(--muted); font-size: 15px; line-height: 1.45; }

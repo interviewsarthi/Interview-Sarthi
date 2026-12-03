@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261123-login">
+  <link rel="stylesheet" href="./app.css?v=20261203-pass">
 </head>
 <body>
 <main id="app">
@@ -130,6 +130,11 @@
 
   <!-- Ready -->
   <section id="s-ready" class="screen" hidden>
+    <div class="acct-top">
+      <button class="link" id="ready-logout" hidden>Log out</button>
+      <button class="link" id="ready-login" hidden>Log in</button>
+      <button class="btn tiny" id="ready-signup" hidden>Sign up</button>
+    </div>
     <img class="mark" src="/assets/mark.svg" alt="" width="40" height="40">
     <h1>Ready when you are</h1>
     <div class="acct-card" id="acct-card" hidden>
@@ -146,7 +151,7 @@
     <p class="allow" id="allow"></p>
     <button class="btn primary big" id="start">Start listening</button>
     <p class="notice" id="start-notice" hidden></p>
-    <div class="row-links"><button class="link" id="edit-setup">Change setup</button><a class="link" href="/phone/#pricing" id="buy-link" hidden>Get a pass</a><button class="link" id="logout" hidden>Log out</button></div>
+    <div class="row-links"><button class="link" id="edit-setup">Change setup</button><button class="link" id="have-pass" hidden>I have a pass</button><a class="link" href="/phone/#pricing" id="buy-link" hidden>Get a pass</a><button class="link" id="logout" hidden>Log out</button></div>
   </section>
 
   <!-- Listening: made for a glance at a phone under the webcam -->
@@ -195,11 +200,12 @@
     <h1 id="end-title">Interview ended</h1>
     <p class="lede" id="end-text"></p>
     <a class="btn primary" href="/phone/#pricing" id="end-buy" hidden>Get a pass</a>
+    <button class="btn" id="end-pass" hidden>I have a pass</button>
     <button class="btn" id="end-again">Back to start</button>
     <div class="end-list" id="end-list"></div>
   </section>
 
 </main>
-<script type="module" src="./app.js?v=20261128-tag"></script>
+<script type="module" src="./app.js?v=20261203-pass"></script>
 </body>
 </html>

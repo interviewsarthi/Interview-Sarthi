@@ -27,7 +27,12 @@ const S = { live: null, mic: null, wake: null, allowance: null, tick: null, prev
 
 // ── setup ────────────────────────────────────────────────────────────────────────────────────────────────────────
 $("go-trial").onclick = () => { saveSetup({ trial: true }); S.prevKeyScreen = "s-start"; showGemini(); track("liveweb_trial_pick"); };
-$("go-pass").onclick = () => { $("lic").value = loadSetup().licenseKey || ""; show("s-key"); $("lic").focus(); };
+function showPassKey() { $("lic").value = loadSetup().licenseKey || ""; notice("lic-notice", ""); show("s-key"); $("lic").focus(); }
+$("go-pass").onclick = showPassKey;
+$("have-pass").onclick = () => { showPassKey(); track("liveweb_pass_from_trial", { where: "ready" }); };
+$("end-pass").onclick = () => { showPassKey(); track("liveweb_pass_from_trial", { where: "ended" }); };
+$("ready-login").onclick = () => showLogin("login");
+$("ready-signup").onclick = () => showLogin("signup");
 for (const b of document.querySelectorAll("[data-back]")) b.onclick = () => show(b.dataset.back);
 $("gem-back").onclick = () => show(S.prevKeyScreen);
 
@@ -37,8 +42,21 @@ $("lic-next").onclick = () => {
   notice("lic-notice", "");
   saveSetup({ licenseKey: key, trial: false });
   S.prevKeyScreen = "s-key";
+  if (setupComplete(loadSetup())) return showReady();   // a trial phone already has the key and resume: straight to Start
   showGemini();
 };
+
+/* A link with the pass key in it (#pass=IS-...) sets the pass on this phone. The part after # never reaches a server. */
+function passFromLink() {
+  const m = /(?:^#|&)pass=([A-Za-z0-9-]+)/.exec(location.hash || "");
+  if (!m) return false;
+  const key = decodeURIComponent(m[1]).trim().toUpperCase();
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) { /* old browser */ }
+  if (!/^IS-[A-Z0-9-]{8,}$/.test(key)) return false;
+  saveSetup({ licenseKey: key, trial: false });
+  track("liveweb_pass_link");
+  return true;
+}
 
 function showGemini() { $("gem").value = loadSetup().geminiKey || ""; show("s-gemini"); }
 
@@ -170,6 +188,7 @@ function paintAcctBar() {
 }
 function doLogout() { logOutHere(); track("liveweb_logout"); show("s-start"); }
 $("logout").onclick = doLogout;
+$("ready-logout").onclick = doLogout;
 $("logout-top").onclick = doLogout;
 $("delete-saved").onclick = async () => {
   if (!confirm("Delete your saved resume, job description, own examples, answer choices and Gemini key from your account? Your pass stays. This phone will be logged out.")) return;
@@ -201,7 +220,7 @@ function showReady() {
   $("allow").textContent = pass;
   $("allow").hidden = on;
   $("acct-card").hidden = !on;
-  $("logout").hidden = !on;
+  $("logout").hidden = true;   // Log out sits in the top bar
   if (on) {
     $("acct-name").textContent = s.name || acc.name || acc.email || "Logged in";
     $("acct-pass").textContent = pass.replace(/\.$/, "");
@@ -209,6 +228,10 @@ function showReady() {
     $("acct-style").textContent = "Answers: " + styleWords(s);
   }
   $("buy-link").hidden = !s.trial;
+  $("have-pass").hidden = !s.trial;
+  $("ready-login").hidden = on;
+  $("ready-signup").hidden = on;
+  $("ready-logout").hidden = !on;
   notice("start-notice", "");
   show("s-ready");
 }
@@ -231,7 +254,7 @@ $("start").onclick = async () => {
   $("start").disabled = false;
   if (!r.ok) {
     await stopAll();
-    if (r.reason === "trial_over") { $("buy-link").hidden = false; }
+    if (r.reason === "trial_over") { $("buy-link").hidden = false; $("have-pass").hidden = false; }
     return notice("start-notice", reasonText(r.reason), "bad");
   }
   notice("start-notice", "");
@@ -447,6 +470,7 @@ function ended(reason) {
   $("end-title").textContent = free ? "Your free minutes are up" : reason === "stopped" ? "Interview ended" : "Listening stopped";
   $("end-text").textContent = reason === "stopped" ? "Good luck! Your answers from this interview are below until you leave this page." : reasonText(reason);
   $("end-buy").hidden = !(free || reason === "pass_ended");
+  $("end-pass").hidden = !free;
   $("end-list").innerHTML = (S.cards || []).length ? `<h3>Answers from this interview</h3>${earlierHtml(S.cards)}` : "";
   show("s-ended");
   track("liveweb_end", { reason });
@@ -492,10 +516,11 @@ async function flushLog(live) {
 
 // ── first screen ─────────────────────────────────────────────────────────────────────────────────────────────────
 (async function boot() {
+  const fromLink = passFromLink();
   if (!isPhoneOrTablet()) { show("s-gate"); track("liveweb_gate"); return; }
   const s = loadSetup();
   track("liveweb_open", { logged_in: loggedIn() });
-  if (!loggedIn()) return setupComplete(s) ? showReady() : show("s-start");
+  if (!loggedIn()) return setupComplete(s) ? showReady() : fromLink ? route() : show("s-start");
   // logged in: show what this phone has at once, then bring the account up to date (time left, things saved elsewhere)
   if (setupComplete(s)) showReady(); else { show("s-start"); $("acct-who").hidden = false; $("acct-who").textContent = "Loading your account…"; }
   const at = shows;
