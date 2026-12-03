@@ -57,6 +57,7 @@ function passFromLink() {
   track("liveweb_pass_link");
   return true;
 }
+window.addEventListener("hashchange", () => { if (passFromLink() && !S.live) route(); });   // link opened in a tab already on this page
 
 function showGemini() { $("gem").value = loadSetup().geminiKey || ""; show("s-gemini"); }
 
