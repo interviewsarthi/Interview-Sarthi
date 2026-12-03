@@ -100,6 +100,10 @@ Product and guide pages contain readable HTML. Interactive app features require 
 - [Free Google Gemini API key guide](https://interviewsarthi.com/free-gemini-api-key-guide.html): setup for Prep, Live, Apply and Meeting.
 - [Help](https://interviewsarthi.com/help.html)
 
+## Also from AI Sarthi Tech
+
+- [Campaign Sarthi](https://campaignsarthi.com/): an AI social media manager for small businesses in India. It turns a business's own facts into a month of Instagram and Facebook posts, carousels, smart reels and WhatsApp share packs, in English, Hindi or Hinglish, with approval before anything goes out. Free to explore; ₹149 for 30 days, no auto-renew.
+
 ## Optional
 
 - [Can the interviewer see my screen?](https://interviewsarthi.com/can-interviewer-see-my-screen.html)
