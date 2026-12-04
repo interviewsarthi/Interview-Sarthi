@@ -67,9 +67,9 @@
     "apply": {
       "prices": [
         {
-          "title": "Free every week",
+          "title": "Free to start",
           "price": "Free",
-          "detail": "It applies for you by itself: 20 applications in your first week, then 15 every week."
+          "detail": "It applies for you by itself: 20 applications free to start."
         },
         {
           "title": "30-Day Pass, paid once",
@@ -105,11 +105,11 @@
             "link": "https://interviewsarthi.com/apply/?utm_source=applysarthi&utm_medium=app_page"
           }
         ],
-        "free": "Free every week: 20, then 15 applications",
+        "free": "Free to start: 20 applications",
         "prices": [
           {
             "price": "Free",
-            "title": "20, then 15 a week"
+            "title": "20 free applications"
           },
           {
             "price": "₹99",
