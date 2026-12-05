@@ -52,13 +52,13 @@
           "@type": "Offer",
           "price": "149",
           "priceCurrency": "INR",
-          "description": "2-Day Pass: one-time payment, unlimited interviews for 2 days from activation, 1 device."
+          "description": "2-Day Pass: one-time payment, unlimited interviews for 2 days from activation, 1 device. Never renews; 7-day money-back on a first pass."
         },
         {
           "@type": "Offer",
           "price": "299",
           "priceCurrency": "INR",
-          "description": "1-Month Pass: one-time payment, unlimited interviews for a month (30 days), 2 devices."
+          "description": "1-Month Pass: one-time payment, unlimited interviews for a month (30 days), 2 devices. Never renews; 7-day money-back on a first pass."
         }
       ],
       "@id": "https://interviewsarthi.com/#software",
@@ -888,6 +888,20 @@
       color: var(--muted);
       font-size: 13px;
       margin-bottom: 18px
+    }
+
+    .plan .shape {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink, #14233f);
+      margin: 0 0 6px
+    }
+
+    .plan .guarantee {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center
     }
 
     .plan ul {
@@ -2299,6 +2313,7 @@
         </div>
         <div class="plan rv">
           <h3>2-Day Pass</h3>
+          <p class="shape" data-intl="One round this week: $9.99 for 2 days">One round this week: ₹149 for 2 days</p>
           <div class="amt" data-intl="$9.99 &lt;small&gt;one-time&lt;/small&gt;">₹149 <small>one-time</small></div>
           <div class="per" data-intl="2 days · $5 a day · 1 device · card">2 days · ₹75 a day · 1 device · UPI</div>
           <ul>
@@ -2317,9 +2332,11 @@
           </ul>
           <a class="cta ghost"
             href="https://license.interviewsarthi.com/buy?plan=2d">Buy 2-Day Pass</a>
+          <p class="guarantee">7-day money-back on your first pass, even if you used it.</p>
         </div>
         <div class="plan best rv"><span class="badge">Best value</span>
           <h3>1-Month Pass</h3>
+          <p class="shape" data-intl="Notice period or hiring season: $29.99 for 30 days, unlimited, never renews">Notice period or hiring season: ₹299 for 30 days, unlimited, never renews</p>
           <div class="amt" data-intl="$29.99 &lt;small&gt;one-time&lt;/small&gt;">₹299 <small>one-time</small></div>
           <div class="per" data-intl="30 days · $1 a day · 2 devices">30 days · ₹10 a day · 2 devices</div>
           <ul>
@@ -2338,12 +2355,13 @@
           </ul>
           <a class="cta"
             href="https://license.interviewsarthi.com/buy?plan=30d">Buy 1-Month Pass</a>
+          <p class="guarantee">7-day money-back on your first pass, even if you used it.</p>
         </div>
       </div>
       <p class="region">In India, ₹299 buys 30 days of unlimited live interview help on two computers, paid once, with no subscription and no per-minute credits. That costs less than a month of every international AI interview assistant we compared, such as Final Round AI, LockedIn AI, Cluely and Parakeet AI (<a href="/best-ai-interview-assistant-india.html#unlimited-price">see the comparison, checked 12 November 2026</a>).</p>
       <p class="region">International passes: unlimited use for $9.99 (2 days) or $29.99 (30 days), billed in USD. <a href="/live/international.html">International setup and plans</a></p>
       <p class="region">Prices for <b id="regionname">India</b> · <a href="#pricing" id="regionswap">Outside India? See prices in $</a></p>
-      <p class="refer"><b>First pass: 7-day money-back, no questions asked.</b> Nothing renews. Nothing is charged again. The AI uses your own Gemini key. Free-tier limits and any paid Google usage are separate.</p>
+      <p class="refer"><b>First pass: 7-day money-back, even if you used it.</b> One-time payment. Nothing renews. Nothing is charged again. The AI uses your own Gemini key. Free-tier limits and any paid Google usage are separate.</p>
       <p class="ask">Not sure which pass, or whether it works on your setup? Ask before you pay: <a
           href="mailto:support@interviewsarthi.com" id="askmail">support@interviewsarthi.com</a><span class="copied"
           id="askcopied" hidden>copied</span>, answered the same day by the person who built it.</p>
@@ -2784,7 +2802,7 @@
       </details>
       <details class="rv">
         <summary>What if it does not work for me?</summary>
-        <p>Your first pass has a 7-day money-back guarantee, no questions asked. Email
+        <p>Your first pass has a 7-day money-back guarantee, even if you used it. Email
           <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a> from the address you paid with,
           and you get the full amount back. <a href="/refunds.html">Refund policy</a>.</p>
       </details>
