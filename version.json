@@ -1,7 +1,7 @@
 {
   "latest": "1.0.45",
-  "app_latest": "1.0.55",
-  "note": "Testing alone? Before your call starts, the app now answers the questions you ask into your mic. If your main AI key stops working, a backup key takes over.",
+  "app_latest": "1.0.56",
+  "note": "Use Live on your phone by scanning a QR code. Add the job description and your own example answers from a file. Your answer now stays on screen, and you get a short debrief after each interview.",
   "url": "https://interviewsarthi.com/#download",
   "products": {
     "prep": {
