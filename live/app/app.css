@@ -155,3 +155,23 @@ body.interview #app { max-width: 900px; padding-top: max(8px, env(safe-area-inse
 .acct-line:empty { display: none; }
 .row-links { flex-wrap: wrap; gap: 8px 18px; }
 .danger-link { color: var(--rose); font-size: 14px; margin-top: 10px; }
+
+/* a setup handed over from the Windows app */
+.handoff { margin: 0 0 14px; padding: 14px 16px; border-radius: 16px; background: var(--ok-wash); border: 1px solid var(--line); }
+.handoff[hidden], .handoff [hidden] { display: none; }
+.handoff p { margin: 0; }
+.handoff-title { font-weight: 700; font-size: 17px; color: var(--green); }
+.handoff-text { margin-top: 4px !important; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.handoff.bad { background: var(--bad-wash); }
+.handoff.bad .handoff-title { color: var(--rose); }
+.handoff.wait { background: var(--card); }
+.handoff.wait .handoff-title { color: var(--ink); }
+/* public review sites, after an interview */
+.review-wrap[hidden] { display: none; }
+.review-ask { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.review-ask h3 { margin: 0; font-size: 17px; }
+.review-ask p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.review-ask .review-hint { color: var(--dim); font-size: 14px; }
+.review-sites { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.review-sites .btn { min-height: 44px; font-size: 15px; padding: 10px 16px; }
+.review-close { appearance: none; background: none; border: 0; color: var(--dim); font: inherit; font-size: 14px; padding: 4px 0; cursor: pointer; align-self: flex-start; }

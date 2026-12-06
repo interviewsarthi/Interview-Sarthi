@@ -1,4 +1,4 @@
-/* Live Sarthi on the phone: reading the resume. */
+/* Live Sarthi on the phone: reading the resume, and a job description from a file. */
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
 const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
@@ -49,13 +49,13 @@ function prompt(withText) {
 Today is ${today}: a job dated to 'present' runs until ${today}.`;
 }
 
-async function gemini(key, parts, maxTokens) {
+async function gemini(key, parts, maxTokens, system = SYSTEM) {
   let last = "google";
   for (const model of MODELS) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST", headers: { "content-type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: "user", parts }],
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts }],
           generationConfig: { temperature: 0, maxOutputTokens: maxTokens, responseMimeType: "application/json" } }),
       });
       if (r.status === 400 || r.status === 401 || r.status === 403) { last = "gemini_key"; break; }
@@ -83,22 +83,102 @@ const toB64 = async (file) => {
   return btoa(s);
 };
 
-/** A chosen file (PDF, photo or text) -> { text, name, field, level, terms }. Throws with .reason. */
+// ── any chosen file: what it is, and the text it holds ─────────────────────────────────────────────────────────
+const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const fail = (reason) => Object.assign(new Error(reason), { reason });
+
+/** "pdf" | "image" | "text" | "docx" | "" (a kind this app can't read). */
+export function fileKind(file) {
+  const nm = (file.name || "").toLowerCase(), type = file.type || "";
+  if (nm.endsWith(".pdf") || type === "application/pdf") return "pdf";
+  if (nm.endsWith(".docx") || type === DOCX_TYPE) return "docx";
+  if (/^image\//.test(type) || /\.(jpe?g|png|webp|heic)$/.test(nm)) return "image";
+  if (/\.(txt|md|text)$/.test(nm) || /^text\//.test(type)) return "text";
+  return "";
+}
+
+/** The text read on this phone alone: a text file, a Word file, or a PDF's own text. "" when there is none (a photo,
+ * a scanned PDF). Throws "word_unreadable" when a Word file can't be opened. */
+async function localText(file, kind) {
+  if (kind === "text") return tidy(await file.text());
+  if (kind === "docx") { try { return tidy(await docxText(file)); } catch (_) { throw fail("word_unreadable"); } }
+  if (kind === "pdf") { try { return await pdfText(file); } catch (_) { return ""; } }
+  return "";
+}
+
+/** A photo or a scanned PDF, for Gemini to read. */
+async function filePart(file, kind) {
+  const mime = kind === "pdf" ? "application/pdf" : (file.type && file.type !== "image/heic" ? file.type : "image/jpeg");
+  return { inlineData: { mimeType: mime, data: await toB64(file) } };
+}
+
+/* A Word file (.docx) is a zip archive; its text is in word/document.xml. Read with the browser's own unzip. */
+export async function docxText(file) {
+  const xml = await zipEntry(await file.arrayBuffer(), "word/document.xml");
+  if (xml === null) throw new Error("not a Word file");
+  return docxXmlText(xml);
+}
+
+async function zipEntry(buf, wanted) {
+  const v = new DataView(buf), dec = new TextDecoder();
+  let end = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 22 - 65535); i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
+  if (end < 0) throw new Error("not a zip");
+  let p = v.getUint32(end + 16, true);
+  for (let n = v.getUint16(end + 10, true); n > 0; n--) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("bad zip");
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+    const nameLen = v.getUint16(p + 28, true), extraLen = v.getUint16(p + 30, true), noteLen = v.getUint16(p + 32, true);
+    const local = v.getUint32(p + 42, true);
+    if (dec.decode(new Uint8Array(buf, p + 46, nameLen)) === wanted) {
+      const data = new Uint8Array(buf, local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true), size);
+      if (method === 0) return dec.decode(data);
+      if (method !== 8) throw new Error("unknown packing");
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }
+    p += 46 + nameLen + extraLen + noteLen;
+  }
+  return null;
+}
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+export function docxXmlText(xml) {
+  return String(xml).replace(/[\r\n]+/g, "")
+    .replace(/<w:(instrText|delText)\b[^>]*>[\s\S]*?<\/w:\1>/g, "")
+    .replace(/<w:tab\/>/g, "\t").replace(/<w:(br|cr)\b[^>]*\/>/g, "\n").replace(/<\/w:p>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => e[0] === "#"
+      ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENTITIES[e.toLowerCase()]);
+}
+
+/** A chosen file (PDF, Word, photo or text) -> { text, name, field, level, terms }. Throws with .reason. */
 export async function readCvFile(file, key) {
-  if (file.size > MAX_FILE) throw Object.assign(new Error("too big"), { reason: "cv_too_big" });
-  const nm = (file.name || "").toLowerCase();
-  const isPdf = nm.endsWith(".pdf") || file.type === "application/pdf";
-  const isImage = /^image\//.test(file.type || "") || /\.(jpe?g|png|webp|heic)$/.test(nm);
-  const isText = /\.(txt|md|text)$/.test(nm) || /^text\//.test(file.type || "");
-  if (!isPdf && !isImage && !isText) throw Object.assign(new Error("type"), { reason: "cv_type" });
-  let text = "";
-  if (isText) text = tidy(await file.text());
-  else if (isPdf) { try { text = await pdfText(file); } catch (_) { text = ""; } }
-  if (text.length > 200) return clean(await gemini(key, [{ text: prompt(false) + "\n\nCV:\n" + text }], 3000), text);
-  const mime = isPdf ? "application/pdf" : (file.type && file.type !== "image/heic" ? file.type : "image/jpeg");
-  const meta = await gemini(key, [{ inlineData: { mimeType: mime, data: await toB64(file) } }, { text: prompt(true) }], 8000);
-  if (!String(meta.text || "").trim()) throw Object.assign(new Error("unreadable"), { reason: "cv_unreadable" });
+  if (file.size > MAX_FILE) throw fail("cv_too_big");
+  const kind = fileKind(file);
+  if (!kind) throw fail("cv_type");
+  const text = await localText(file, kind);
+  if (text.length > 200 || (kind === "docx" && text)) return clean(await gemini(key, [{ text: prompt(false) + "\n\nCV:\n" + text }], 3000), text);
+  if (kind === "docx") throw fail("cv_unreadable");
+  const meta = await gemini(key, [await filePart(file, kind), { text: prompt(true) }], 8000);
+  if (!String(meta.text || "").trim()) throw fail("cv_unreadable");
   return clean(meta, meta.text);
+}
+
+const JD_MAX = 20000;
+const JD_SYSTEM = "You copy the text of a job post for a job interview assistant. Keep every word as written. Never add, " +
+  "shorten or summarise anything. Reply with JSON only.";
+const JD_PROMPT = 'Return JSON with exactly this shape: {"text": "every word of the job post as plain text, in reading order, one line per line"}';
+
+/** A job description from a file (PDF, Word, photo or text) -> its text. A photo or a scanned PDF is read by Gemini
+ * with the person's key, like a resume. Throws with .reason. */
+export async function readJdFile(file, key) {
+  if (file.size > MAX_FILE) throw fail("jd_too_big");
+  const kind = fileKind(file);
+  if (!kind) throw fail("jd_type");
+  let text = await localText(file, kind);
+  if (!text && (kind === "pdf" || kind === "image")) text = tidy(String((await gemini(key, [await filePart(file, kind), { text: JD_PROMPT }], 8000, JD_SYSTEM)).text || ""));
+  if (!text) throw fail("jd_unreadable");
+  return text.slice(0, JD_MAX);
 }
 
 /** Pasted CV text -> the same shape. */

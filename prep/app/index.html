@@ -96,6 +96,11 @@
     .prestart li:first-child{border-top:0}
     .prestart .pill{background:var(--dark-ink);color:var(--dark)}
     /* report */
+    .review-wrap{margin-top:22px}.review-wrap[hidden]{display:none}
+    .review-ask{display:grid;gap:8px;padding:18px 20px;border-radius:var(--r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+    .review-ask h3{margin:0;font-size:19px}.review-ask p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+    .review-sites{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+    .review-close{appearance:none;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;justify-self:start;text-decoration:underline}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:700px){.two{grid-template-columns:1fr}}
     .stack{display:grid;gap:16px}
     .writing{text-align:center;padding:60px 20px}
@@ -427,6 +432,7 @@
       <button class="pill" id="again">Practise again</button>
       <button class="pill ghost" id="download">Download report</button>
     </div>
+    <div class="review-wrap" id="review-ask" hidden></div>
     <p class="muted" style="margin-top:22px;font-size:14.5px">Real interview coming up? <a href="/live/" target="_blank">Live Sarthi</a> gives you live help on the call itself. Still looking? <a href="/apply/" target="_blank">ApplySarthi</a> finds jobs that match your CV and fills the application for you.</p>
   </section>
 
@@ -455,7 +461,7 @@
   <footer class="site" style="margin-top:30px">Prep Sarthi is part of <a href="/">Interview Sarthi</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a></footer>
 </div>
 <script src="/assets/analytics.js" defer></script>
-<script type="module" src="./app.js?v=20261107-usage"></script>
+<script type="module" src="./app.js?v=20261203-reviews"></script>
 <script type="module" src="./progress-view.js?v=20261101-flow7"></script>
 <script type="module" src="./support-view.js?v=20261021-prephelp"></script>
 </body>

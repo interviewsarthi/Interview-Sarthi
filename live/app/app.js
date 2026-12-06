@@ -1,17 +1,19 @@
 /* Live Sarthi on the phone: the screens. */
 
 import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.js?v=20261123-login";
-import { readCvFile, readCvText, checkKey } from "./cv.js?v=20261123-follow";
+import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261203-handoff";
 import { Mic } from "./mic.js?v=20261123-follow";
 import { PhoneLive } from "./engine.js?v=20261128-tag";
 import { answerHtml, partialView, esc } from "./protocol.js?v=20261128-tag";
 import { hear, norm } from "./follow.js?v=20261123-jump";
 import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261123-login";
+import { readFragment, openParcel, setupPatch, listWords } from "./handoff.js?v=20261203-handoff";
+import { showReviewAsk } from "/assets/review-ask.js?v=20261203-reviews";
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ["s-gate", "s-start", "s-login", "s-key", "s-gemini", "s-cv", "s-ready", "s-live", "s-ended"];
 let shows = 0;   // screens shown so far: a late account refresh only moves someone who hasn't moved
-function show(id) { shows++; if (id === "s-start") paintAcctBar(); for (const s of SCREENS) $(s).hidden = s !== id; document.body.classList.toggle("interview", id === "s-live"); if (id !== "s-live") document.documentElement.classList.remove("light"); else setTheme(!!loadSetup().light); window.scrollTo(0, 0); }
+function show(id) { shows++; if (H.noteAt && shows > H.noteAt) hideHandoffNote(); if (id === "s-start") paintAcctBar(); for (const s of SCREENS) $(s).hidden = s !== id; document.body.classList.toggle("interview", id === "s-live"); if (id !== "s-live") document.documentElement.classList.remove("light"); else setTheme(!!loadSetup().light); window.scrollTo(0, 0); }
 function notice(id, text, kind = "") { const el = $(id); el.hidden = !text; el.textContent = text || ""; el.className = "notice" + (kind ? " " + kind : ""); }
 const track = (name, data = {}) => { try { if (window.gtag) window.gtag("event", name, data); } catch (_) { /* no analytics */ } };
 
@@ -24,6 +26,7 @@ function isPhoneOrTablet() {
 }
 
 const S = { live: null, mic: null, wake: null, allowance: null, tick: null, prevKeyScreen: "s-start" };
+const H = { link: null, until: 0, noteAt: 0 };   // a setup handed over from the Windows app (below)
 
 // ── setup ────────────────────────────────────────────────────────────────────────────────────────────────────────
 $("go-trial").onclick = () => { saveSetup({ trial: true }); S.prevKeyScreen = "s-start"; showGemini(); track("liveweb_trial_pick"); };
@@ -94,7 +97,8 @@ function fillStyle(s) {
 
 const CV_ERRORS = {
   cv_too_big: "That file is over 8 MB. Use a smaller PDF, or paste the text.",
-  cv_type: "Use a PDF, a photo of your resume, or a text file. Or paste the text.",
+  cv_type: "Use a PDF, a Word file (.docx), a photo of your resume, or a text file. Or paste the text.",
+  word_unreadable: "Couldn't open that Word file. Save it as a PDF, or paste the text.",
   cv_unreadable: "Couldn't read any text in that file. Try a clearer photo, or paste the text.",
   cv_short: "That's too short for a resume. Paste the whole thing.",
 };
@@ -121,6 +125,24 @@ $("cv-paste-go").onclick = async () => {
   notice("cv-notice", "Reading your resume…");
   try { await useCv(await readCvText($("cv-paste").value, loadSetup().geminiKey), "pasted text"); }
   catch (err) { notice("cv-notice", CV_ERRORS[err.reason] || reasonText(err.reason), "bad"); }
+};
+
+const JD_ERRORS = {
+  jd_too_big: "That file is over 8 MB. Use a smaller one, or paste the text.",
+  jd_type: "Use a PDF, a Word file (.docx), a photo or a text file. Or paste the text.",
+  jd_unreadable: "Couldn't read any text in that file. Try a clearer photo, or paste the text.",
+  word_unreadable: "Couldn't open that Word file. Save it as a PDF, or paste the text.",
+};
+$("jd-file").onchange = async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  notice("jd-notice", "Reading the job description…");
+  try {
+    $("jd").value = await readJdFile(file, loadSetup().geminiKey);
+    notice("jd-notice", "✓ Added from your file. Check it, then tap Save.", "ok");
+    track("liveweb_jd_file_ok");
+  } catch (err) { notice("jd-notice", JD_ERRORS[err.reason] || reasonText(err.reason), "bad"); }
 };
 
 $("cv-save").onclick = () => {
@@ -473,8 +495,10 @@ function ended(reason) {
   $("end-buy").hidden = !(free || reason === "pass_ended");
   $("end-pass").hidden = !free;
   $("end-list").innerHTML = (S.cards || []).length ? `<h3>Answers from this interview</h3>${earlierHtml(S.cards)}` : "";
+  $("end-reviews").hidden = true;
   show("s-ended");
   track("liveweb_end", { reason });
+  showReviewAsk($("end-reviews"), { linkClass: "btn", onEvent: (name, data) => track("liveweb_review_" + name, data) });
 }
 $("end-again").onclick = () => showReady();
 
@@ -515,16 +539,134 @@ async function flushLog(live) {
   if (r.ok) logSent += batch.length;
 }
 
-// ── first screen ─────────────────────────────────────────────────────────────────────────────────────────────────
-(async function boot() {
-  const fromLink = passFromLink();
-  if (!isPhoneOrTablet()) { show("s-gate"); track("liveweb_gate"); return; }
+// ── a setup handed over from the Windows app (QR code) ───────────────────────────────────────────────────────────
+// The link is /live/app/#h=<code>.<key>. The page's first script takes it out of the address bar at once; the key stays
+// in this page's memory only and is never sent anywhere. The code works once, for 10 minutes after it was made.
+const HANDOFF_WORDS = {
+  gone: "This code was already used or has expired. Make a new one in the Windows app.",
+  broken: "This code didn't work. Make a new one in the Windows app.",
+  network: "No connection. Check your internet and try again.",
+  server: "Our server didn't answer. Try again in a moment.",
+};
+
+function takeFragment() {
+  let raw = window.__lwHandoff || "";
+  window.__lwHandoff = undefined;
+  if (!raw && location.hash.indexOf("#h=") === 0) { raw = location.hash; history.replaceState(null, "", location.pathname + location.search); }
+  if (!raw) return null;
+  return readFragment(raw) || { broken: true };
+}
+
+function handoffNote(kind, title, text, retry = false) {
+  const el = $("handoff");
+  el.className = "handoff" + (kind ? " " + kind : "");
+  $("handoff-title").textContent = title;
+  $("handoff-text").textContent = text || "";
+  $("handoff-text").hidden = !text;
+  $("handoff-retry").hidden = !retry;
+  el.hidden = false;
+  H.noteAt = shows;             // stays on this screen; the next screen hides it
+}
+function hideHandoffNote() { $("handoff").hidden = true; H.noteAt = 0; }
+
+/* Take the locked setup from our server once, open it with the key from the QR, and save it as Setup would. */
+async function receiveHandoff() {
+  const link = H.link;
+  if (!link || link.broken) return { ok: false, reason: "broken" };
+  const r = await post("/live/web/handoff/take", { code: link.code }, { timeout: 15000 });
+  if (r.status === 404) { H.link = null; return { ok: false, reason: "gone" }; }
+  if (!r.ok || typeof r.data !== "string") return { ok: false, reason: r.status === 0 ? "network" : "server" };
+  H.link = null;                // used: the key is forgotten either way
+  let parcel;
+  try { parcel = await openParcel(r.data, link.key); } catch (_) { return { ok: false, reason: "broken" }; }
+  const languages = [...$("lang").options].map((o) => o.value);
+  const { patch, items } = setupPatch(parcel, loadSetup(), languages);
+  saveSetup(patch);
+  return { ok: true, patch, items };
+}
+
+/* Logged in, the account's saved setup comes to the phone; what just came from the PC stays on top of it. */
+function keepHandoff(patch, keys) {
+  const s = loadSetup(), again = { ...patch };
+  if (again.licenseKey && s.licenseKey !== again.licenseKey) {
+    const here = (keys || []).find((k) => k.key === again.licenseKey);
+    if (here && here.state === "ended") { delete again.licenseKey; delete again.trial; }    // the account found a pass that still runs
+  }
+  if (again.trial && s.licenseKey && !s.trial) delete again.trial;                          // the account found a pass
+  const changed = Object.keys(again).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(again[k]));
+  if (changed.length) saveSetup(Object.fromEntries(changed.map((k) => [k, again[k]])));
+}
+
+/* The resume's words (for hearing names and tools right), read in the background like a chosen resume. */
+function fillFromResume(patch) {
   const s = loadSetup();
-  track("liveweb_open", { logged_in: loggedIn() });
+  if (!patch.cv || !s.geminiKey || (s.terms || []).length) return;
+  readCvText(patch.cv, s.geminiKey).then((res) => {
+    const now = loadSetup();
+    if (now.cv !== patch.cv) return;
+    const up = { terms: res.terms || [] };
+    if (!now.field && res.field) up.field = res.field;
+    if (!now.level && res.level) up.level = res.level;
+    if (!now.name && res.name) up.name = res.name;
+    saveSetup(up);
+    if (up.name && !$("s-cv").hidden && !$("nm").value) $("nm").value = up.name;
+  }).catch(() => { /* the setup works without them */ });
+}
+
+async function handoffFlow() {
+  handoffNote("wait", "Getting your setup from your PC…", "");
+  const r = await receiveHandoff();
+  logEvent("handoff", { result: r.ok ? "ok" : r.reason, fields: r.ok ? r.items.length : 0 });
+  track("liveweb_handoff", { result: r.ok ? "ok" : r.reason });
+  if (!r.ok) {
+    if (!shows) firstScreen();
+    const retry = (r.reason === "network" || r.reason === "server") && Date.now() < H.until;
+    const reason = (r.reason === "network" || r.reason === "server") && !retry ? "gone" : r.reason;
+    return handoffNote("bad", reason === "gone" || reason === "broken" ? "This code didn't open" : "Couldn't get your setup", HANDOFF_WORDS[reason], retry);
+  }
+  const done = () => {
+    route();
+    const missing = !setupComplete(loadSetup());
+    handoffNote("", "All set from your PC", (r.items.length ? `Came over: ${listWords(r.items)}.` : "") + (missing ? " Add what's missing below." : ""));
+  };
+  done();
+  fillFromResume(r.patch);
+  if (loggedIn()) {
+    const at = shows;
+    const a = await loadAccount();
+    keepHandoff(r.patch, a.ok ? (a.me.keys || []) : []);
+    if (shows === at) done();
+  }
+}
+$("handoff-retry").onclick = () => {
+  if (Date.now() >= H.until) { H.link = null; return handoffNote("bad", "This code didn't open", HANDOFF_WORDS.gone); }
+  handoffFlow();
+};
+
+// A hand-over link opened in a page that is already open: taken the same way (never during an interview).
+addEventListener("hashchange", () => {
+  const link = takeFragment();
+  if (!link || !isPhoneOrTablet() || S.live) return;
+  H.link = link; H.until = Date.now() + 10 * 60 * 1000;
+  handoffFlow();
+});
+
+// ── first screen ─────────────────────────────────────────────────────────────────────────────────────────────────
+async function firstScreen() {
+  const s = loadSetup();
+  const fromLink = passFromLink();
   if (!loggedIn()) return setupComplete(s) ? showReady() : fromLink ? route() : show("s-start");
   // logged in: show what this phone has at once, then bring the account up to date (time left, things saved elsewhere)
   if (setupComplete(s)) showReady(); else { show("s-start"); $("acct-who").hidden = false; $("acct-who").textContent = "Loading your account…"; }
   const at = shows;
   await loadAccount();
-  if (shows === at) route();
+  if (shows === at) { const keep = H.noteAt === shows; route(); if (keep) H.noteAt = shows; }
+}
+
+(async function boot() {
+  const link = takeFragment();
+  if (!isPhoneOrTablet()) { show("s-gate"); track("liveweb_gate"); return; }
+  track("liveweb_open", { logged_in: loggedIn(), handoff: !!link });
+  if (link) { H.link = link; H.until = Date.now() + 10 * 60 * 1000; return handoffFlow(); }
+  return firstScreen();
 })();

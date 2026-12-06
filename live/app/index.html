@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>if (location.protocol === "http:" && /interviewsarthi\.com$/.test(location.hostname)) { location.replace("https://" + location.host + location.pathname + location.search + location.hash); }</script>
+  <script>if (location.protocol === "http:" && /interviewsarthi\.com$/.test(location.hostname)) { location.replace("https://" + location.host + location.pathname + location.search + location.hash); }
+  else if (location.hash.indexOf("#h=") === 0) { window.__lwHandoff = location.hash; history.replaceState(null, "", location.pathname + location.search); }</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
@@ -12,10 +13,17 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261203-pass">
+  <link rel="stylesheet" href="./app.css?v=20261206-handoff">
 </head>
 <body>
 <main id="app">
+
+  <!-- A setup handed over from the Windows app (QR code), or why it didn't come -->
+  <div class="handoff" id="handoff" role="status" hidden>
+    <p class="handoff-title" id="handoff-title"></p>
+    <p class="handoff-text" id="handoff-text"></p>
+    <button class="btn small-btn" id="handoff-retry" hidden>Try again</button>
+  </div>
 
   <!-- A laptop or desktop: this page belongs on the phone -->
   <section id="s-gate" class="screen" hidden>
@@ -92,8 +100,8 @@
   <section id="s-cv" class="screen" hidden>
     <button class="back" data-back="s-gemini" aria-label="Back">‹ Back</button>
     <h1>Your resume</h1>
-    <p class="lede">Answers are built from it. A PDF or a photo of it works.</p>
-    <label class="btn ghost file"><input type="file" id="cv-file" accept=".pdf,.txt,.md,image/*,application/pdf">Choose your resume</label>
+    <p class="lede">Answers are built from it. A PDF, a Word file or a photo of it works.</p>
+    <label class="btn ghost file"><input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">Choose your resume</label>
     <details class="paste"><summary>Or paste it as text</summary>
       <textarea id="cv-paste" rows="6" placeholder="Paste your resume here"></textarea>
       <button class="btn small-btn" id="cv-paste-go">Use this text</button>
@@ -113,6 +121,8 @@
         <select id="lang"><option value="en">English</option><option value="hinglish">Hinglish</option><option value="auto">The interviewer's language</option></select></label>
       <details class="more"><summary>More (optional)</summary>
         <label class="field"><span>Job description</span><textarea id="jd" rows="4" placeholder="Paste the job post"></textarea></label>
+        <label class="btn ghost file small-btn"><input type="file" id="jd-file" accept=".pdf,.docx,.txt,.md,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">Add from a file</label>
+        <p class="notice" id="jd-notice" hidden></p>
         <label class="field"><span>Your own examples</span><textarea id="stories" rows="4" placeholder="Real stories in your own words: a hard bug, a deadline, a disagreement"></textarea></label>
         <label class="field"><span>Code in</span>
           <select id="code"><option value="auto">Automatic</option><option value="python">Python</option><option value="java">Java</option><option value="cpp">C++</option><option value="javascript">JavaScript</option><option value="sql">SQL</option></select></label>
@@ -202,10 +212,11 @@
     <a class="btn primary" href="/phone/#pricing" id="end-buy" hidden>Get a pass</a>
     <button class="btn" id="end-pass" hidden>I have a pass</button>
     <button class="btn" id="end-again">Back to start</button>
+    <div class="review-wrap" id="end-reviews" hidden></div>
     <div class="end-list" id="end-list"></div>
   </section>
 
 </main>
-<script type="module" src="./app.js?v=20261203-pass2"></script>
+<script type="module" src="./app.js?v=20261206-handoff"></script>
 </body>
 </html>

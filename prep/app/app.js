@@ -21,6 +21,7 @@ import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261012-models38"
 import { interviewProgress } from "./assessment.js";
 import { assessmentText } from "./assessment-view.js?v=20260923-jd-plan";
 import { reportHtml, wireReport } from "./report-view.js?v=20261001-site";
+import { showReviewAsk } from "/assets/review-ask.js?v=20261203-reviews";
 import { generateInterviewPlan } from "./plan-request.js?v=20261012-models38";
 import { interviewContext } from "./interview-plan.js";
 import { keyHash, entitlement, entitlementBySession, tick, rememberInvite, rememberSource, requestDemo, requestLiveTest, demoTransport, demoUsed, demoReplace, deviceInvite, session as accountSession, LICENSE_API } from "./billing.js?v=20261102-offload";
@@ -1439,6 +1440,7 @@ function renderReport(r) {
   wireReport($("report").querySelector(".rd"));
   window.dispatchEvent(new CustomEvent("prep:report-rendered", { detail: { record: r, locked: false } }));
   paintReportPass();
+  showReviewAsk($("review-ask"), { linkClass: "pill ghost", onEvent: (name, data) => track("mock_review_" + name, data) });
 }
 
 /* A pass was just bought (or found): a demo report saved locked before 1 Oct 2026 opens in full and joins the
