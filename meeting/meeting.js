@@ -10,7 +10,11 @@
   function show(stage,scroll=false){
     const item=data[stage]||data.call;
     ids.forEach(id=>{const el=document.getElementById('demo-'+id);if(el)el.textContent=item[id]});
-    document.querySelectorAll('.demo-tabs [data-demo]').forEach(b=>b.classList.toggle('active',b.dataset.demo===stage));
+    document.querySelectorAll('.demo-tabs [data-demo]').forEach(b=>{
+      const active=b.dataset.demo===stage;
+      b.classList.toggle('active',active);
+      b.setAttribute('aria-selected',String(active));
+    });
     const answer=document.querySelector('.answer-row'); if(answer)answer.hidden=stage!=='call';
     const live=document.querySelector('.live-dot'); if(live){live.textContent=stage==='call'?'LIVE':stage==='prepare'?'READY':'ENDED';live.style.opacity=stage==='call'?'1':'.65'}
     if(scroll&&panel)panel.scrollIntoView({behavior:'smooth',block:'center'});

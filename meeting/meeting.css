@@ -38,7 +38,7 @@
 .loop .step-grid:before{content:"";position:absolute;left:0;right:0;top:14px;height:1px;background:linear-gradient(90deg,transparent,#355266 8%,#355266 92%,transparent)}
 .loop .step-no{position:relative;z-index:1;right:auto;top:auto}
 /* 4. centred eyebrow over the centred price heading; readable pass label and contrast tweaks */
-.price .section-heading .eyebrow{justify-content:center}
+.price .section-heading .eyebrow{justify-content:center;color:var(--meeting-dark)}
 .price-grid .paid-card .plan{color:#7ed6cc}
 .answer-row span{color:#b4c3d3}.app-backdrop aside>span,.app-backdrop aside>small{color:#56677a}
 .what-you-need{text-align:left;margin:0 0 34px;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:#fff}

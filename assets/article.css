@@ -43,7 +43,7 @@ p.note{font-size:13.5px;color:var(--muted);margin-top:-8px}
 .more a{display:block;margin-bottom:8px;font-weight:500}
 .alsotry{margin:14px 0 0;font-size:14.5px;color:var(--muted)}
 .tools{margin:0 0 10px;font-size:13.5px}
-.tools a{color:var(--muted)}
+.tools a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .tools a:hover{color:var(--text)}
 footer{border-top:1px solid var(--line);background:var(--bg2);color:var(--muted);font-size:13px;text-align:center;padding:26px 20px 40px}
 footer a{color:var(--muted);text-decoration:none;margin:0 7px}
