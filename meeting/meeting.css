@@ -44,6 +44,7 @@
 .what-you-need{text-align:left;margin:0 0 34px;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .what-you-need ul{margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.7}
 .what-you-need a,.price-note a{color:var(--meeting-dark);text-decoration:underline}
+.recap-window>.mock-action{float:right;margin-top:8px;padding:5px 8px;border-radius:5px;background:var(--meeting);color:#fff;font-size:8px;font-weight:700}
 /* 5. tablets and small laptops (761-1100 px): stack the hero so the call panel keeps its full width */
 @media(min-width:761px) and (max-width:1100px){
   .hero{display:block;min-height:0}.hero-copy{max-width:640px}
