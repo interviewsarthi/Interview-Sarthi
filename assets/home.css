@@ -107,6 +107,9 @@ html[data-region=intl] .other-products>.prep,html[data-region=intl] .other-produ
 .download-dialog .download-close{position:absolute;right:12px;top:10px;border:0;background:none;font-size:24px;padding:5px}
 .download-dialog .copy-live-link{background:var(--live);color:white;border:0;border-radius:7px;width:100%;padding:12px;font-weight:650}
 .download-dialog .store-anyway{display:block;font-size:12px;text-decoration:underline;text-align:center;margin-top:13px}
+.live-guides{display:flex;flex-wrap:wrap;gap:5px 15px;margin:11px 0 0;font-size:13.5px;line-height:1.45}
+.live-guides span{color:var(--muted)}
+.live-guides a{font-weight:650}
 @media(max-width:1100px){.live-layout{gap:24px;grid-template-columns:1fr 1fr}.live-lead{padding:21px}.nav-inner nav{gap:12px}.live-lead h2{font-size:28px}.live-actions{gap:7px}.hero-top{gap:22px}}
 @media(max-width:1000px){.nav-download{margin-left:auto}.nav-inner{gap:12px}.nav-inner nav .nav-live{background:var(--live-soft);border-radius:6px;padding:5px 8px}}
 @media(max-width:800px){.live-layout{grid-template-columns:1fr;gap:24px}.live-visual{max-width:640px}.live-lead .card-description{max-width:none}.live-lead h2{font-size:30px}.live-actions .primary{font-size:14px}.plans-grid{grid-template-columns:1fr}.live-passes{max-width:500px}.other-products .app-card h2{font-size:23px}.other-products .card-description{font-size:13px}.other-products .pain{min-height:0}.live-visual>p{text-align:left}}
