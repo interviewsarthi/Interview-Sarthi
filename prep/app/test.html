@@ -35,6 +35,7 @@
     .bubble.open { outline:1px dashed var(--line); }
     #log { font:12px/1.4 ui-monospace,Consolas,monospace; color:var(--muted); max-height:220px; overflow:auto; white-space:pre-wrap; }
     details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+    #download { display:inline-block; margin-top:10px; color:#93c5fd; }
     .notice { color:var(--warn); font-size:13px; min-height:18px; }
     .check { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--muted); margin-top:10px; }
     .check input { width:auto; }
@@ -46,11 +47,11 @@
   <p class="sub">Bare test of the browser interviewer. Your key stays in this browser and goes only to Google.</p>
 
   <div class="card" id="setup">
-    <label>Gemini API key</label>
+    <label for="key">Gemini API key</label>
     <input id="key" type="password" autocomplete="off" placeholder="AIza...">
     <div class="row">
-      <div><label>Model</label><input id="model" value="gemini-3.1-flash-live-preview"></div>
-      <div><label>Voice</label>
+      <div><label for="model">Model</label><input id="model" value="gemini-3.1-flash-live-preview"></div>
+      <div><label for="voice">Voice</label>
         <select id="voice">
           <option value="">model default</option>
           <option>Kore</option><option>Aoede</option><option>Leda</option><option>Zephyr</option>
@@ -58,17 +59,17 @@
         </select></div>
     </div>
     <div class="row">
-      <div><label>Your name</label><input id="name" placeholder="Rahul"></div>
-      <div><label>Language (English, Hinglish, Hindi, auto, or any language)</label><input id="language" value="English"></div>
+      <div><label for="name">Your name</label><input id="name" placeholder="Rahul"></div>
+      <div><label for="language">Language (English, Hinglish, Hindi, auto, or any language)</label><input id="language" value="English"></div>
     </div>
-    <label>CV text (paste, any format)</label>
+    <label for="cv">CV text (paste, any format)</label>
     <textarea id="cv" placeholder="Paste your CV as plain text for now. The real app will read the PDF."></textarea>
-    <label>Job description (optional)</label>
+    <label for="jd">Job description (optional)</label>
     <textarea id="jd" style="min-height:60px"></textarea>
     <div class="row">
-      <div><label>Planned minutes</label><input id="minutes" type="number" value="10" min="3" max="60"></div>
+      <div><label for="minutes">Planned minutes</label><input id="minutes" type="number" value="10" min="3" max="60"></div>
       <div><label>Half-duplex (mute mic while interviewer speaks; try if it hears itself)</label>
-        <div class="check"><input id="halfduplex" type="checkbox"> <span>on</span></div></div>
+        <div class="check"><input id="halfduplex" type="checkbox" aria-label="Half-duplex"> <span>on</span></div></div>
     </div>
     <div class="actions">
       <button id="start">Start interview</button>
@@ -82,7 +83,7 @@
   <div class="card"><div id="transcript"></div></div>
 
   <div class="card">
-    <details><summary>Diagnostics (events, usage, latency) · <a href="#" id="download">download log</a></summary><div id="log"></div></details>
+    <details><summary>Diagnostics (events, usage, latency)</summary><a href="#" id="download">Download log</a><div id="log"></div></details>
   </div>
 </main>
 
