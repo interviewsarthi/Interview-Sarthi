@@ -288,5 +288,22 @@
         "learn": "https://interviewsarthi.com/meeting/?utm_source=applysarthi&utm_medium=app_page"
       }
     }
+  },
+  "reviews": {
+    "title": "Please review us",
+    "text": "We read every review. Honest reviews, good or bad, help us keep Interview Sarthi on budget-friendly plans.",
+    "hint": "Say which interview it helped with and what we can do better.",
+    "sites": [
+      {
+        "id": "trustpilot",
+        "name": "Trustpilot",
+        "url": "https://www.trustpilot.com/evaluate/interviewsarthi.com"
+      },
+      {
+        "id": "store",
+        "name": "Microsoft Store",
+        "url": "ms-windows-store://review/?ProductId=9NMKQPSQ1KS8"
+      }
+    ]
   }
 }
