@@ -356,16 +356,21 @@
   if (licenceKey) reportPurchase(licenceKey, "");
 
   /* ---- Sarthi chat ----
-   * The assistant bubble, served by the chat service on apply.interviewsarthi.com (sarthi-chat, its own
-   * process on the VM). Loaded here because every page loads this file. It waits for the page to finish
-   * loading, and hides itself on the pages its own settings list (the Prep interview app). */
+   * The assistant bubble. Its script and pictures are served from this site (assets/chat/); it talks to the
+   * chat service on apply.interviewsarthi.com (data-api). Loaded here because every page loads this file. It
+   * waits for the page to finish loading, and hides itself on the pages its own settings list (the Prep
+   * interview app). */
   /* Like the measurement above, it must never stop the page: any failure here is silent. */
   try {
     if (inLivePass) return;
     var chat = document.createElement("script");
-    chat.src = "https://apply.interviewsarthi.com/chat/widget.js";
+    chat.src = "/assets/chat/widget.js";
     chat.defer = true;
-    if (chat.setAttribute) chat.setAttribute("data-site", "main");
+    if (chat.setAttribute) {
+      chat.setAttribute("data-site", "main");
+      chat.setAttribute("data-api", "https://apply.interviewsarthi.com");
+      chat.setAttribute("data-assets", "/assets/chat");
+    }
     (document.body || document.head).appendChild(chat);
   } catch (e) { /* no chat on this page */ }
 })();
