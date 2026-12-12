@@ -1,0 +1,18 @@
+/* The Job Hunt Pack band, shared by the home, pricing, Live, Prep and Apply pages. India only (region-prices.js). */
+html[data-region=intl] .in-only{display:none!important}
+.pack-band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 34px;align-items:center;margin:0 0 18px;padding:24px 26px;border:2px solid #2563eb;border-radius:16px;background:linear-gradient(120deg,#f2f6ff,#f3fbf8);color:#142b43;text-align:left;font-size:15px;line-height:1.55}
+.pack-band h3{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.4px;color:#142b43}
+.pack-band p{margin:6px 0 0;color:#41566d}
+.pack-tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:#0f6b4f;color:#fff;font-size:12.5px;font-weight:700}
+.pack-apps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.pack-apps li{padding:7px 12px;border:1px solid #cfdbf0;border-radius:9px;background:#fff;font-size:14px;color:#41566d}
+.pack-apps b{color:#142b43}
+.pack-buy{text-align:center;min-width:190px}
+.pack-buy>strong{display:block;font-size:42px;line-height:1.05;letter-spacing:-1.5px;color:#142b43}
+.pack-buy>span{display:block;margin:4px 0 12px;font-size:13.5px;color:#41566d}
+.pack-buy a{display:block;padding:12px 18px;border-radius:10px;background:#235ee8;color:#fff!important;font-weight:700;text-decoration:none}
+.pack-buy a:hover{background:#1c4fc9}
+.pack-line{margin:14px 0 0;padding:12px 16px;border:1px solid #cfdbf0;border-radius:11px;background:#f5f8ff;color:#41566d;font-size:14.5px;line-height:1.5}
+.pack-line b{color:#142b43}.pack-line a{color:#235ee8;font-weight:650;text-decoration:underline;white-space:nowrap}
+p.price-until.price-until{margin:6px 0 4px;font-size:13.5px;font-weight:650;color:#8a4b08}.plan.best p.price-until.price-until{color:inherit}
+@media(max-width:700px){.pack-band{grid-template-columns:1fr;padding:20px 18px}.pack-buy{text-align:left}.pack-buy a{text-align:center}}

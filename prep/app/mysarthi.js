@@ -6,7 +6,7 @@
  *
  * Silent by design: if the account page is not open yet (the server answers 404), the person is logged out, or the network
  * fails, every call answers null and Prep carries on exactly as before. */
-import { LICENSE_API, session } from "./billing.js?v=20261102-offload";   // the same URL app.js loads, so one copy
+import { LICENSE_API, session } from "./billing.js?v=20261212-pack";   // the same URL app.js loads, so one copy
 
 async function post(path, body = {}) {
   const token = session.get();

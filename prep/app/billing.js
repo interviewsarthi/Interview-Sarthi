@@ -79,7 +79,7 @@ function shape(r, hash) {
   const hasTrial = !!(r.trial && typeof r.trial.seconds_left === "number");
   const trialLeft = hasTrial ? Math.max(0, Number(r.trial.seconds_left)) : 0;
   if (hasTrial && hash) localTrial.set(hash, Number(r.trial.total) - trialLeft);   // keep the local mirror honest
-  const base = { invite: r.invite || null, account: r.account || null, plans: r.plans || null, live_gift: r.live_gift || null, trialLeft, hasTrial,
+  const base = { invite: r.invite || null, account: r.account || null, plans: r.plans || null, live_gift: r.live_gift || null, pack: r.pack || null, trialLeft, hasTrial,
                  welcome: r.welcome || null, source: "server" };
   if (r.pass && r.pass.valid) return { ...base, kind: "pass", secondsLeft: Math.max(0, Number(r.pass.seconds_left)), expiresAt: r.pass.expires_at };
   if (!hasTrial) return { ...base, kind: "none", secondsLeft: 0 };
@@ -171,7 +171,12 @@ export const startFreeDays = () => post("/mock/days/start", { session: session.g
 
 export async function claimLiveGift(key, hash) {
   const r = await post("/mock/gift/claim", { session: session.get(), key, hash: hash || undefined, device: demoDevice() });
-  return { entitlement: shape(r, hash || null), claimed: !!r.claimed, alreadyYours: !!r.already_yours };
+  return { entitlement: shape(r, hash || null), claimed: !!r.claimed, alreadyYours: !!r.already_yours, pack: r.pack || null };
+}
+
+/* The Job Hunt Pack's 30 days: one clock for Prep, Live and Apply (license-server src/packs.js). Only a press starts it. */
+export async function startPack(hash) {
+  return shape(await post("/mock/pack/start", { session: session.get(), hash: hash || undefined, device: demoDevice() }), hash || null);
 }
 
 // Straight to /prep/ (was the retired /mock/, whose redirect page gave WhatsApp the preview "Moved to /prep/").

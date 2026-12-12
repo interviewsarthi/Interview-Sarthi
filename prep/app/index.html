@@ -330,6 +330,12 @@
         <div id="pass-stats" class="acct-stats"></div>
       </div>
 
+      <div class="card" id="pack-card" style="display:none;margin-top:16px">
+        <span class="label">Job Hunt Pack</span>
+        <p id="pack-text" style="margin:8px 0 14px"></p>
+        <button class="pill" id="pack-start" type="button">Start my 30 days</button>
+      </div>
+
       <div class="card" id="freedays" style="display:none;margin-top:16px">
         <span class="label">Free days</span>
         <p id="freedays-text" style="margin:8px 0 14px"></p>
@@ -390,10 +396,10 @@
       </div>
 
       <details id="live-gift-claim" hidden>
-        <summary>Bought a Live Sarthi 1-Month Pass by 30 Nov 2026?</summary>
+        <summary>Have a Job Hunt Pack key, or a Live 1-Month key bought by 30 Nov 2026?</summary>
         <form id="live-gift-form">
-          <label class="f" for="live-gift-key">Paste it to add your free Prep month.</label>
-          <div class="row"><input id="live-gift-key" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="100" placeholder="IS-XXXX-XXXX-XXXX-XXXX" required><button class="pill ghost" id="live-gift-submit" type="submit">Add my free month</button></div>
+          <label class="f" for="live-gift-key">Paste the key from your email.</label>
+          <div class="row"><input id="live-gift-key" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="100" placeholder="IS-XXXX-XXXX-XXXX-XXXX" required><button class="pill ghost" id="live-gift-submit" type="submit">Use this key</button></div>
           <p class="notice" id="live-gift-error" role="status" aria-live="polite"></p>
         </form>
       </details>
@@ -461,7 +467,7 @@
   <footer class="site" style="margin-top:30px">Prep Sarthi is part of <a href="/">Interview Sarthi</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a></footer>
 </div>
 <script src="/assets/analytics.js" defer></script>
-<script type="module" src="./app.js?v=20261203-reviews"></script>
+<script type="module" src="./app.js?v=20261212-pack"></script>
 <script type="module" src="./progress-view.js?v=20261101-flow7"></script>
 <script type="module" src="./support-view.js?v=20261021-prephelp"></script>
 </body>

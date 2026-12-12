@@ -210,12 +210,13 @@
    * (license.interviewsarthi.com/buy?plan=30d), so a price change on the site
    * does not silently desync the reported revenue. Rupee prices: the value
    * is what the report is for, not what a foreign card was charged.
-   * Only 2d and 30d are sold since 25 Sep 2026. The two withdrawn passes stay
+   * Only 2d, 30d and the pack are sold. The two withdrawn passes stay
    * here, at the price they were sold for, so a key bought before then still
    * reports its value when it reaches thanks.html. No page links to them. */
   var PASSES = {
-    "2d": { name: "2-Day Pass", value: 149 },
+    "2d": { name: "2-Day Pass", value: Date.now() < Date.parse("2027-01-01T00:00:00+05:30") ? 149 : 199 },
     "30d": { name: "1-Month Pass", value: 299 },
+    "pack": { name: "Job Hunt Pack", value: 399 },
     "7d": { name: "7-Day Pass", value: 399 },
     "90d": { name: "3-Month Pass", value: 1999 }
   };
@@ -279,7 +280,7 @@
 
     /* Every buy button goes to license.interviewsarthi.com/buy?plan=30d (or 2d), which
      * sends the buyer on to Dodo or Cashfree. The plan code names the pass. */
-    var buy = href.match(/license\.interviewsarthi\.com\/buy\?plan=(\d+d)\b/);
+    var buy = href.match(/license\.interviewsarthi\.com\/buy\?plan=(\d+d|pack)\b/);
     if (buy) {
       var pass = PASSES[buy[1]] || { name: buy[1], value: 0 };
       var region = new URL(href, location.href).searchParams.get("region");

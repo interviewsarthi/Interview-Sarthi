@@ -24,8 +24,8 @@ import { reportHtml, wireReport } from "./report-view.js?v=20261001-site";
 import { showReviewAsk } from "/assets/review-ask.js?v=20261203-reviews";
 import { generateInterviewPlan } from "./plan-request.js?v=20261012-models38";
 import { interviewContext } from "./interview-plan.js";
-import { keyHash, entitlement, entitlementBySession, tick, rememberInvite, rememberSource, requestDemo, requestLiveTest, demoTransport, demoUsed, demoReplace, deviceInvite, session as accountSession, LICENSE_API } from "./billing.js?v=20261102-offload";
-import { initPasses, isIntl, noticeLiveGift, openPasses, priceOf, refreshPasses, renderInvite } from "./pass.js?v=20261102-offload";
+import { keyHash, entitlement, entitlementBySession, tick, rememberInvite, rememberSource, requestDemo, requestLiveTest, demoTransport, demoUsed, demoReplace, deviceInvite, session as accountSession, LICENSE_API } from "./billing.js?v=20261212-pack";
+import { initPasses, isIntl, noticeLiveGift, openPasses, priceOf, refreshPasses, renderInvite } from "./pass.js?v=20261212-pack";
 import { Wheel } from "../wheel.js";
 import { MIC_HELP, MIC_DEAD_RMS } from "./miccheck.js";
 import { beginDiagnostics, diagnosticEvent, errorClass, flushDiagnostics } from './diagnostics.js';
@@ -34,7 +34,7 @@ import { createSupport, recentAttempts } from "./support.js?v=20261021-prephelp"
 // Progress across the month (plan approved 29 Sep 2026). These modules hold the logic; the screens that show
 // it are drawn elsewhere and reach this page through window.prepApp and the prep:* events below.
 import { HISTORY_EVENTS, flushOutbox, getInterview, knownPeriods, knownSummaries, saveInterview, saveItem } from "./history.js";
-import { fillFrom, readProfile, saveFromPrep, saveKey } from "./mysarthi.js?v=20261102-offload";
+import { fillFrom, readProfile, saveFromPrep, saveKey } from "./mysarthi.js?v=20261212-pack";
 import { carryFocus, reportChanges, summarize, trackKey } from "./progress.js";
 import { coachingBrief } from "./coaching.js?v=20261001-faststart";
 import { refreshAnalyses } from "./insights.js?v=20261012-models38";
@@ -191,6 +191,7 @@ function renderEntitlement() {
   if (e.kind === "livetest") { el.textContent = "Live Sarthi test"; el.className = "chip ok"; return; }
   if (e.kind === "pass") { el.textContent = `Pass · ${fmtLong(e.secondsLeft)} left`; el.className = "chip ok"; }
   else if (!e.account && e.kind === "none" && passCtx.demoOn && !demoUsed.get()) { el.textContent = "Free demo \u00b7 7 min"; el.className = "chip"; }
+  else if (e.account && e.pack?.state === "ready") { el.textContent = "Start my pack"; el.className = "chip ok"; }
   else if (e.account && e.invite?.banked_days > 0) { el.textContent = `${e.invite.banked_days} free days`; el.className = "chip ok"; }
   else if (e.kind === "trial") { el.textContent = `Free · ${fmtLong(e.secondsLeft)} left`; el.className = "chip"; }
   // Logged in, but no Gemini key in this browser yet: no free-minute count to show.
@@ -1218,7 +1219,7 @@ async function endInterview(reason) {
 
 /* The end of a Live Sarthi test: did it work, and how to have it in the real interview. Live's cheapest pass, as
  * license-server src/core.js PLANS "2d" sells it (rupees through Cashfree, dollars through Dodo). */
-const LIVE_2D = { inr: "Rs 149", usd: "$9.99" };
+const LIVE_2D = { inr: Date.now() < Date.parse("2027-01-01T00:00:00+05:30") ? "Rs 149" : "Rs 199", usd: "$9.99" };
 function showLiveTestDone(elapsed) {
   $("lt-price").textContent = `Passes from ${isIntl() ? LIVE_2D.usd : LIVE_2D.inr} for 2 days.`;
   show("s-livetest");

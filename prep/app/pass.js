@@ -13,7 +13,7 @@
  * score worth showing.
  */
 
-import { LICENSE_API, LOCAL, claimLiveGift, config, deviceInvite, inviteLink, invitedBy, orderStatus, session, signIn, startFreeDays, startOrder } from "./billing.js?v=20261102-offload";
+import { LICENSE_API, LOCAL, claimLiveGift, config, deviceInvite, inviteLink, invitedBy, orderStatus, session, signIn, startFreeDays, startOrder, startPack } from "./billing.js?v=20261212-pack";
 import { reportPaidOrder } from "./purchase-analytics.js?v=20261006-demo-buy";
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +28,7 @@ const PHONE = "ps_phone";
 let extendOpen = false;
 let offerWhere = null;
 let claimingGift = false;
+const arrivedForPack = new URLSearchParams(location.search).get("pack") === "1";   // read before anything tidies the URL
 let noticeAccount = null;
 const seenGiftNotices = new Set();
 
@@ -149,11 +150,12 @@ export async function initPasses(context) {
   $("checkout-back").onclick = () => { step = "choose"; say(""); paint(); };
   try { $("phone").value = localStorage.getItem(PHONE) || ""; } catch (_) { /* private mode */ }
   $("pay").onclick = pay;
-  const signOut = () => { session.clear(); ctx.setEntitlement({ ...ctx.state.ent, account: null, invite: null, live_gift: null, kind: ctx.state.ent && ctx.state.ent.hasTrial ? (ctx.state.ent.trialLeft > 0 ? "trial" : "none") : "none", secondsLeft: (ctx.state.ent && ctx.state.ent.trialLeft) || 0, expiresAt: null }); step = "choose"; extendOpen = false; paint(); };
+  const signOut = () => { session.clear(); ctx.setEntitlement({ ...ctx.state.ent, account: null, invite: null, live_gift: null, pack: null, kind: ctx.state.ent && ctx.state.ent.hasTrial ? (ctx.state.ent.trialLeft > 0 ? "trial" : "none") : "none", secondsLeft: (ctx.state.ent && ctx.state.ent.trialLeft) || 0, expiresAt: null }); step = "choose"; extendOpen = false; paint(); };
   $("signout").onclick = signOut;
   $("signout2").onclick = signOut;
   $("acct-out").onclick = () => { acctMenu(false); signOut(); };
   $("start-days").onclick = startDays;
+  $("pack-start").onclick = beginPack;
   $("free-days-buy").onclick = () => { extendOpen = true; step = "choose"; paint(); $("buy-block").scrollIntoView({ behavior: "smooth", block: "center" }); };
   $("live-gift-form").onsubmit = claimGift;
   if (testLogin) {
@@ -169,6 +171,8 @@ export async function initPasses(context) {
   }
   ctx.restoreReport?.();
   if (await resumePendingOrder()) return;
+  // From the Job Hunt Pack's thank-you page or email: straight to log in, or to the pack's Start button.
+  if (arrivedForPack) { await openPasses("", ctx.state.ent?.account ? {} : { signin: true }); return; }
   if (asked.buy) {
     ctx.track("mock_buy_link", { plan: asked.buy });
     await openPasses("", { plan: asked.buy, checkout: true });
@@ -244,6 +248,8 @@ function paint() {
   const live = ent.kind === "pass";
   const banked = (ent.invite && ent.invite.banked_days) || 0;
   const freeReady = !!account && banked > 0;
+  const pack = (account && ent.pack) || null;
+  const packReady = !!pack && pack.state === "ready";
 
   // Your account, when a pass is running.
   $("account-card").style.display = live ? "block" : "none";
@@ -258,8 +264,14 @@ function paint() {
     $("extend").textContent = extendOpen ? "Choosing…" : "Extend my pass";
   }
 
+  // The Job Hunt Pack, bought and not started: one button, before anything else on this screen.
+  $("pack-card").style.display = packReady ? "block" : "none";
+  if (packReady) $("pack-text").textContent = `Prep, Live and Apply Sarthi, for ${pack.days} days. Pressing Start begins all three, and they end on the same day.`
+    + (pack.start_by ? ` Start by ${when(pack.start_by)} (IST).` : "") + (live ? " The days left on your own pass are added after the pack." : "");
+  if (live && pack && pack.state === "active") $("pass-until").textContent += `. Your ${pack.label} (Prep, Live and Apply) ends ${when(pack.ends_at)}.`;
+
   // Buying: hidden behind "Extend" once a pass is live.
-  const buying = (!live && !freeReady) || extendOpen;
+  const buying = (!live && !freeReady && !packReady) || extendOpen;
   const signinOnly = step === "signin" && !account;
   if (step === "signin" && account) step = "choose";       // logged in: nothing left to ask
   $("buy-block").style.display = buying && step === "choose" ? "block" : "none";
@@ -284,10 +296,11 @@ function paint() {
     $("pass-title").innerHTML = 'Welcome <em>back.</em>';
     $("pass-lede").textContent = "New here? Continuing with Google creates your account. There is no password to remember.";
   } else {
-  $("pass-kicker").textContent = live ? "Your account" : freeReady ? "Free days" : "Passes";
-  $("pass-title").innerHTML = live ? 'Your pass is <em>live.</em>' : freeReady ? 'Your free days are <em>ready.</em>' : 'Unlimited mocks, <em>one payment.</em>';
+  $("pass-kicker").textContent = live ? "Your account" : packReady ? "Job Hunt Pack" : freeReady ? "Free days" : "Passes";
+  $("pass-title").innerHTML = live ? 'Your pass is <em>live.</em>' : packReady ? 'Your pack is <em>ready.</em>' : freeReady ? 'Your free days are <em>ready.</em>' : 'Unlimited mocks, <em>one payment.</em>';
   $("pass-lede").textContent = live
     ? "Practise as much as you like until it ends. Buying again adds the days on top, and nothing renews by itself."
+    : packReady ? "Press Start when you want to begin. Nothing counts down before that."
     : freeReady ? "Start them when you are ready to practise. Your free days wait until you press Start."
       : "No subscription, and it never renews by itself. The clock starts when you pay, and the pass ends exactly on time.";
   }
@@ -326,7 +339,7 @@ async function claimGift(event) {
   claimingGift = true;
   const claimingSession = session.get();
   const button = $("live-gift-submit"), status = $("live-gift-error");
-  button.disabled = true; status.className = "notice"; status.textContent = "Checking your Live key…";
+  button.disabled = true; status.className = "notice"; status.textContent = "Checking your key…";
   try {
     const result = await claimLiveGift(key, ctx.state.hash);
     if (session.get() !== claimingSession) return;
@@ -334,11 +347,12 @@ async function claimGift(event) {
     paint();
     $("live-gift-key").value = "";
     status.className = "notice ok";
-    status.textContent = result.alreadyYours ? "This key's free days are already in your account." : "Your free days have been added.";
+    status.textContent = result.pack ? (result.claimed ? "Your pack is running, and Prep Sarthi is open." : "Your pack is ready. Press Start my 30 days above.")
+      : result.alreadyYours ? "This key's free days are already in your account." : "Your free days have been added.";
   } catch (err) {
     status.className = "notice bad"; status.textContent = err.message;
     if (err.status === 401) {
-      session.clear(); ctx.setEntitlement({ ...ctx.state.ent, account: null, invite: null, live_gift: null, kind: ctx.state.ent.hasTrial && ctx.state.ent.trialLeft > 0 ? "trial" : "none", secondsLeft: ctx.state.ent.trialLeft || 0, expiresAt: null });
+      session.clear(); ctx.setEntitlement({ ...ctx.state.ent, account: null, invite: null, live_gift: null, pack: null, kind: ctx.state.ent.hasTrial && ctx.state.ent.trialLeft > 0 ? "trial" : "none", secondsLeft: ctx.state.ent.trialLeft || 0, expiresAt: null });
       paint(); say(err.message, "bad");
     }
   } finally { claimingGift = false; button.disabled = false; }
@@ -354,6 +368,8 @@ async function onGoogle(credential) {
     ctx.track("mock_sign_in", { with_key: !!ctx.state.hash, to_buy: !cameToSignIn });
     const live = ctx.state.ent.kind === "pass";
     const freeReady = (ctx.state.ent.invite?.banked_days || 0) > 0;
+    const packReady = ctx.state.ent.pack?.state === "ready";
+    if (packReady) { step = "choose"; say("Logged in. Your Job Hunt Pack is ready to start.", "ok"); paint(); return; }
     if (cameToSignIn && live && ctx.showHome) { step = "choose"; say(""); paint(); ctx.showHome(); return; }
     if (cameToSignIn) { step = "choose"; say(live ? "Welcome back. Your pass is live." : freeReady ? "Logged in. You have free days ready to start." : "Logged in. Choose a pass below.", live || freeReady ? "ok" : ""); }
     else say("");
@@ -495,6 +511,20 @@ async function startDays() {
     say("Your free days have started. Unlimited mocks until they end.", "ok");
     ctx.track("mock_free_days_started", {});
   } catch (err) { say(err.message, "bad"); }
+}
+
+async function beginPack() {
+  const button = $("pack-start");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    ctx.setEntitlement(await startPack(ctx.state.hash));
+    extendOpen = false; step = "choose";
+    paint();
+    say("Your 30 days have started. Open Live and Apply Sarthi whenever you need them.", "ok");
+    ctx.track("mock_pack_started", {});
+  } catch (err) { say(err.message, "bad"); }
+  finally { button.disabled = false; }
 }
 
 // ------------------------------------------------------------------ invites
