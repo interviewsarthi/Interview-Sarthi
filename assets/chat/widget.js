@@ -808,7 +808,7 @@
             " by email. Anything else I can help with meanwhile?");
         }).catch(function (e) {
           sendH.disabled = false;
-          errEl.textContent = e && e.status === 422 ? "Please check the email and order ID." : "Couldn't send. Please try again, or use WhatsApp.";
+          errEl.textContent = e && e.status === 422 ? "Please check the email and order ID." : "Couldn't send. Please try again, or email the team.";
           errEl.hidden = false;
         });
       });
