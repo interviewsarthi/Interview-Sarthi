@@ -1,0 +1,3 @@
+header{flex-wrap:wrap;gap:6px 14px}
+header>nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+header>nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;margin:0}

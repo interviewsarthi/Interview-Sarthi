@@ -67,3 +67,4 @@ footer a{color:var(--muted);text-decoration:none;margin:0 7px}
 .app-strip .go{font-size:13.5px;font-weight:600;color:var(--accent);margin-top:2px}
 .strip-note{font-size:12px;color:var(--muted);margin:0 0 18px}
 @media(max-width:600px){.app-strip{grid-template-columns:1fr}}
+header.top>nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}header.top>nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;margin:0}

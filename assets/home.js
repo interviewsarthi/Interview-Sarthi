@@ -18,7 +18,7 @@
   const products = {
     apply: {
       name: 'Apply Sarthi', eyebrow: 'APPLY SARTHI · FIND & APPLY', title: 'Finds the jobs.\nApplies for you.',
-      description: 'A Windows app. Add your CV once, log in to your job sites and press Start applying. It finds matching jobs, checks each answer, sends the application and records the result.',
+      description: 'A Windows app. Add your CV once, log in to your job sites and press Start applying. It finds matching jobs, applies automatically and records the result.',
       points: ['Works with supported job portals', 'Runs by itself, every day', '20 applications free once; ₹99 for 30 days, unlimited applications within safe daily limits per site'],
       url: '/apply/', views: [
         {label:'The app dashboard',src:'/assets/apply-app-dashboard.png',alt:'The Apply Sarthi app dashboard with a Start applying button and a checklist',caption:'The Apply Sarthi app on Windows, shown with a made-up account.'}
@@ -43,7 +43,7 @@
     },
     live: {
       name: 'Live Sarthi', eyebrow: 'LIVE SARTHI · INTERVIEW ANSWERS', title: 'You see the answers.\nYour screen share hides them.*',
-      description: 'Read the question and answer suggestions alongside your call. Switch views to see the answer panel present on your screen and absent in the shared view.',
+      description: 'Use Live Sarthi only where AI help is allowed. Switch views to see the answer panel present on your screen and absent in the shared view.',
       points: ['Answers start in about 1 second; timing varies', 'Based on your CV, with no bot joining the call', 'Supported Windows capture; check your setup first'],
       url:'/live/',views:[
         {label:'Your screen',src:'/assets/shot-you-see.webp',alt:'Existing Live Sarthi website demonstration with answer panel visible on your screen',caption:'Your screen: the Live answer panel is visible. Existing website demonstration.'},

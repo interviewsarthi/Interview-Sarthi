@@ -307,7 +307,7 @@
     var main = function (label, attrs) { return btn("", label, attrs); };
     var second = function (label, attrs) { return btn(" ghost", label, attrs); };
     var live = '<p class="alsotry">Interview booked? <a href="/live/" data-act="live">Live Sarthi</a> shows answer ' +
-      "hints during the call (Windows, 30 minutes free).</p>";
+      "hints on Windows for 30 minutes free. Use it only where AI help is allowed.</p>";
     var signIn = '<p class="ats-cost">ApplySarthi is free. You log in with Google or email and upload your CV there; ' +
       "this page never uploads it.</p>";
     if (res.unreadable) {

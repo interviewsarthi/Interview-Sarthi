@@ -1979,7 +1979,7 @@
 </script>
 <link href="/assets/pack.css?v=20261212c" rel="stylesheet"/><script defer src="/assets/price-2027.js?v=20261212"></script>
 <script async fetchpriority="low" src="/assets/festive.js?v=20261212e"></script>
-</head>
+<style>@media(max-width:1000px){nav.open .links{max-height:75vh;overflow-y:auto}}</style></head>
 
 <body>
   <nav class="product-header--live">
@@ -1998,6 +1998,12 @@
   <script>
     (function () {
       var nav = document.querySelector('nav'), btn = nav.querySelector('.navtoggle');
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || !nav.classList.contains('open')) return;
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      });
       btn.addEventListener('click', function () {
         btn.setAttribute('aria-expanded', nav.classList.toggle('open'));
       });
@@ -2080,7 +2086,7 @@
               </svg>Try 30 minutes free on Windows</a>
             <a class="cta ghost" href="#pricing">See pricing</a>
           </div>
-          <div class="trust" style="margin-top:4px;margin-bottom:10px;font-size:15px">On a Mac, or no Windows PC? <a href="/phone/"><b>Use Live Sarthi on your phone →</b></a></div>
+          <div class="trust" style="margin-top:4px;margin-bottom:10px;font-size:15px"><a href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">30 minutes free on Windows</a> · <a href="/phone/">20 minutes free on your phone</a>. Both need your own free Google key. Paid time starts when you activate your pass.</div>
           <div class="trust"><b>Windows 10 (2004+) or Windows 11</b> · no card · no signup · your own Google Gemini key required
           </div>
           <div class="trust" style="margin-top:8px"><a href="/live/international.html">Outside India? See USD plans and setup</a> · <a href="/free-gemini-api-key-guide.html">Set up your Gemini key</a></div>
@@ -2253,6 +2259,14 @@
     </div>
   </header>
 
+  <section style="padding:32px 0"><div class="container" style="max-width:760px;margin:auto;padding:0 20px">
+    <h2>What could I say about my project?</h2>
+    <p>Live Sarthi can suggest an answer from your CV during a practice call or an interview where AI help is allowed. Use your own words and check each detail.</p>
+    <p><b>Example CV line</b> — “I added a check for duplicate invoice numbers.”</p>
+    <p><b>Question</b> — “How did you prevent billing errors?”</p>
+    <p><b>Suggested answer in Hindi</b> — “Maine invoice number dobara aane par ek check lagaya. Isse pata chal jaata tha ki woh number pehle bhi aa chuka hai.”</p>
+    <p><a href="#how">Set up your CV for a practice call →</a></p>
+  </div></section>
   <section class="alt" id="walkthrough">
     <style>
       #walkthrough{scroll-margin-top:70px}
