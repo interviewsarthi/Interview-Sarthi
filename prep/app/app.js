@@ -612,7 +612,12 @@ function showReportOffer(lead, rep) {
   const top = $("report").querySelector(".rd-top") || $("report").firstElementChild;
   if (top) top.after($("report-offer"));
 }
-function hideOffer(id) { $(id).style.display = "none"; }
+function hideOffer(id) {
+  const offer = $(id);
+  // showReportOffer moves this card into the report; take it out before the report is cleared, or a retry loses it.
+  if (id === "report-offer") $("s-report").insertBefore(offer, $("invite-report"));
+  offer.style.display = "none";
+}
 
 function pendingPayment() { return !!store.get("ps_pending_order") || !!window.__ps?.order; }
 function paintReportPass() {
@@ -1345,7 +1350,8 @@ async function writeReport(turns, elapsed, usage, pending = null) {
     const keep = err.busy || err.network ? ` It will also be written by itself the next time you open Prep Sarthi on this device${job.demo && !S.key ? " within the hour" : ""}.` : "";
     $("report").innerHTML = `<div class="card"><h2 style="font-size:28px">${err.busy ? "Google is busy right now" : "The report could not be written"}</h2><p class="muted">${reason}</p><p class="muted">Your answers are kept. Try again now, or download your transcript below.${keep}</p><div class="actions"><button class="pill" id="report-retry">Write my report again</button></div><p class="muted support-hook-row"><button type="button" class="linkink support-hook" data-support="prep_report" data-support-from="report_failed">Report this problem</button></p></div>`;
     // The same interview again, not a new one: both Hyderabad demos that lost their report on 30 Sep were redone in full.
-    $("report-retry").onclick = () => { track("mock_report_retry", { demo: !!job.demo }); void whileWriting(() => writeReport(turns, elapsed, usage, job)); };
+    // The waiting card keeps a hidden button with the same id, so look inside this card only.
+    $("report").querySelector("#report-retry").onclick = () => { track("mock_report_retry", { demo: !!job.demo }); void whileWriting(() => writeReport(turns, elapsed, usage, job)); };
     window.__lastReport = { turns, metrics, elapsed };
     if (job.demo && S.ent?.kind !== "pass") offerReport("Your interview answers are saved.", { questions: [] }, "demo_report");
     return;
