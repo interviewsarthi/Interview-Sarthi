@@ -74,6 +74,12 @@
     @media(max-width:420px){.appbar .navright{gap:8px}.appbar .chip{font-size:11px;padding:4px 7px}#acct-btn{font-size:11px;padding:4px 8px;max-width:76px;overflow:hidden;text-overflow:ellipsis}
       .appbar .brand{display:none}.appbar .brand-prod{padding-left:0;border-left:0}}
     @media(max-width:380px){.appbar .chip{display:inline-block;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}#acct-btn{max-width:64px}}
+    #pack-card{background:linear-gradient(120deg,#f0f5ff,#faf8ff);border:1px solid #c7d5f5}
+    #pack-card .pack-apps{display:grid;gap:8px;margin:14px 0;font-size:14px;line-height:1.45}
+    #pack-card .pack-apps div{display:grid;grid-template-columns:54px 1fr;gap:9px;align-items:start}
+    #pack-card b{border-radius:7px;text-align:center;background:#e1ebff;color:#214fbb;padding:3px 0}
+    #pack-card div:first-child>b{background:#d8f5e8;color:#09664e}
+    #pack-card div:last-child>b{background:#eee5ff;color:#6232a9}
     .screen{padding-top:28px}
     .screen h1{font-size:clamp(30px,5vw,44px);margin:10px 0 12px;letter-spacing:-.03em}
     .screen h1 em{font-style:normal;color:var(--accent)}
@@ -121,6 +127,7 @@
     #transcript{display:grid;gap:6px;margin-top:10px;font-size:13.5px}
     #transcript .bubble small{font:700 10.5px var(--font);letter-spacing:.08em;text-transform:uppercase;display:block}
   </style>
+<script async fetchpriority="low" src="/assets/festive.js?v=20261212e"></script>
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
@@ -331,7 +338,12 @@
       </div>
 
       <div class="card" id="pack-card" style="display:none;margin-top:16px">
-        <span class="label">Job Hunt Pack</span>
+        <span class="label">Job Hunt Pack · One key</span>
+        <div class="pack-apps">
+          <div><b>Apply</b>Auto-applies to relevant jobs for you.</div>
+          <div><b>Prep</b>An AI interviewer practises with you, then scores your answers and shows a better one.</div>
+          <div><b>Live</b>Answers on your screen in the real interview, from your own CV.</div>
+        </div>
         <p id="pack-text" style="margin:8px 0 14px"></p>
         <button class="pill" id="pack-start" type="button">Start my 30 days</button>
       </div>

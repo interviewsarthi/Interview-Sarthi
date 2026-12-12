@@ -4,6 +4,10 @@
   "note": "Use Live on your phone by scanning a QR code. Add the job description and your own example answers from a file. Your answer now stays on screen, and you get a short debrief after each interview.",
   "url": "https://interviewsarthi.com/#download",
   "products": {
+    "pack": {
+      "title": "Job Hunt Pack · Apply + Prep + Live · ₹399 for 30 days",
+      "detail": "₹99 + ₹99 + ₹299 = ₹497 separately. Save ₹98 with one key. Already have the pack? Use the same key in all three apps."
+    },
     "prep": {
       "prices": [
         {
@@ -22,7 +26,7 @@
         "show": true,
         "name": "Prep Sarthi",
         "icon": "https://interviewsarthi.com/assets/icon-512.png",
-        "promise": "A real voice interview, about your own CV",
+        "promise": "An AI interviewer practises with you, scores your answers and shows a better one.",
         "tiles": [
           {
             "icon": "target",
@@ -81,7 +85,7 @@
         "order": 0,
         "show": true,
         "name": "Apply Sarthi",
-        "promise": "Applies to jobs for you, automatically",
+        "promise": "Auto-applies to relevant jobs for you.",
         "tiles": [
           {
             "icon": "target",
@@ -166,7 +170,7 @@
         "show": true,
         "name": "Live Sarthi",
         "icon": "https://interviewsarthi.com/assets/icon-512.png",
-        "promise": "Answers from your own resume, during your real interview",
+        "promise": "Answers on your screen in the real interview, from your own CV.",
         "tiles": [
           {
             "icon": "eye",
@@ -222,7 +226,7 @@
       "status": "live",
       "tag": "NEW",
       "title": "Meeting Sarthi",
-      "lead": "Help in your client meetings, from your own project.",
+      "lead": "Read live captions, see what to say and get a to-do list after the meeting.",
       "who": "For client meetings, stand-ups and project reviews.",
       "features": [
         "When the client asks something in a meeting, Meeting Sarthi shows what to say, from your own project.",
@@ -240,7 +244,7 @@
         "show": true,
         "name": "Meeting Sarthi",
         "tag": "NEW",
-        "promise": "Help in your client meetings, from your own project",
+        "promise": "Read live captions, see what to say and get a to-do list after the meeting.",
         "tiles": [
           {
             "icon": "chat",

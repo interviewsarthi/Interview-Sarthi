@@ -1,6 +1,6 @@
 // Load asynchronously. Use data-festive="calm" or "off" on body to limit the trim.
 (() => {
-  if (/^\/(live|prep)\/app(\/|$)/.test(location.pathname)) return;
+  if (/^\/live\/app(\/|$)/.test(location.pathname)) return;
   const start = Date.parse('2026-12-01T00:00:00+05:30');
   const newYear = Date.parse('2026-12-27T00:00:00+05:30');
   const end = Date.parse('2027-01-04T00:00:00+05:30');
@@ -15,8 +15,15 @@
     const now = Date.now();
     const season = preview || (now < start || now >= end ? 'off' : now < newYear ? 'christmas' : 'newyear');
     const mode = document.body.dataset.festive;
-    if (mode === 'off' || !['christmas','newyear'].includes(season) || find('#s-live')) return;
-    const nav = find('body > :is(.site-nav,.top,.nav,.topbar,nav,header:not(.hero))');
+    if (mode === 'off' || !['christmas','newyear'].includes(season)) return;
+    // Prep switches screens without reloading. Keep the entire Live test flow bare,
+    // including a reload before its modules finish initialising.
+    if (find('#s-live')) {
+      if (find('.ps-livetest,#s-live.on,#s-livetest.on') || find('#s-pass.on #pass-running')?.offsetWidth ||
+          new URLSearchParams(location.search).get('from') === 'livesarthi') return;
+      try { if (sessionStorage.ps_live_test === '1') return; } catch {}
+    }
+    const nav = find('body > :is(.site-nav,.top,.nav,.topbar,nav,header:not(.hero)),body>.wrap>header,body>.card');
     if (!nav) return;
     const christmas = season === 'christmas';
     const art = artwork(christmas);
@@ -31,11 +38,19 @@
     document.body.append(layer);
     if (window.ResizeObserver) {
       sizes = new ResizeObserver(render);
-      document.querySelectorAll('body,body>main,body>section,body>header,body>nav,.site-nav,.hero-top,.live-visual,.pr-head,.pr-grid,.pack-band,.app-grid,.media-panel,footer,h1').forEach(el=>sizes.observe(el));
+      sizes.observe(nav);
+      document.querySelectorAll('body,body>main,body>section,body>header,body>nav,.site-nav,.hero-top,.live-visual,.pr-head,.pr-grid,.pack-band,.app-grid,.media-panel,footer,h1,.screen,.appbar .navright,.crumb,.panel-wrap,.product-visual,.hero>.call,.wrap>.card,#pack-card').forEach(el=>sizes.observe(el));
     }
     if (!preview) timer = setTimeout(paint,Math.min(2147483647,(christmas ? newYear : end)-now));
   }
   function init() {
+    // Focusing a demo tab can scroll the clipped hero itself, independently of the page.
+    find('.hero>.panel-wrap')?.parentElement.addEventListener('scroll',paint,{passive:true});
+    if (find('#s-live')) {
+      const screens = new MutationObserver(paint);
+      if (find('#pass-running')) screens.observe(find('#pass-running'),{attributes:true,attributeFilter:['style']});
+      for (const el of document.querySelectorAll('.screen')) screens.observe(el,{attributes:true,attributeFilter:['class']});
+    }
     requestAnimationFrame(() => setTimeout(paint, 0));
     new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['data-festive']});
   }
@@ -53,7 +68,7 @@
   }
   function draw(surface,nav,art,christmas,calm) {
     const {use,hang,garland,gift,scene}=art;
-    const w=document.documentElement.clientWidth, top=box(nav).bottom;
+    const w=document.documentElement.clientWidth, top=nav.matches(".card")?0:box(nav).bottom;
     const home=find('body[data-home] .hero-top'), pricing=find('.pr-head'), live=find('header.hero .hvis');
     const standard=home||pricing||live;
     const mobile=w<=680, narrow=w<=940;
@@ -84,9 +99,71 @@
     else {
       // First screen. Keep the drawing inside the space beside the actual wrapped lines.
       const height = live ? (mobile?39:45) : pricing ? (mobile?26:36) : home ? (mobile?24:29) : 10;
-      const next=find('h1');
-      const gap=next ? box(next).y-top : 0;
-      if (!standard) trim(top,gap>38?29:7,gap<=38);
+      if (!standard) {
+        // These pages range from a centred article to a two-column product demo.
+        // Measure the actual header and first label, including wrapped breadcrumbs.
+        const first=[...document.querySelectorAll('.crumb,.hero-tag,.eyebrow,.kicker,.hero .label,.screen.on>.label,.screen.on>:first-child,.live-gift-notice,h1')]
+          .find(el=>el.offsetWidth && box(el).y>=top);
+        const panel=find('.hero>.panel-wrap');
+        const inset=panel?.parentElement.scrollTop || 0;
+        const gap=Math.min(first ? box(first).y-top : 10,panel ? box(panel).y-top : Infinity)-inset;
+        let edge=top;
+        if (top && getComputedStyle(nav).position!=='sticky') {
+          const bottom=nav.getBoundingClientRect().bottom;
+          const ends=[...nav.querySelectorAll('a,button,img')].filter(e=>e.offsetWidth && !e.closest('.acct-menu'))
+            .map(e=>Math.ceil(top+e.getBoundingClientRect().bottom-bottom));
+          if(ends.length) edge=Math.max(top-(gap<10?31:12), Math.max(...ends)+3);
+        }
+        const y=Math.max(edge,Math.min(top,top+gap-38));
+        const h=Math.min(36,top+gap-y-2);
+        if(h>0) trim(y,h,h<18);
+        const col=find('.screen.on,.crumb,.wrap>.card,body>.card,.wrap>main,.wrap>article,.wrap>header');
+        const margin=col?Math.min(box(col).x,w-box(col).right):0;
+        if(margin>75 && !find('.hero>.call,body>.card')){
+          const k=Math.min(1.17,(margin-12)/96);
+          cluster((margin-96*k)/2,top,k);
+          cluster(w-(margin+96*k)/2,top,k);
+          const width=Math.min(360,margin-16), height=Math.min(145,width*.73);
+          place(w-(margin+width)/2,top+164,scene(width,height,true));
+        }
+        const foot=find('footer');
+        const limit=Math.min(foot?box(foot).y:document.body.offsetHeight,12000);
+        for(let y=top+62,i=0;y<limit-25;y+=177,i++){
+          const x=mobile?7:Math.min(13,Math.max(7,margin/2));
+          symbol(i%3?ice:'spark',i%2?x:w-x,y,x/17,2*x,'color:#91bada;opacity:.8');
+        }
+        each('.product-visual,.panel-wrap,.hero>.call',(b,i,el)=>{
+          if(el.matches('.panel-wrap')) {
+            // On Meeting the demo starts with tabs. Use the space above the text instead.
+            if(inset) return;
+            const copy=box(find('.hero-copy'));
+            const room=Math.min(115,copy.y-top-h-20,copy.w/3);
+            if(room>53) place(copy.x+(copy.w-room*3)/2,copy.y-room-10,scene(room*3,room,true));
+            b.y-=20;
+          }
+          const height=Math.min(156,b.y-top-h-5);
+          if(!narrow && height>48 && !el.matches('.panel-wrap')) place(b.x+(b.w-height*2.9)/2,b.y-height,scene(height*2.9,height,true));
+          if(b.y-top-h<24) return;
+          frost(b,.55);
+          corner(b,.52);
+        });
+        each('#pack-card,.screen.on>.card,.wrap>main>.card,.wrap>.card,body>.card,.app-strip,.promo,.box,.price-card,.guide-card,.plans .plan', (b,i,el)=>{
+          if(b.y-top<30 && top) return;
+          if(el.id==='pack-card'){
+            corner(b,.7);
+            frost(b,.64);
+            return;
+          }
+          if (el.matches('body>.card') && b.y>110) place(w/2-108,b.y-70,scene(216,72,true));
+          if (el.matches('.card,.app-strip,.promo,.price-card,.plan') || i%2===0) frost(b);
+          if(el.matches('.card,.promo,.box,.guide-card') && parseFloat(getComputedStyle(el).paddingTop)>=15)
+            corner(b,.44,i%2?'berries':'corner');
+        });
+        each('.wrap h2,article>h2',(b,i,el)=>{
+          if(i%2 || el.closest('.card,table,.screen,.box,.promo') || parseFloat(getComputedStyle(el).marginTop)<24) return;
+          symbol(christmas?'berries':'star',b.x+18,b.y-15,.42,26);
+        });
+      }
       if (standard) {
         const hero=box(home||pricing||find('header.hero'));
         const depth=live?440:hero.h;
@@ -164,17 +241,18 @@
         const inset=el.querySelector('.badge') ? 133 : 2;
         place(b.x+inset,b.y-25,gift(b.w-inset-3));
       });
-      each('body>section,.showcase-section,.plans-section,.faq-section,.pr-faq', (b,i,el)=>{
+      each(standard?'body>section,.showcase-section,.plans-section,.faq-section,.pr-faq':'main>section:not(.hero),body>section:not(.hero)', (b,i,el)=>{
         const space=el.classList.contains('pr-faq')?48:parseFloat(getComputedStyle(el).paddingTop);
-        if(space<30 || !standard) return;
+        if(space<(standard?30:48)) return;
         const h=Math.min(space-4,78);
         const y=el.classList.contains('pr-faq')?b.y-space:b.y;
-        if (i%4===2 && h>=50) {
+        const illustrated=h>=50 || !standard;
+        if (i%4===2 && illustrated) {
           const k=h/100;
           svg(w/2-92,y,184,h,`<g transform="translate(92 ${h*.9}) scale(${k})">
             ${christmas?use('gifts',-48,-3,1.3)+use('snowman')+use('pine',52,-2,.76):use('burst',-48,-40)+use('clock',20,-40,.88)+use('spark',83,-22)}
           </g>`);
-        } else if (i%4===0 && h>=50) {
+        } else if (i%4===0 && illustrated) {
           place(w/2-h*1.5,y,scene(h*3,h,true));
         } else {
           const k=Math.min(.93,h/63);
@@ -184,7 +262,7 @@
           </g>`);
         }
       });
-      each('body>footer',(b,i,el)=>{
+      each('body>footer,.wrap>footer',(b,i,el)=>{
         const h=Math.min(home?47:64,b.y,w*.16);
         if(standard) place((w-h*3.5)/2,b.y-h+4,scene(h*3.5,h,true));
         if(parseFloat(getComputedStyle(el).paddingTop)>18) trim(b.y,16,true);
