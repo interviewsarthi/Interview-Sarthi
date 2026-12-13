@@ -4,6 +4,14 @@
 
 Product and guide pages contain readable HTML. Interactive app features require JavaScript. Facts pages carry review dates and a corrections address.
 
+## Free to use
+
+- [ATS resume checker](https://interviewsarthi.com/apply/ats-resume-checker/) runs in your browser without uploading your CV.
+- [Prep Sarthi demo](https://interviewsarthi.com/prep/) gives you a 7-minute spoken interview and a report. No sign-up.
+- [Live Sarthi](https://interviewsarthi.com/live/) includes 30 free minutes per Windows PC.
+- [Apply Sarthi](https://interviewsarthi.com/apply/) gives you 20 free applications when you start.
+- [Search jobs](https://apply.interviewsarthi.com/jobs) and read [interview guides](https://interviewsarthi.com/guides/) for free.
+
 ## The products
 
 - [Apply Sarthi](https://interviewsarthi.com/apply/): Finds jobs that match your CV and applies to them for you, automatically. On Windows 10 or 11, you add your CV once, say which jobs you want, sign in to your job sites and press Start applying. It finds matches on Naukri, LinkedIn, Indeed, Shine, Foundit and supported company career pages. It checks answers before sending. The dashboard shows what went out. The page, answers, CV version and confirmation picture are kept for 30 days. A question only you can answer, or an "are you human" check, waits under "For you to finish". If your account is set to fill only, you submit the form. Uses your own free Google Gemini key. 20 free applications, once; then ₹99 buys 30 days. Each job site’s daily limits still apply. Only sent applications count. The pass has no application cap. It starts when you pay or when the current pass ends. No auto-debit. Free from the Microsoft Store: https://apps.microsoft.com/detail/9NHNVT97TRX5. Free public job lists, with no account, are at https://apply.interviewsarthi.com/jobs.
