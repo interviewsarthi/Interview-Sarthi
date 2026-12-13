@@ -17,15 +17,15 @@
   }
   const products = {
     apply: {
-      name: 'Apply Sarthi', eyebrow: 'APPLY SARTHI · FIND & APPLY', title: 'Finds the jobs.\nApplies for you.',
+      name: 'Apply Sarthi', eyebrow: 'APPLY SARTHI · FIND & APPLY', title: "Finds jobs that match your CV and applies to them for you, automatically.",
       description: 'A Windows app. Add your CV once, log in to your job sites and press Start applying. It finds matching jobs, applies automatically and records the result.',
-      points: ['Works with supported job portals', 'Runs by itself, every day', '20 applications free once; ₹99 for 30 days, unlimited applications within safe daily limits per site'],
+      points: ['Works with supported job portals', 'Runs by itself, every day', '20 applications free once, within safe daily limits per site'],
       url: '/apply/', views: [
         {label:'The app dashboard',src:'/assets/apply-app-dashboard.png',alt:'The Apply Sarthi app dashboard with a Start applying button and a checklist',caption:'The Apply Sarthi app on Windows, shown with a made-up account.'}
       ]
     },
     meeting: {
-      name: 'Meeting Sarthi', eyebrow: 'MEETING SARTHI · CLIENT MEETINGS', title: 'What the client asked.\nWhat to say.',
+      name: 'Meeting Sarthi', eyebrow: 'MEETING SARTHI · CLIENT MEETINGS', title: "Shows what your client says, suggests answers from your project notes and writes a recap after the call.",
       description: 'Live captions show what the client said, even when the accent is hard to follow. A short reply from your own project shows you what to say.',
       points: ['Stays out of supported screen sharing', 'Never joins the meeting; nobody is invited', 'Captions and recaps free; 30 free minutes of live answers'],
       url: '/meeting/', views: [
@@ -33,7 +33,7 @@
       ]
     },
     prep: {
-      name: 'Prep Sarthi', eyebrow: 'PREP SARTHI · MOCK INTERVIEWS', title: "See which answers\nneed more practice.",
+      name: 'Prep Sarthi', eyebrow: 'PREP SARTHI · MOCK INTERVIEWS', title: "A mock interview that feels like a real interview.",
       description: 'Get feedback on the answers you struggled with, and see a stronger way to answer. Your report also reviews your pace, pauses and filler words.',
       points: ['Questions based on your CV and target role', 'Follow-ups when your answer needs more detail', 'Practise on your phone or computer'],
       url: '/prep/', views: [
@@ -42,8 +42,8 @@
       ]
     },
     live: {
-      name: 'Live Sarthi', eyebrow: 'LIVE SARTHI · INTERVIEW ANSWERS', title: 'You see the answers.\nYour screen share hides them.*',
-      description: 'Use Live Sarthi only where AI help is allowed. Switch views to see the answer panel present on your screen and absent in the shared view.',
+      name: 'Live Sarthi', eyebrow: 'LIVE SARTHI · INTERVIEW ANSWERS', title: 'What does each person see?',
+      description: 'Hidden only from supported screen sharing (showing your screen to others) on Windows 10 version 2004 or later and Windows 11. Test it first. Use it only where allowed.',
       points: ['Answers start in about 1 second; timing varies', 'Based on your CV, with no bot joining the call', 'Supported Windows capture; check your setup first'],
       url:'/live/',views:[
         {label:'Your screen',src:'/assets/shot-you-see.webp',alt:'Existing Live Sarthi website demonstration with answer panel visible on your screen',caption:'Your screen: the Live answer panel is visible. Existing website demonstration.'},
