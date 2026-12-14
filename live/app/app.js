@@ -271,8 +271,8 @@ $("start").onclick = async () => {
   await keepAwake();
   S.live = new PhoneLive({ setup: loadSetup, device: deviceId(), onCards: renderCards, onHeard: (t) => { $("hearing").textContent = t ? "Hearing: " + t.slice(-140) : ""; }, onHeardPiece: followHeard,
     onStatus: setState, onAllowance: setAllowance, onEnd: ended, onEvent: logEvent });
-  S.mic.onChunk = (pcm, rms) => { if (S.live) S.live.sendAudio(pcm, rms); level(rms); };
-  S.mic.onState = (st) => { logEvent("mic", { state: st }); if (st === "ended") askResume(); };
+  S.mic.onChunk = (pcm, rms) => { if (S.live) S.live.sendAudio(pcm, rms); level(rms); silenceCheck(rms); };
+  S.mic.onState = (st) => { logEvent("mic", { state: st }); if (st === "muted") callNote(true); if (st === "live") callNote(false); if (st === "ended") askResume(); };
   const r = await S.live.start();
   $("start").disabled = false;
   if (!r.ok) {
@@ -307,6 +307,22 @@ function setAllowance(a) {
     }
   };
   paint(); S.tick = setInterval(paint, 1000);
+}
+
+/* A phone on a call gives other apps pure silence (or mutes the mic). A real mic always hears a little noise, so
+   3 seconds of exact silence means the phone can't hear: say so in plain words, and hide it when sound comes back. */
+const SILENT_CHUNKS = 30;   // 100 ms each
+let silentRun = 0;
+function silenceCheck(rms) {
+  if (rms > 0.00001) { silentRun = 0; callNote(false); return; }
+  if (++silentRun === SILENT_CHUNKS) callNote(true);
+}
+function callNote(on) {
+  const el = $("call-note");
+  if (el.hidden === !on) return;
+  el.hidden = !on;
+  if (on) { logEvent("mic_silent", {}); track("liveweb_mic_silent"); }
+  else logEvent("mic_sound_back", {});
 }
 
 let levelSmooth = 0;
@@ -485,6 +501,7 @@ async function stopAll() {
   if (S.mic) { await S.mic.stop(); S.mic = null; }
   clearInterval(S.tick);
   releaseWake();
+  silentRun = 0; $("call-note").hidden = true;
 }
 
 function ended(reason) {

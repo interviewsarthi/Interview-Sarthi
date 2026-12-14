@@ -78,6 +78,10 @@ body.interview #app { max-width: 900px; padding-top: max(8px, env(safe-area-inse
 .level { height: 4px; background: var(--card-2); border-radius: 2px; overflow: hidden; }
 .level i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--cyan)); transition: width .1s linear; }
 
+.call-note { margin: 12px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--bad-wash); border: 1px solid rgba(251,113,133,.35); display: flex; flex-direction: column; gap: 6px; }
+.call-note[hidden] { display: none; }
+.call-note b { font-size: 17px; color: var(--ink); }
+.call-note p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
 .waiting { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; min-height: 52vh; color: var(--muted); }
 .waiting[hidden] { display: none; }
 .waiting .ear { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: rgba(124,92,255,.15); position: relative; font-size: 30px; }
