@@ -134,7 +134,7 @@ Product and guide pages contain readable HTML. Interactive app features require 
 
 ## Also from AI Sarthi Tech
 
-- [Campaign Sarthi](https://campaignsarthi.com/): an AI social media manager for small businesses in India. It turns a business's own facts into a month of Instagram and Facebook posts, carousels, smart reels and WhatsApp share packs, in English, Hindi or Hinglish, with approval before anything goes out. Free to explore; ₹149 for 30 days, no auto-renew.
+- [Campaign Sarthi](https://campaignsarthi.com/): an AI social media manager for small businesses in India. It turns a business's own facts into a month of Instagram and Facebook posts, carousels, smart reels and WhatsApp share packs, in English, Hindi or Hinglish, with approval before anything goes out, then auto-posts the approved ones to Instagram and Facebook (Meta App Review approved, December 2026). AI included. Free to explore; plans from ₹149 for 30 days, no auto-renew.
 
 ## Optional
 
