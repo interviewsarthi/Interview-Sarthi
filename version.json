@@ -309,5 +309,17 @@
         "url": "ms-windows-store://review/?ProductId=9NMKQPSQ1KS8"
       }
     ]
+  },
+  "home": {
+    "live": {
+      "card": {
+        "id": "apply-2026-12-19",
+        "title": "Apply Sarthi auto-applies to jobs for you",
+        "text": "Finds jobs that match your CV, then auto-fills and sends the applications for you. Works on Naukri, LinkedIn, Indeed and more. Free: 20 applications. 30-Day Pass: ₹99, paid once.",
+        "button": "Get Apply Sarthi",
+        "link": "https://interviewsarthi.com/apply/?utm_source=livesarthi&utm_medium=app&utm_campaign=home_card",
+        "until": "2027-01-18"
+      }
+    }
   }
 }
