@@ -25,6 +25,15 @@
  * The shared URL carries utm_source=self_share, so the desktop sessions it
  * brings back are visible in GA4 as their own source. That number, not
  * download_click, is how to judge whether this gate earns its keep.
+ *
+ * Phones and tablets: Live Sarthi also runs in the phone's browser, so there
+ * the download buttons become "Try free on this phone" and open /phone/. A
+ * small "Have a Windows PC? Send me the link" line under the first button
+ * keeps the sheet above. Inline text links keep the sheet. Buttons marked
+ * .phone-alt (a second "use on your phone" button) hide on phones, where the
+ * main button already says it. Extra event:
+ *   phone_try_click     a phone visitor tapped through to /phone/ { placement }
+ * thanks.html and the screen-sharing article keep the Windows-first sheet.
  */
 (function () {
   "use strict";
@@ -35,6 +44,22 @@
   if (isWindows) return;
 
   var onThanks = /\/thanks\.html$/.test(location.pathname);
+  var PHONE_PAGE = "/phone/";
+  function isPhone() {
+    var uad = navigator.userAgentData;
+    if (uad && (uad.mobile || /^(Android|iOS)$/i.test(uad.platform || ""))) return true;
+    var ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    /* iPadOS asks for desktop pages and reports a Mac; its touch screen gives it away. */
+    return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  }
+  /* Buyers (a pass key in the address) and the screen-sharing article keep the classic sheet. */
+  var CLASSIC = onThanks || /[?&]license_key=/.test(location.search) ||
+    /* analytics.js takes the key out of the address first; the Live page's key box is the proof left */
+    !!document.querySelector("#keybox.show") ||
+    /\/can-interviewer-see-my-screen\.html$/.test(location.pathname);
+  var PHONE = isPhone() && !CLASSIC;
+  if (PHONE) document.documentElement.classList.add("is-phone");
   var SITE = "https://interviewsarthi.com/live/?utm_source=self_share&utm_medium=mobile_handoff" +
     "&utm_content=" + (onThanks ? "post_purchase" : "free");
   /* A friend's invite code (assets/ref.js) lives in this phone's browser. The link sent to the PC
@@ -62,8 +87,18 @@
       : "Interview Sarthi: real-time interview help on your Windows PC. Install from here: " + site();
   }
 
+  if (PHONE) {
+    /* Right away, before the page paints, so the second phone button never flashes. */
+    var hide = document.createElement("style");
+    hide.textContent = ".is-phone .phone-alt{display:none!important}";
+    document.head.appendChild(hide);
+  }
+
   var CSS = [
     ".pf-note{margin-top:10px;font-size:13px;color:#b45309;text-align:center}",
+    ".pf-note a{color:inherit;font-weight:600;text-decoration:underline}",
+    ".pf-pc{margin-top:10px;font-size:13.5px;color:#5b6b81;text-align:center}",
+    ".pf-pc a{color:inherit;font-weight:600;text-decoration:underline}",
     ".pf-veil{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:70;",
     "opacity:0;transition:opacity .18s ease}",
     ".pf-veil.on{opacity:1}",
@@ -208,26 +243,54 @@
     for (var i = 0; i < anchors.length; i++) {
       (function (a) {
         a.setAttribute("data-gated", "1");
+        var inNav = !!a.closest("nav");
+        /* On a phone, buttons (not inline text links) open the phone version. */
+        var toPhone = PHONE && (inNav || /\b(cta|primary)\b/.test(a.className || ""));
         /* Keep any icon; swap only the wording. Nav is tight on space. */
-        var label = a.closest("nav") ? "Get the link"
+        var label = toPhone ? (inNav ? "Try free" : "Try free on this phone")
+          : inNav ? "Get the link"
           : (onThanks ? "Send the link to my PC" : "Windows only: send me the link");
         var svg = a.querySelector("svg");
         a.textContent = "";
-        if (svg) a.appendChild(svg);
+        if (svg && !toPhone) a.appendChild(svg);
         a.appendChild(document.createTextNode(label));
 
         a.addEventListener("click", function (ev) {
           ev.preventDefault();
-          openSheet(a);
+          if (toPhone) {
+            report("phone_try_click", { placement: placement(a) });
+            location.href = PHONE_PAGE;
+          } else {
+            openSheet(a);
+          }
         });
 
-        /* One plain-words note under the first real CTA (not the nav one). */
-        if (!noted && !a.closest("nav")) {
+        /* One plain-words line under the first real CTA (not the nav one). */
+        if (!noted && !inNav && (toPhone || !PHONE)) {
           noted = true;
           var host = a.closest(".ctas, .ctarow, .dl") || a;
           var note = document.createElement("div");
-          note.className = "pf-note";
-          note.textContent = "Runs on Windows 10/11 PCs. The installer won't run on a phone.";
+          if (toPhone) {
+            note.className = "pf-pc";
+            note.appendChild(document.createTextNode("Have a Windows PC? "));
+            var send = document.createElement("a");
+            send.href = "#";
+            send.setAttribute("role", "button");
+            send.textContent = "Send me the link";
+            send.addEventListener("click", function (ev) { ev.preventDefault(); openSheet(send); });
+            note.appendChild(send);
+          } else if (CLASSIC || isPhone()) {
+            note.className = "pf-note";
+            note.textContent = "Runs on Windows 10/11 PCs. The installer won't run on a phone.";
+          } else {
+            /* A Mac, Chromebook or Linux computer: the phone version still works beside it. */
+            note.className = "pf-note";
+            note.appendChild(document.createTextNode("Runs on Windows 10/11 PCs. On a Mac or another computer? "));
+            var ph = document.createElement("a");
+            ph.href = PHONE_PAGE;
+            ph.textContent = "Use Live Sarthi on your phone";
+            note.appendChild(ph);
+          }
           host.parentNode.insertBefore(note, host.nextSibling);
         }
       })(anchors[i]);

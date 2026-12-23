@@ -1,7 +1,28 @@
 // Use the Windows Store directly on Windows; offer a link for the PC on other devices.
+// On phones and tablets the Live Sarthi buttons open the phone version (/phone/) instead,
+// with a small "Have a Windows PC?" line that keeps the link box. Buttons marked .phone-alt
+// (a second "use on your phone" button) hide on phones, where the main button already says it.
 (() => {
   const windows = navigator.userAgentData ? navigator.userAgentData.platform === 'Windows' : /Windows NT/.test(navigator.userAgent);
   if (windows) return;
+  const isPhone = (() => {
+    const uad = navigator.userAgentData;
+    if (uad && (uad.mobile || /^(Android|iOS)$/i.test(uad.platform || ''))) return true;
+    const ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    // iPadOS asks for desktop pages and reports a Mac; its touch screen gives it away.
+    return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  })();
+  if (isPhone) {
+    document.documentElement.classList.add('is-phone');
+    const hide = document.createElement('style');
+    hide.textContent = '.is-phone .phone-alt{display:none!important}';
+    document.head.append(hide);
+  }
+  const report = (name, params) => {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    if (typeof window.clarity === 'function') window.clarity('set', name, 'yes');
+  };
   const buttons = [...document.querySelectorAll('a[href*="apps.microsoft.com"]')];
   if (!buttons.length) return;
   const modal = document.createElement('dialog');
@@ -31,8 +52,32 @@
   });
   buttons.forEach(button => {
     button.setAttribute('data-gated', '1');
+    const inHeader = !!button.closest('header');
+    const toPhone = isPhone && /9NMKQPSQ1KS8/i.test(button.getAttribute('href') || '');
     const label = button.querySelector('[data-download-label]');
-    if (label) label.textContent = button.closest('header') ? 'Get Live Sarthi' : 'Windows only · get the app link';
-    button.addEventListener('click', event => { event.preventDefault(); modal.showModal(); });
+    if (label) label.textContent = inHeader ? 'Get Live Sarthi' : (toPhone ? 'Try free on this phone' : 'Windows only · get the app link');
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      if (toPhone) {
+        report('phone_try_click', { placement: inHeader ? 'nav' : (button.closest('section') ? 'section' : 'page') });
+        location.href = '/phone/';
+      } else {
+        modal.showModal();
+      }
+    });
+    // Under the main Live button on a phone: keep the way to the Windows app.
+    if (toPhone && !inHeader && !document.querySelector('.pf-pc')) {
+      const host = button.closest('.live-actions') || button;
+      const line = document.createElement('p');
+      line.className = 'pf-pc';
+      line.append('Have a Windows PC? ');
+      const send = document.createElement('a');
+      send.href = '#';
+      send.setAttribute('role', 'button');
+      send.textContent = 'Get the app link';
+      send.addEventListener('click', event => { event.preventDefault(); modal.showModal(); });
+      line.append(send);
+      host.after(line);
+    }
   });
 })();
