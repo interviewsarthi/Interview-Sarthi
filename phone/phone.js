@@ -115,3 +115,31 @@
 
   reveal(); hero(); demo(); buyLinks();
 })();
+
+/* Also on Windows: a phone can't install the app, so phone visitors send themselves the link (like the download gate on /live/). */
+(function () {
+  "use strict";
+  var get = document.getElementById("pc-get"), share = document.getElementById("pc-share"), copy = document.getElementById("pc-copy");
+  if (!get || !share || !copy) return;
+  var uad = navigator.userAgentData;
+  var phone = !!(uad && (uad.mobile || /Android|iOS/i.test(uad.platform || ""))) || /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!phone) return;
+  var URL = "https://interviewsarthi.com/live/?utm_source=self_share&utm_medium=phone_page&utm_content=free";
+  var TEXT = "Interview Sarthi: real-time interview help on your Windows PC. Install from here: " + URL;
+  var report = function (method) { try { if (window.gtag) window.gtag("event", "mobile_link_sent", { method: method, page: "phone" }); } catch (e) { /* no analytics */ } };
+  get.hidden = true;
+  if (typeof navigator.share === "function") {
+    share.hidden = false;
+    share.onclick = function () { navigator.share({ title: "Interview Sarthi", text: TEXT, url: URL }).then(function () { report("share"); }).catch(function () { /* closed the share sheet */ }); };
+  }
+  copy.hidden = false;
+  copy.onclick = function () {
+    var done = function () { copy.textContent = "Copied ✓"; report("copy"); setTimeout(function () { copy.textContent = "Copy the link"; }, 1600); };
+    (navigator.clipboard ? navigator.clipboard.writeText(TEXT) : Promise.reject()).then(done).catch(function () {
+      var ta = document.createElement("textarea"); ta.value = TEXT; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* give up quietly */ }
+      document.body.removeChild(ta);
+    });
+  };
+})();

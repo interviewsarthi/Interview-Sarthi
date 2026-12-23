@@ -25,7 +25,7 @@ function isPhoneOrTablet() {
   return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;   // an iPad asking for the desktop site
 }
 
-const S = { live: null, mic: null, wake: null, allowance: null, tick: null, prevKeyScreen: "s-start" };
+const S = { live: null, mic: null, wake: null, allowance: null, tick: null, prevKeyScreen: "s-start", keyOpenedAt: 0 };
 const H = { link: null, until: 0, noteAt: 0 };   // a setup handed over from the Windows app (below)
 
 // ── setup ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -62,7 +62,14 @@ function passFromLink() {
 }
 window.addEventListener("hashchange", () => { if (passFromLink() && !S.live) route(); });   // link opened in a tab already on this page
 
-function showGemini() { $("gem").value = loadSetup().geminiKey || ""; show("s-gemini"); }
+function showGemini() {
+  const v = loadSetup().geminiKey || "";
+  $("gem").value = v; $("gem-next").hidden = !v; notice("gem-notice", "");
+  $("kstep-paste").classList.remove("now"); $("gem-paste").classList.remove("pulse");
+  let back = false; try { back = !v && !!sessionStorage.getItem("lw_keyopen"); } catch (_) { back = false; }   // the page reloaded on the way back from Google
+  if (back) $("kstep-paste").classList.add("now");
+  show("s-gemini");
+}
 
 $("gem-next").onclick = async () => {
   const key = $("gem").value.trim();
@@ -75,9 +82,56 @@ $("gem-next").onclick = async () => {
   if (r === "offline") return notice("gem-notice", "Couldn't reach Google. Check your internet and try again.", "bad");
   saveSetup({ geminiKey: key });
   notice("gem-notice", "");
+  try { sessionStorage.removeItem("lw_keyopen"); } catch (_) { /* private mode */ }
   track("liveweb_key_ok");
   showCv();
 };
+
+/* The key screen: one-tap paste, a key-shaped paste checks itself, and a nudge when the user comes back from Google. */
+const KEY_SHAPE = /^AIza[\w-]{30,}$/;          // a Google key as they look today: checks itself without a tap
+const TOKEN_SHAPE = /^[\w-]{20,}$/;             // anything key-like from the clipboard: Google decides
+const toPaste = () => { const li = $("kstep-paste"); li.classList.add("now"); li.scrollIntoView({ behavior: "smooth", block: "center" }); const b = $("gem-paste"); b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); };
+$("gem-have").onclick = (e) => { e.preventDefault(); toPaste(); track("liveweb_key_have"); };
+$("gem").addEventListener("input", () => {
+  const v = $("gem").value.trim();
+  $("gem-next").hidden = !v;
+  if (KEY_SHAPE.test(v) && !$("gem-next").disabled) { track("liveweb_key_autocheck"); $("gem-next").click(); }
+});
+$("gem-paste").onclick = async () => {
+  if ($("gem-next").disabled) return;
+  let text = "";
+  try { text = navigator.clipboard && navigator.clipboard.readText ? String((await navigator.clipboard.readText()) || "") : ""; } catch (_) { text = ""; }
+  text = text.trim();
+  if (!text) { track("liveweb_key_paste_manual"); notice("gem-notice", "Press and hold in the box below, then tap Paste."); $("gem").focus(); return; }
+  if (!TOKEN_SHAPE.test(text)) { track("liveweb_key_paste_other"); notice("gem-notice", "That doesn't look like a key. In Google AI Studio, tap the copy icon next to the key, then tap Paste my key again. Or paste it in the box below.", "bad"); return; }
+  $("gem").value = text; $("gem-next").hidden = false; track("liveweb_key_paste");
+  $("gem-next").click();
+};
+$("gem-open").addEventListener("click", () => { S.keyOpenedAt = Date.now(); try { sessionStorage.setItem("lw_keyopen", "1"); } catch (_) { /* private mode */ } track("liveweb_key_open_google"); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || $("s-gemini").hidden || !S.keyOpenedAt || $("gem").value.trim()) return;
+  toPaste();
+  track("liveweb_key_return");
+});
+
+/* The Windows app, for phone users who also have a PC: they send themselves the link, like the site's download gate. */
+const PC_URL = "https://interviewsarthi.com/live/?utm_source=self_share&utm_medium=phone_app&utm_content=free";
+const PC_TEXT = "Interview Sarthi: real-time interview help on your Windows PC. Install from here: " + PC_URL;
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (_) { /* an older browser: below */ }
+  const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+  ta.remove(); return ok;
+}
+const canShare = typeof navigator.share === "function";
+const sharePc = (where) => navigator.share({ title: "Interview Sarthi", text: PC_TEXT, url: PC_URL }).then(() => track("liveweb_pc_link", { method: "share", where })).catch(() => { /* closed the share sheet */ });
+async function copyPc(btn, where, label) { if (await copyText(PC_TEXT)) { btn.textContent = "Copied ✓"; track("liveweb_pc_link", { method: "copy", where }); setTimeout(() => { btn.textContent = label; }, 1600); } }
+if (canShare) $("pc-share").onclick = () => sharePc("start"); else $("pc-share").hidden = true;
+$("pc-copy").onclick = () => copyPc($("pc-copy"), "start", "Copy link");
+$("end-pc").onclick = () => (canShare ? sharePc("ended") : copyPc($("end-pc"), "ended", "Send me the Windows app link"));
+/* Opened inside another app's browser (Instagram, LinkedIn, Facebook): the microphone and Google's page often don't work there. */
+if (/FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Twitter|Snapchat|MicroMessenger|Line\//i.test(navigator.userAgent)) { $("inapp").hidden = false; track("liveweb_inapp_browser"); }
+$("inapp-copy").onclick = async () => { if (await copyText("https://interviewsarthi.com/live/app/")) { $("inapp-copy").textContent = "Copied ✓"; track("liveweb_inapp_copy"); } };
 
 function showCv() {
   const s = loadSetup();

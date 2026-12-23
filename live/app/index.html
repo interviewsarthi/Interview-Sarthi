@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261214-callnote">
+  <link rel="stylesheet" href="./app.css?v=20261223-keysteps">
 </head>
 <body>
 <main id="app">
@@ -42,6 +42,7 @@
       <button class="link" id="go-login">Log in</button>
       <button class="btn tiny" id="go-signup">Sign up</button>
     </div>
+    <div class="inapp" id="inapp" hidden><b>Open this in Chrome or Safari</b><p>You are inside another app's browser, where the microphone and Google's key page often don't work. Copy the link and open it in your phone's browser.</p><button class="btn small-btn" id="inapp-copy">Copy the link</button></div>
     <div class="hero-start"><img class="mark" src="/assets/mark.svg" alt="" width="44" height="44">
     <h1>Live Sarthi <em>on your phone</em></h1></div>
     <ol class="how">
@@ -53,6 +54,18 @@
     <button class="btn" id="go-pass">I have a pass</button>
     <p class="small">No pass yet? <a href="/phone/#pricing">See passes</a>. One pass works on the Windows app and here.</p>
     <p class="small"><a href="/phone/">How it works</a> · <a href="/privacy.html#phone">Privacy</a> · <a href="/help.html">Help</a></p>
+    <div class="pc-card" id="pc-card">
+      <p class="pc-kicker">Also on Windows</p>
+      <h2>Interviewing on a Windows PC? Get the full app.</h2>
+      <ul>
+        <li>Answers in a panel that supported screen sharing leaves out (Windows 10 2004+ and 11). Test it first.</li>
+        <li>Reads a coding question or MCQ from the shared screen, with a two-line explanation.</li>
+        <li>Live transcript of who said what. Hindi, English and Hinglish.</li>
+        <li>Same pass, same key, same resume. Its QR code brings your setup to this phone.</li>
+      </ul>
+      <div class="row"><button class="btn small-btn" id="pc-share">Send me the Windows link</button><button class="btn ghost small-btn" id="pc-copy">Copy link</button></div>
+      <p class="small">Free trial on Windows too. <a href="/live/" target="_blank" rel="noopener">All about the Windows app</a></p>
+    </div>
   </section>
 
   <!-- Log in / Sign up: Google's button -->
@@ -84,16 +97,46 @@
     <button class="btn primary" id="lic-next">Next</button>
   </section>
 
-  <!-- Gemini key -->
+  <!-- Gemini key: the steps shown as pictures, one-tap paste -->
   <section id="s-gemini" class="screen" hidden>
     <button class="back" id="gem-back" aria-label="Back">‹ Back</button>
     <h1>Your free Gemini key</h1>
-    <p class="lede">Live Sarthi runs on Google's Gemini with your own free key. If you use Live Sarthi on Windows, Prep Sarthi or Apply Sarthi, it's the same key.</p>
-    <a class="btn ghost" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get a free key from Google ↗</a>
-    <p class="small"><a href="/free-gemini-api-key-guide.html" target="_blank" rel="noopener">How to get it, step by step</a></p>
-    <label class="field"><span>Paste your key</span><input id="gem" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste here"></label>
-    <p class="notice" id="gem-notice" hidden></p>
-    <button class="btn primary" id="gem-next">Check key</button>
+    <p class="lede">Live Sarthi runs on Google's Gemini with a free key from Google. About a minute, no card. The same key works for Live Sarthi on Windows, Prep Sarthi and Apply Sarthi.</p>
+    <p class="small"><a href="#kstep-paste" id="gem-have">Already have a key? Paste it ↓</a></p>
+    <ol class="ksteps">
+      <li class="kstep">
+        <div class="kmock" aria-hidden="true"><div class="mk"><div class="mk-top"><i></i><span>Google AI Studio</span></div>
+          <div class="mk-body"><div class="mk-side"><span></span><span class="on">Get API key</span><span></span></div><div class="mk-main"><span class="mk-line"></span><span class="mk-line w60"></span><span class="mk-line w80"></span></div></div></div></div>
+        <b>Open Google AI Studio</b>
+        <p>Log in with your personal Gmail. The first time, accept Google's terms.</p>
+        <a class="btn ghost" id="gem-open" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Open Google AI Studio ↗</a>
+        <p class="small khint">Google opens on top of this screen. When you have copied the key, close it (Done, ✕ or ‹) to come back here.</p>
+      </li>
+      <li class="kstep">
+        <div class="kmock" aria-hidden="true"><div class="mk"><div class="mk-top"><i></i><span>API keys</span></div><div class="mk-body center"><span class="mk-btn tap">+ Create API key</span></div></div></div>
+        <b>Tap “Create API key”</b>
+        <p>If a key is already listed, you can copy that one instead.</p>
+      </li>
+      <li class="kstep">
+        <div class="kmock" aria-hidden="true"><div class="mk"><div class="mk-top"><i></i><span>Create API key</span></div><div class="mk-body col"><span class="mk-select">My project <i>▾</i></span><span class="mk-btn tap">Create key</span></div></div></div>
+        <b>Pick a project, then “Create key”</b>
+        <p>Any project works. No project yet? Choose “Create project” and give it any name.</p>
+      </li>
+      <li class="kstep">
+        <div class="kmock" aria-hidden="true"><div class="mk"><div class="mk-top"><i></i><span>Your key</span></div><div class="mk-body row"><span class="mk-key">AIza••••••••••••••</span><span class="mk-copy tap">⧉</span></div></div></div>
+        <b>Tap the copy icon next to the key</b>
+        <p>It copies the whole key even though only a few letters show. Treat it like a password.</p>
+      </li>
+      <li class="kstep" id="kstep-paste">
+        <b>Come back here and paste it</b>
+        <p>Close Google's page and you are back on this screen.</p>
+        <button class="btn primary" id="gem-paste">Paste my key</button>
+        <label class="field"><span>Or paste it in this box</span><input id="gem" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
+        <p class="notice" id="gem-notice" hidden></p>
+        <button class="btn" id="gem-next" hidden>Check key</button>
+      </li>
+    </ol>
+    <p class="small">Google's page may look a little different on your phone. <a href="/free-gemini-api-key-guide.html" target="_blank" rel="noopener">Full guide</a> · Keep the key private.</p>
   </section>
 
   <!-- CV and answer style -->
@@ -216,11 +259,12 @@
     <a class="btn primary" href="/phone/#pricing" id="end-buy" hidden>Get a pass</a>
     <button class="btn" id="end-pass" hidden>I have a pass</button>
     <button class="btn" id="end-again">Back to start</button>
+    <p class="small">Interviewing on a Windows PC? <button class="link inline-link" id="end-pc">Send me the Windows app link</button></p>
     <div class="review-wrap" id="end-reviews" hidden></div>
     <div class="end-list" id="end-list"></div>
   </section>
 
 </main>
-<script type="module" src="./app.js?v=20261214-callnote"></script>
+<script type="module" src="./app.js?v=20261223-keysteps"></script>
 </body>
 </html>

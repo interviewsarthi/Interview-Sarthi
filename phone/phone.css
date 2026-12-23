@@ -270,3 +270,18 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   .reveal { opacity: 1; transform: none; }
   .scan-badge { opacity: 1; transform: none; }
 }
+
+/* ── Also on Windows ───────────────────────────────────────────────────────────────────────────── */
+.pcapp { padding: 100px 0; background: #fff; border-top: 1px solid var(--line); }
+.pcapp h2 em { color: var(--live); }
+.pc-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+.pc-feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.pc-feats li { display: flex; gap: 14px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.pc-ico { font-size: 22px; line-height: 1; margin-top: 2px; flex: none; }
+.pc-feats b { display: block; font-size: 16.5px; margin-bottom: 4px; }
+.pc-feats p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.pc-note { color: var(--muted); font-size: 15px; margin: 14px 0 0; }
+.pcapp .btn-ghost { color: var(--ink); background: #fff; border-color: var(--line); }
+.pcapp .btn { font: inherit; font-weight: 600; cursor: pointer; }
+.pcapp .btn[hidden] { display: none; }
+@media (max-width: 980px) { .pc-grid { grid-template-columns: 1fr; gap: 32px; } .pcapp { padding: 80px 0; } }
