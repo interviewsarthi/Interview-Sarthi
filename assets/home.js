@@ -103,13 +103,21 @@
   });
   document.querySelectorAll('[data-show-product]').forEach(button => button.addEventListener('click', () => showProduct(button.dataset.showProduct, true)));
   function openVideo() {
-    document.getElementById('dialog-title').textContent = 'Live Sarthi · Product video';
-    const video = document.createElement('video');
-    video.controls = true; video.playsInline = true; video.muted = true; video.preload = 'metadata';
-    video.poster = '/assets/promo-poster.jpg'; video.src = '/assets/promo-24s.mp4';
-    video.setAttribute('aria-label', 'Existing illustrated Live Sarthi promotional video');
-    const caption = document.createElement('p'); caption.textContent = 'Existing illustrated promotional video from InterviewSarthi. Use the player controls to turn sound on or pause.';
-    dialogBody.replaceChildren(video,caption); dialog.showModal(); video.play().catch(() => {});
+    // The recorded 9-minute demo and setup video, through YouTube's privacy-enhanced player.
+    // The player loads only here, after the click, so the page itself never calls YouTube.
+    document.getElementById('dialog-title').textContent = 'Live Sarthi · Demo and setup video (9 min)';
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/YWPb2htQJlU?autoplay=1&rel=0';
+    frame.title = 'Live Sarthi setup and demo video, narrated, with captions';
+    frame.width = 1280; frame.height = 720;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true; frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    const caption = document.createElement('p');
+    caption.append('Setup, every option and a sample interview, in 9 minutes. ');
+    const yt = document.createElement('a'); yt.href = 'https://www.youtube.com/watch?v=YWPb2htQJlU'; yt.target = '_blank'; yt.rel = 'noopener'; yt.textContent = 'Watch on YouTube';
+    const steps = document.createElement('a'); steps.href = '/live/#walkthrough'; steps.textContent = 'Jump to a step on the Live page';
+    caption.append(yt, ' · ', steps);
+    dialogBody.replaceChildren(frame,caption); dialog.showModal();
   }
   document.querySelectorAll('[data-open-video]').forEach(button => button.addEventListener('click',openVideo));
   document.getElementById('media-zoom').addEventListener('click', () => {
