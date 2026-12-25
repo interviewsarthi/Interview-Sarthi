@@ -297,9 +297,9 @@ function renderHome() {
     if (p.cv) parts.push("resume");
     if (p.jds.length) parts.push(`${p.jds.length} job description${p.jds.length === 1 ? "" : "s"}`);
     if (p.examples) parts.push("examples");
-    if (p.gemini.saved) parts.push("Gemini key");
+    if (p.gemini.saved) parts.push("Google key");
     box.append(tile("Your profile", parts.length ? `${parts.length} of 4 saved` : "Nothing saved yet",
-      parts.length ? `Saved: ${parts.join(", ")}.` : "Save your resume, job description and Gemini key once; the apps fill from it.",
+      parts.length ? `Saved: ${parts.join(", ")}.` : "Save your resume, job description and Google key once; the apps fill from it.",
       open("profile", parts.length ? "Edit profile" : "Add your profile")));
   }
 
@@ -597,7 +597,7 @@ function renderProfileSummary() {
   if (p.cv) parts.push(`Resume${p.cv.file_name ? ` (${p.cv.file_name})` : ""}`);
   if (p.jds.length) parts.push(`${p.jds.length} job description${p.jds.length === 1 ? "" : "s"}`);
   if (p.examples) parts.push("your examples");
-  if (p.gemini.saved) parts.push(`Gemini key ${p.gemini.hint}`);
+  if (p.gemini.saved) parts.push(`Google key ${p.gemini.hint}`);
   out.textContent = parts.length ? `Saved: ${parts.join(" · ")}.` : "Nothing saved yet.";
   geminiState(p.gemini);
 }
@@ -683,20 +683,20 @@ $("gemini-form").addEventListener("submit", (e) => {
     const out = await call("/account/profile/gemini", { key });
     $("gemini-key").value = "";
     geminiState(out.gemini);
-    say("Gemini key saved, encrypted.");
+    say("Google key saved, encrypted.");
     await load();
   });
 });
 
 $("gemini-remove").addEventListener("click", (e) => act(e.target, async () => {
-  if (!confirm("Remove the saved Gemini key from your account? Your apps keep their own copy.")) return;
+  if (!confirm("Remove the saved Google key from your account? Your apps keep their own copy.")) return;
   const out = await call("/account/profile/gemini", { key: "" });
   geminiState(out.gemini);
   await load();
 }));
 
 $("profile-delete").addEventListener("click", (e) => act(e.target, async () => {
-  if (!confirm("Delete your whole account profile (resume, job descriptions, examples and Gemini key)? Your apps keep their own copies.")) return;
+  if (!confirm("Delete your whole account profile (resume, job descriptions, examples and Google key)? Your apps keep their own copies.")) return;
   await call("/account/profile/delete");
   $("profile-form").hidden = true;
   $("profile-open").hidden = false;

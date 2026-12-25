@@ -344,7 +344,7 @@ $("logout").onclick = doLogout;
 $("ready-logout").onclick = doLogout;
 $("logout-top").onclick = doLogout;
 $("delete-saved").onclick = async () => {
-  if (!confirm("Delete your saved resume, job description, own examples, answer choices and Gemini key from your account? Your pass stays. This phone will be logged out.")) return;
+  if (!confirm("Delete your saved resume, job description, own examples, answer choices and Google key from your account? Your pass stays. This phone will be logged out.")) return;
   if (!(await deleteSaved())) return notice("cv-notice", reasonText("network"), "bad");
   track("liveweb_saved_deleted");
   show("s-start");

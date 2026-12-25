@@ -46,7 +46,7 @@ Mark an ability requiring executed code, a written artifact, design deliverable 
         }));
     if (!response.ok) {
       if ([404, 429, 500, 502, 503, 504].includes(response.status)) continue;
-      throw new Error(`Could not prepare the interview (HTTP ${response.status}). Check your Gemini key and retry.`);
+      throw new Error(`Could not prepare the interview (HTTP ${response.status}). Check your Google key and retry.`);
     }
     const payload = await response.json();
     const text = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");

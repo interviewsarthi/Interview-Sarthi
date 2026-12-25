@@ -83,7 +83,7 @@
     : "";
   function shareText() {
     return key
-      ? "Interview Sarthi license key: " + key + ". Install on your Windows PC: " + site()
+      ? "Interview Sarthi pass key: " + key + ". Install on your Windows PC: " + site()
       : "Interview Sarthi: real-time interview help on your Windows PC. Install from here: " + site();
   }
 

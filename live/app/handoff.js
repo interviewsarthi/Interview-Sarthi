@@ -55,7 +55,7 @@ const one = (v, allowed) => (typeof v === "string" && allowed.includes(v.trim())
 export function setupPatch(parcel, current = {}, languages = ["en", "auto"]) {
   const p = parcel || {}, patch = {}, items = [];
   const gem = text(p.gemini_key, LIMITS.key);
-  if (gem) { patch.geminiKey = gem; items.push("AI key"); }
+  if (gem) { patch.geminiKey = gem; items.push("Google key"); }
   const pass = text(p.pass_key, 60).toUpperCase().replace(/\s+/g, "");
   if (/^[A-Z]{2}-[A-Z0-9-]{8,}$/.test(pass)) { patch.licenseKey = pass; patch.trial = false; items.push("pass"); }
   else if (!current.licenseKey) patch.trial = true;          // no pass on the PC: the free minutes, as "Try free" does
@@ -93,7 +93,7 @@ export function setupPatch(parcel, current = {}, languages = ["en", "auto"]) {
   return { patch, items };
 }
 
-/** ["AI key", "pass", "resume"] -> "AI key, pass and resume". */
+/** ["Google key", "pass", "resume"] -> "Google key, pass and resume". */
 export function listWords(items) {
   if (items.length <= 1) return items.join("");
   return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];

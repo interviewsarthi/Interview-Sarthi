@@ -85,10 +85,10 @@ export function promptBody(s, memory = []) {
 /** Plain words for the reasons the server or Google give. */
 export function reasonText(reason) {
   return ({
-    gemini_key: "Google didn't accept your Gemini key. Copy it again from Google AI Studio and paste it in Setup.",
-    gemini_quota: "Your Gemini key has used up Google's free limit for now. Try again in a few minutes, or use a key from another Google account.",
-    gemini_billing: "Google says this Gemini key's project needs billing. Make a new free key in Google AI Studio, in a new project.",
-    key_not_found: "We couldn't find that licence key. Check it in your email (it starts with IS-).",
+    gemini_key: "Google didn't accept your Google key. Copy it again from Google AI Studio and paste it in Setup.",
+    gemini_quota: "Your Google key has used up Google's free limit for now. Try again in a few minutes, or use a key from another Google account.",
+    gemini_billing: "Google says this key's project needs billing. Make a new free key in Google AI Studio, in a new project.",
+    key_not_found: "We couldn't find that pass key. Check it in your email (it starts with IS-).",
     key_other_product: "This key is for another Sarthi app, not Live Sarthi.",
     pass_ended: "This pass has ended. You can buy a new pass on the Live Sarthi page.",
     in_use: "This pass is running on another phone right now. Stop it there first, or wait a few minutes.",

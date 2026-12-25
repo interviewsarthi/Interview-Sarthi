@@ -22,7 +22,7 @@ export const PROBLEMS = [
   { code: "prep_voice", label: "Mic or interviewer voice problem" },
   { code: "prep_report", label: "Report missing or score feels wrong" },
   { code: "prep_payment", label: "Payment, pass or login" },
-  { code: "prep_key", label: "Gemini key problem" },
+  { code: "prep_key", label: "Google key problem" },
   { code: "prep_other", label: "Something else" },
   { code: "prep_idea", label: "An idea or suggestion" },
 ];

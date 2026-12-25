@@ -333,7 +333,7 @@ function showHome() {
     : "Your pass is active. Practise as often as you like.";
   $("home-cv").textContent = store.get("ps_cv") ? "CV saved on this device." : "Add your CV to start.";
   $("home-edit").textContent = store.get("ps_cv") ? "Edit" : "Add";
-  $("home-key").textContent = store.get("ps_gemini_key") ? "AI key ready on this device." : "AI key: set up once when you start, about a minute.";
+  $("home-key").textContent = store.get("ps_gemini_key") ? "Google key ready on this device." : "Google key: set up once when you start, about a minute.";
   track("mock_home_view");
   show("s-home");
 }
@@ -401,7 +401,7 @@ async function fillFromMySarthi() {
   if (got.cv && !$("cv").value.trim()) { $("cv").value = got.cv; store.set("ps_cv", got.cv); done.push("CV"); }
   if (got.jd && !$("jd").value.trim()) { $("jd").value = got.jd; store.set("ps_jd", got.jd); updateNoJdOptions(); done.push("job description"); }
   if (got.name && !$("name").value.trim()) { $("name").value = got.name; store.set("ps_name", got.name); done.push("name"); }
-  if (got.key && !$("key").value.trim()) { $("key").value = got.key; done.push("Gemini key"); }
+  if (got.key && !$("key").value.trim()) { $("key").value = got.key; done.push("Google key"); }
   if (done.length) notice("cv-notice", `Filled from your account: ${done.join(", ")}.`, "ok");
 }
 
@@ -413,9 +413,9 @@ $("save-mysarthi").onclick = async () => {
     if (!r.ok) { notice("cv-notice", r.error, "bad"); return; }
     const key = $("key").value.trim() || store.get("ps_gemini_key");
     let withKey = false, keyFailed = false;
-    if (key && !r.geminiSaved && confirm("Also keep your Gemini key in your account, encrypted, for Live Sarthi?")) { withKey = await saveKey(key); keyFailed = !withKey; }
-    notice("cv-notice", `Saved to your account${withKey ? ", with your Gemini key" : ""}. Live Sarthi can fill its setup from it.`
-      + (keyFailed ? " The Gemini key could not be saved; try again on your account page." : ""), keyFailed ? "" : "ok");
+    if (key && !r.geminiSaved && confirm("Also keep your Google key in your account, encrypted, for Live Sarthi?")) { withKey = await saveKey(key); keyFailed = !withKey; }
+    notice("cv-notice", `Saved to your account${withKey ? ", with your Google key" : ""}. Live Sarthi can fill its setup from it.`
+      + (keyFailed ? " The Google key could not be saved; try again on your account page." : ""), keyFailed ? "" : "ok");
   } finally { $("save-mysarthi").disabled = false; }
 };
 

@@ -332,7 +332,7 @@ export class GeminiLive {
         if (this._switchModel('model_unavailable')) return this._retry();
       }
       if (e.code === 1008 || /invalid.argument|api.key.*(invalid|expired)|permission.denied|unauthenticated|not supported/i.test(reason)) {
-        return this._fail(reason || "Google refused this session. Check the API key and its permissions.", 'permission');
+        return this._fail(reason || "Google refused this session. Check your Google key and its permissions.", 'permission');
       }
       // 1011 "Internal error encountered" and "unavailable" are Google's (3-5 Oct 2026); said so, or people
       // blame their microphone, their internet or this app and give up.
