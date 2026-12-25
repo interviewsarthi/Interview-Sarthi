@@ -44,17 +44,17 @@ export async function loadAccount() {
 
   const usable = (me.keys || []).find((k) => k.state === "active" || k.state === "not_started");
   const here = (me.keys || []).find((k) => k.key === s.licenseKey);
-  if (usable && (!s.licenseKey || s.trial || (here && here.state === "ended"))) { patch.licenseKey = usable.key; patch.trial = false; }
+  if (usable && (!s.licenseKey || s.trial || s.demo || (here && here.state === "ended"))) { patch.licenseKey = usable.key; patch.trial = false; patch.demo = false; }
   if (p.gemini_saved) {
     const k = await post("/live/web/me/key", { session: session.get() });
     if (k.ok && k.key) patch.geminiKey = k.key;
   } else if (s.geminiKey) up.gemini_key = s.geminiKey;
 
   if (p.cv) { patch.cv = p.cv; patch.cvName = p.cv_name || ""; }
-  else if (s.cv) { up.profile.cv = s.cv.slice(0, CV_MAX); up.profile.cv_name = s.cvName || ""; }
+  else if (s.cv && !s.sample) { up.profile.cv = s.cv.slice(0, CV_MAX); up.profile.cv_name = s.cvName || ""; }   // the demo's sample resume is never saved as the person's
   for (const [mine, theirs] of [["name", "name"], ["jd", "jd"], ["stories", "stories"]]) {
     if (p[theirs]) patch[mine] = p[theirs];
-    else if (s[mine]) up.profile[theirs] = s[mine];
+    else if (s[mine] && !(s.sample && mine === "name")) up.profile[theirs] = s[mine];
   }
   if (Object.keys(prefs).length) {
     for (const k of ["length", "english", "language", "level", "code"]) if (prefs[k] !== undefined) patch[k] = prefs[k];
@@ -85,13 +85,13 @@ export async function deleteSaved() {
 
 // ── saving as the person goes, quietly ───────────────────────────────────────────────────────────────────────────
 const PROFILE_FIELDS = { cv: "cv", cvName: "cv_name", name: "name", jd: "jd", stories: "stories" };
-const PREF_FIELDS = ["length", "english", "language", "level", "code", "terms", "pay", "name", "cvName", "licenseKey", "trial"];
+const PREF_FIELDS = ["length", "english", "language", "level", "code", "terms", "pay", "name", "cvName", "licenseKey", "trial", "demo"];
 let quiet = false, timer = 0, pending = null;
 
 function prefsOf(s) {
   return { length: s.length, english: s.english, language: s.language, level: s.level, code: s.code,
-    terms: s.terms || [], pay: s.pay || {}, name: s.name || "", cv_name: s.cvName || "",
-    pass_key: s.trial ? undefined : s.licenseKey || undefined };     // a pass bought with another email comes back too
+    terms: s.terms || [], pay: s.pay || {}, name: s.sample ? "" : s.name || "", cv_name: s.sample ? "" : s.cvName || "",
+    pass_key: s.trial || s.demo ? undefined : s.licenseKey || undefined };     // a pass bought with another email comes back too
 }
 
 onSetupSaved((patch, before, after) => {
@@ -101,6 +101,7 @@ onSetupSaved((patch, before, after) => {
   for (const [mine, theirs] of Object.entries(PROFILE_FIELDS)) {
     if (mine in patch && JSON.stringify(before[mine]) !== JSON.stringify(after[mine])) {
       let v = String(after[mine] || "");
+      if (["cv", "cvName", "name"].includes(mine) && (after.sample || (before.sample && !v))) continue;   // the sample resume, coming or going, is not the person's
       if (mine === "cv") v = v.slice(0, CV_MAX);
       if (mine === "jd") v = v.slice(0, JD_MAX);
       if (mine === "stories") v = v.slice(0, STORIES_MAX);
@@ -137,7 +138,7 @@ addEventListener("pagehide", () => { if (pending) saveNow(); });
 
 // ── words for the ready screen ───────────────────────────────────────────────────────────────────────────────────
 export function passLine(s) {
-  if (s.trial || !s.licenseKey) return "";
+  if (s.trial || s.demo || !s.licenseKey) return "";
   const k = A.me && (A.me.keys || []).find((x) => x.key === s.licenseKey);
   if (!k) return "";
   if (k.state === "not_started") return "Your pass starts when you begin";

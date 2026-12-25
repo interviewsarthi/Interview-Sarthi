@@ -1,12 +1,12 @@
 /* Live Sarthi on the phone: the screens. */
 
-import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.js?v=20261123-login";
-import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261203-handoff";
+import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.js?v=20261224-demo";
+import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261224-demo";
 import { Mic } from "./mic.js?v=20261123-follow";
-import { PhoneLive } from "./engine.js?v=20261128-tag";
+import { PhoneLive } from "./engine.js?v=20261224-demo";
 import { answerHtml, partialView, esc } from "./protocol.js?v=20261128-tag";
 import { hear, norm } from "./follow.js?v=20261123-jump";
-import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261123-login";
+import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261224-demo";
 import { readFragment, openParcel, setupPatch, listWords } from "./handoff.js?v=20261203-handoff";
 import { showReviewAsk } from "/assets/review-ask.js?v=20261203-reviews";
 
@@ -29,11 +29,54 @@ const S = { live: null, mic: null, wake: null, allowance: null, tick: null, prev
 const H = { link: null, until: 0, noteAt: 0 };   // a setup handed over from the Windows app (below)
 
 // ── setup ────────────────────────────────────────────────────────────────────────────────────────────────────────
-$("go-trial").onclick = () => { saveSetup({ trial: true }); S.prevKeyScreen = "s-start"; showGemini(); track("liveweb_trial_pick"); };
+
+/* The demo's sample resume (owner, 24 Dec 2026): a made-up candidate, so a phone can try Live Sarthi without finding a resume.
+ * Picking it sets the sample aside from the person's own details; a pass, or "Add my resume", brings their own back. */
+const SAMPLE = { name: "Asha Rao", label: "Sample resume (Asha Rao)", field: "software", level: "1-3",
+  terms: ["Spring Boot", "Kafka", "PostgreSQL", "Razorpay", "Docker", "Grafana", "Testcontainers", "idempotency"],
+  cv: `Asha Rao
+Backend Engineer, Bengaluru. 3 years.
+
+SUMMARY
+Backend engineer with 3 years on payments and order systems at a Bengaluru e-commerce company. Java, Spring Boot, PostgreSQL, Kafka. Comfortable owning a service from design to on-call.
+
+EXPERIENCE
+Software Engineer II, Flipmart Technologies (a made-up company), Bengaluru. Jun 2024 to present.
+- Own the checkout and payments service (Java 17, Spring Boot, PostgreSQL), about 40,000 orders a day.
+- Cut checkout time from 4.1 s to 2.3 s by caching cart totals in Redis and removing two sequential calls to the pricing service.
+- Led the move from a cron-based payment reconciliation job to a Kafka consumer; mismatches now show up within minutes instead of the next morning.
+- Added idempotency keys to the payment API after duplicate charges during a UPI outage; zero duplicate charges since.
+- On-call one week in five; wrote the runbook for payment gateway failover (Razorpay to Cashfree).
+
+Software Engineer, Flipmart Technologies, Bengaluru. Jul 2023 to May 2024.
+- Built REST APIs for order history and returns (Spring Boot, JPA), with unit and integration tests (JUnit 5, Testcontainers).
+- Fixed an N+1 query that slowed the order page; page load fell from 3 s to under 1 s.
+- Worked with the Android team on the API for order tracking notifications.
+
+EDUCATION
+B.E. Computer Science, Visvesvaraya Technological University, 2023. CGPA 8.4.
+
+SKILLS
+Java, Spring Boot, PostgreSQL, Redis, Kafka, Docker, Git, REST APIs, SQL, basic AWS (EC2, S3, RDS), Grafana, JUnit.
+
+PROJECT
+Split-bill app (Kotlin, Firebase): a side project with about 300 users among friends and college seniors.` };
+const inDemo = (s) => !!s.demo && !s.licenseKey;
+const OWN = { cv: "", cvName: "", name: "", level: "", field: "", terms: [] };
+const ownOf = (s) => Object.fromEntries(Object.keys(OWN).map((k) => [k, s[k]]));
+let sampleCleared = false;
+/* A pass needs the phone's own key and the person's own resume: the demo flag goes, and so does the sample. */
+function leaveDemo(patch) {
+  const s = loadSetup();
+  if (s.sample) sampleCleared = true;
+  return saveSetup({ ...patch, demo: false, trial: false, ...(s.sample ? { ...(s.kept || OWN), sample: false, kept: null } : {}) });
+}
+
+$("go-demo").onclick = () => { saveSetup({ demo: true, trial: false }); showCv(); track("liveweb_demo_pick"); };
 function showPassKey() { $("lic").value = loadSetup().licenseKey || ""; notice("lic-notice", ""); show("s-key"); $("lic").focus(); }
 $("go-pass").onclick = showPassKey;
-$("have-pass").onclick = () => { showPassKey(); track("liveweb_pass_from_trial", { where: "ready" }); };
-$("end-pass").onclick = () => { showPassKey(); track("liveweb_pass_from_trial", { where: "ended" }); };
+$("have-pass").onclick = () => { showPassKey(); track("liveweb_pass_from_demo", { where: "ready" }); };
+$("end-pass").onclick = () => { showPassKey(); track("liveweb_pass_from_demo", { where: "ended" }); };
 $("ready-login").onclick = () => showLogin("login");
 $("ready-signup").onclick = () => showLogin("signup");
 for (const b of document.querySelectorAll("[data-back]")) b.onclick = () => show(b.dataset.back);
@@ -43,9 +86,9 @@ $("lic-next").onclick = () => {
   const key = $("lic").value.trim().toUpperCase().replace(/\s+/g, "");
   if (!/^IS-[A-Z0-9-]{8,}$/.test(key)) return notice("lic-notice", "That doesn't look like a pass key. It starts with IS- and is in your email.", "bad");
   notice("lic-notice", "");
-  saveSetup({ licenseKey: key, trial: false });
+  leaveDemo({ licenseKey: key });
   S.prevKeyScreen = "s-key";
-  if (setupComplete(loadSetup())) return showReady();   // a trial phone already has the key and resume: straight to Start
+  if (setupComplete(loadSetup())) return showReady();   // a phone that already has its key and resume: straight to Start
   showGemini();
 };
 
@@ -56,7 +99,7 @@ function passFromLink() {
   const key = decodeURIComponent(m[1]).trim().toUpperCase();
   try { history.replaceState(null, "", location.pathname + location.search); } catch (_) { /* old browser */ }
   if (!/^IS-[A-Z0-9-]{8,}$/.test(key)) return false;
-  saveSetup({ licenseKey: key, trial: false });
+  leaveDemo({ licenseKey: key });
   track("liveweb_pass_link");
   return true;
 }
@@ -134,14 +177,42 @@ if (/FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Twitter|Snapchat|MicroMessenger|Line
 $("inapp-copy").onclick = async () => { if (await copyText("https://interviewsarthi.com/live/app/")) { $("inapp-copy").textContent = "Copied ✓"; track("liveweb_inapp_copy"); } };
 
 function showCv() {
-  const s = loadSetup();
+  const s = loadSetup(), demo = inDemo(s);
   fillStyle(s);
+  $("cv-back").dataset.back = demo ? "s-start" : "s-gemini";
+  $("cv-title").textContent = demo ? "Whose resume for the demo?" : "Your resume";
+  $("cv-lede").textContent = demo ? "Answers are built from a resume. Use our sample to see how it works in a minute, or add yours for answers about you."
+    : "Answers are built from it. A PDF, a Word file or a photo of it works.";
+  $("cv-choice").classList.toggle("demo", demo);
+  $("choice-sample").hidden = !demo || !!s.sample;
+  $("choice-own-head").hidden = !demo;
   $("cv-done").hidden = !s.cv;
   $("delete-saved").hidden = !loggedIn();
-  if (s.cv) $("cv-okline").textContent = `✓ Resume read${s.cvName ? ": " + s.cvName : ""}. Choose again to replace it.`;
-  notice("cv-notice", "");
+  if (s.cv) $("cv-okline").textContent = s.sample ? `✓ The sample resume is in use (Asha Rao). Add your own above to replace it.` : `✓ Resume read${s.cvName ? ": " + s.cvName : ""}. Choose again to replace it.`;
+  notice("cv-notice", sampleCleared && !s.cv ? "The demo used a sample resume. For your interview, add your own." : "");
+  sampleCleared = false;
   show("s-cv");
 }
+
+$("cv-sample").onclick = () => {
+  const s = loadSetup();
+  saveSetup({ ...SAMPLE, cvName: SAMPLE.label, sample: true, kept: s.cv && !s.sample ? ownOf(s) : s.kept || null });
+  track("liveweb_cv_sample");
+  showReady();
+};
+$("cv-sample-peek").onclick = () => {
+  const el = $("cv-sample-text");
+  el.textContent = SAMPLE.cv; el.hidden = !el.hidden;
+  $("cv-sample-peek").textContent = el.hidden ? "Read the sample" : "Hide the sample";
+};
+/* Ready's one-line switch: the sample for the person's own resume (kept aside), or back again. */
+$("demo-cv-switch").onclick = () => {
+  const s = loadSetup();
+  if (!s.sample) return $("cv-sample").onclick();
+  if (s.kept && s.kept.cv) { saveSetup({ ...s.kept, sample: false, kept: null }); return showReady(); }
+  saveSetup({ ...OWN, sample: false, kept: null });
+  showCv();
+};
 
 function fillStyle(s) {
   $("nm").value = s.name || ""; $("lvl").value = s.level || ""; $("len").value = s.length; $("eng").value = s.english;
@@ -153,13 +224,16 @@ const CV_ERRORS = {
   cv_too_big: "That file is over 8 MB. Use a smaller PDF, or paste the text.",
   cv_type: "Use a PDF, a Word file (.docx), a photo of your resume, or a text file. Or paste the text.",
   word_unreadable: "Couldn't open that Word file. Save it as a PDF, or paste the text.",
+  jd_needs_key: "A photo or a scanned PDF of the job post needs a pass with your own Google key. Paste its text instead.",
   cv_unreadable: "Couldn't read any text in that file. Try a clearer photo, or paste the text.",
   cv_short: "That's too short for a resume. Paste the whole thing.",
+  cv_needs_key: "A photo or a scanned PDF needs a pass with your own Google key. For the demo, use a PDF with text, a Word file, or paste the text.",
 };
 
 async function useCv(result, label) {
-  const s = saveSetup({ cv: result.text, cvName: label, name: loadSetup().name || result.name, field: result.field,
-    level: loadSetup().level || result.level, terms: result.terms });
+  const was = loadSetup(), own = was.sample ? was.kept || {} : was;   // the sample's name and level never stick to a real resume
+  const s = saveSetup({ cv: result.text, cvName: label, name: own.name || result.name, field: result.field,
+    level: own.level || result.level, terms: result.terms, sample: false, kept: null });
   fillStyle(s);
   $("cv-okline").textContent = `✓ Resume read${label ? ": " + label : ""}.`;
   $("cv-done").hidden = false;
@@ -186,6 +260,7 @@ const JD_ERRORS = {
   jd_type: "Use a PDF, a Word file (.docx), a photo or a text file. Or paste the text.",
   jd_unreadable: "Couldn't read any text in that file. Try a clearer photo, or paste the text.",
   word_unreadable: "Couldn't open that Word file. Save it as a PDF, or paste the text.",
+  jd_needs_key: "A photo or a scanned PDF of the job post needs a pass with your own Google key. Paste its text instead.",
 };
 $("jd-file").onchange = async (e) => {
   const file = e.target.files && e.target.files[0];
@@ -210,9 +285,10 @@ $("cv-save").onclick = () => {
 
 $("edit-setup").onclick = () => {
   const s = loadSetup();
+  if (inDemo(s)) return showCv();
   if (loggedIn()) { S.prevKeyScreen = "s-ready"; return showGemini(); }
-  S.prevKeyScreen = s.trial ? "s-start" : "s-key";
-  s.trial ? showGemini() : show("s-start");
+  S.prevKeyScreen = "s-key";
+  show("s-start");
 };
 
 // ── Log in / Sign up / Log out ───────────────────────────────────────────────────────────────────────────────────
@@ -276,10 +352,13 @@ $("delete-saved").onclick = async () => {
 
 /* The next screen for what this phone has: ready, or the first step still missing. */
 function route() {
-  const s = loadSetup();
+  let s = loadSetup();
+  if (s.trial && !s.licenseKey) s = saveSetup({ trial: false, demo: true });                 // the own-key trial became the demo (24 Dec 2026)
+  if (s.sample && !inDemo(s)) { sampleCleared = true; s = saveSetup({ ...(s.kept || OWN), sample: false, kept: null }); }   // a pass never runs on the sample
   if (setupComplete(s)) return showReady();
-  if (!(s.trial || s.licenseKey)) return show("s-start");
-  if (!s.geminiKey) { S.prevKeyScreen = s.trial ? "s-start" : "s-key"; return showGemini(); }
+  if (!(s.demo || s.licenseKey)) return show("s-start");
+  if (inDemo(s)) return showCv();                                                            // the demo needs no key of its own
+  if (!s.geminiKey) { S.prevKeyScreen = "s-key"; return showGemini(); }
   return showCv();
 }
 
@@ -289,11 +368,12 @@ const LANG_WORDS = { en: "in English", hinglish: "in Hinglish", auto: "in the in
 const styleWords = (s) => [LEN_WORDS[s.length], ENG_WORDS[s.english], LANG_WORDS[s.language]].filter(Boolean).join(", ");
 
 // ── ready ────────────────────────────────────────────────────────────────────────────────────────────────────────
-function setupComplete(s) { return !!(s.geminiKey && s.cv && s.name && (s.trial || s.licenseKey)); }
+function setupComplete(s) { return !!(s.cv && s.name && (inDemo(s) || (s.geminiKey && s.licenseKey && !s.sample))); }
 
 function showReady() {
   const s = loadSetup(), on = loggedIn(), acc = (A.me && A.me.account) || {};
-  const pass = s.trial ? "Free: 20 minutes on this phone." : (on && passLine(s)) || `Pass ${s.licenseKey.slice(0, 7)}… ready.`;
+  const demo = inDemo(s);
+  const pass = demo ? "Free demo: 5 minutes, nothing to set up." : (on && passLine(s)) || `Pass ${s.licenseKey.slice(0, 7)}… ready.`;
   $("allow").textContent = pass;
   $("allow").hidden = on;
   $("acct-card").hidden = !on;
@@ -304,8 +384,13 @@ function showReady() {
     $("acct-cv").textContent = s.cv ? "Resume: " + (s.cvName || "added") : "";
     $("acct-style").textContent = "Answers: " + styleWords(s);
   }
-  $("buy-link").hidden = !s.trial;
-  $("have-pass").hidden = !s.trial;
+  $("demo-cv").hidden = !demo;
+  if (demo) {
+    $("demo-cv-text").textContent = s.sample ? "Resume for the demo: our sample (Asha Rao). The answers will be hers." : `Resume for the demo: yours${s.cvName ? " (" + s.cvName + ")" : ""}.`;
+    $("demo-cv-switch").textContent = s.sample ? "Use my own resume" : "Use the sample instead";
+  }
+  $("buy-link").hidden = !demo;
+  $("have-pass").hidden = !demo;
   $("ready-login").hidden = on;
   $("ready-signup").hidden = on;
   $("ready-logout").hidden = !on;
@@ -331,10 +416,12 @@ $("start").onclick = async () => {
   $("start").disabled = false;
   if (!r.ok) {
     await stopAll();
-    if (r.reason === "trial_over") { $("buy-link").hidden = false; $("have-pass").hidden = false; }
+    if (["trial_over", "demo_over", "demo_full", "demo_off"].includes(r.reason)) { $("buy-link").hidden = false; $("have-pass").hidden = false; }
     return notice("start-notice", reasonText(r.reason), "bad");
   }
   notice("start-notice", "");
+  S.demoEnding = false;
+  $("demo-strip").hidden = !(r.kind === "demo" && s.sample);
   S.logTimer = setInterval(() => flushLog(S.live), 30000);
   renderCards([]);
   show("s-live");
@@ -352,9 +439,10 @@ function setAllowance(a) {
   clearInterval(S.tick);
   const paint = () => {
     const al = S.allowance || {};
-    if (al.free_seconds_left !== undefined && al.free_seconds_left !== null && (al.kind === "trial" || !al.expires_at)) {
+    if (al.free_seconds_left !== undefined && al.free_seconds_left !== null && (al.kind === "trial" || al.kind === "demo" || !al.expires_at)) {
       const left = Math.max(0, Math.round(al.free_seconds_left - (Date.now() - al.at) / 1000));
-      $("left").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} free left`;
+      $("left").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} ${al.kind === "demo" ? "demo" : "free"} left`;
+      if (left === 0 && al.kind === "demo" && S.live && !S.demoEnding) { S.demoEnding = true; S.live.stop("demo_over").then(() => ended("demo_over")); }   // the phone ends on the second; the server agrees at its next beat
     } else if (al.expires_at) {
       const d = new Date(al.expires_at);
       $("left").textContent = "Pass until " + d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -560,11 +648,20 @@ async function stopAll() {
 
 function ended(reason) {
   stopAll();
-  const free = reason === "trial_over";
-  $("end-title").textContent = free ? "Your free minutes are up" : reason === "stopped" ? "Interview ended" : "Listening stopped";
-  $("end-text").textContent = reason === "stopped" ? "Good luck! Your answers from this interview are below until you leave this page." : reasonText(reason);
-  $("end-buy").hidden = !(free || reason === "pass_ended");
-  $("end-pass").hidden = !free;
+  const demo = (S.allowance || {}).kind === "demo", demoOver = reason === "demo_over";
+  const busy = demo && ["gemini_quota", "gemini_key", "gemini_billing", "demo_full", "demo_off"].includes(reason);   // our key's limit, never the person's
+  const free = reason === "trial_over" || demoOver;
+  $("end-title").textContent = demoOver ? "Your free demo is over" : free ? "Your free minutes are up" : busy ? "The demo is busy right now"
+    : reason === "stopped" ? (demo ? "That was the demo" : "Interview ended") : "Listening stopped";
+  $("end-text").textContent = demoOver ? "You've seen how it works. A pass gives you unlimited interviews on this phone and in the Windows app, with your own resume."
+    : busy ? reasonText("demo_full")
+    : reason === "stopped" ? (demo ? "Liked it? A pass gives you unlimited interviews with your own resume. Your demo answers stay below until you leave this page." : "Good luck! Your answers from this interview are below until you leave this page.")
+    : reasonText(reason);
+  const sell = free || busy || demo || reason === "pass_ended";
+  $("end-buy").hidden = !sell;
+  $("end-how").hidden = !(sell && reason !== "pass_ended");
+  $("end-pass").hidden = !(sell && reason !== "pass_ended");
+  $("demo-strip").hidden = true;
   $("end-list").innerHTML = (S.cards || []).length ? `<h3>Answers from this interview</h3>${earlierHtml(S.cards)}` : "";
   $("end-reviews").hidden = true;
   show("s-ended");
@@ -661,9 +758,9 @@ function keepHandoff(patch, keys) {
   const s = loadSetup(), again = { ...patch };
   if (again.licenseKey && s.licenseKey !== again.licenseKey) {
     const here = (keys || []).find((k) => k.key === again.licenseKey);
-    if (here && here.state === "ended") { delete again.licenseKey; delete again.trial; }    // the account found a pass that still runs
+    if (here && here.state === "ended") { delete again.licenseKey; delete again.trial; delete again.demo; }    // the account found a pass that still runs
   }
-  if (again.trial && s.licenseKey && !s.trial) delete again.trial;                          // the account found a pass
+  if ((again.trial || again.demo) && s.licenseKey && !s.trial && !s.demo) { delete again.trial; delete again.demo; }   // the account found a pass
   const changed = Object.keys(again).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(again[k]));
   if (changed.length) saveSetup(Object.fromEntries(changed.map((k) => [k, again[k]])));
 }
@@ -724,8 +821,8 @@ addEventListener("hashchange", () => {
 
 // ── first screen ─────────────────────────────────────────────────────────────────────────────────────────────────
 async function firstScreen() {
+  const fromLink = passFromLink();   // first: a pass link ends the demo and clears its sample resume
   const s = loadSetup();
-  const fromLink = passFromLink();
   if (!loggedIn()) return setupComplete(s) ? showReady() : fromLink ? route() : show("s-start");
   // logged in: show what this phone has at once, then bring the account up to date (time left, things saved elsewhere)
   if (setupComplete(s)) showReady(); else { show("s-start"); $("acct-who").hidden = false; $("acct-who").textContent = "Loading your account…"; }

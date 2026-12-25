@@ -38,6 +38,7 @@ export const DEFAULTS = {
   length: "detailed", english: "simple", language: "en", code: "auto",
   jd: "", stories: "", pay: { current_ctc: "", expected_ctc: "", notice: "", offers: "" },
   textSize: 24, micCleanup: false, trial: false, light: false,
+  demo: false, sample: false, kept: null,   // the free demo on our key (24 Dec 2026); sample = the demo's sample resume is in use; kept = the phone's own resume, set aside
 };
 
 export function loadSetup() {
@@ -92,7 +93,10 @@ export function reasonText(reason) {
     pass_ended: "This pass has ended. You can buy a new pass on the Live Sarthi page.",
     in_use: "This pass is running on another phone right now. Stop it there first, or wait a few minutes.",
     phone_limit: "This pass has moved between phones too many times. Write to support and we'll sort it out.",
-    trial_over: "Your 20 free minutes are used up. Get a pass to keep going.",
+    trial_over: "Your free minutes are used up. Get a pass to keep going.",
+    demo_over: "Your free demo is over. Get a pass to keep going: it works here and in the Windows app.",
+    demo_full: "All free demo slots are busy right now. Try again in a few minutes, or get a pass and start right away.",
+    demo_off: "The free demo is paused right now. Get a pass to start, or try again later.",
     busy: "Too many free starts from this network today. Try again tomorrow, or get a pass.",
     network: "No connection to our server. Check your internet and try again.",
     google: "Google's service didn't answer. Try again in a moment.",

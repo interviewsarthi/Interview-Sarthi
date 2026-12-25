@@ -151,14 +151,23 @@ export function docxXmlText(xml) {
       ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENTITIES[e.toLowerCase()]);
 }
 
+/* Without a Google key (the free demo): the resume's text is used as it is, the name guessed from its first line, and the
+ * person checks the name on the next screen. A photo or a scanned PDF has no text to use, so those need a pass. */
+function guess(text) {
+  const first = (text.split("\n").map((l) => l.trim()).find(Boolean) || "").replace(/\s+/g, " ");
+  const name = /^[A-Za-z][A-Za-z.'\-]*( [A-Za-z][A-Za-z.'\-]*){1,3}$/.test(first) && first.length <= 40 ? first : "";
+  return { text, name, field: "", level: "", terms: [] };
+}
+
 /** A chosen file (PDF, Word, photo or text) -> { text, name, field, level, terms }. Throws with .reason. */
 export async function readCvFile(file, key) {
   if (file.size > MAX_FILE) throw fail("cv_too_big");
   const kind = fileKind(file);
   if (!kind) throw fail("cv_type");
   const text = await localText(file, kind);
-  if (text.length > 200 || (kind === "docx" && text)) return clean(await gemini(key, [{ text: prompt(false) + "\n\nCV:\n" + text }], 3000), text);
+  if (text.length > 200 || (kind === "docx" && text)) return key ? clean(await gemini(key, [{ text: prompt(false) + "\n\nCV:\n" + text }], 3000), text) : guess(text);
   if (kind === "docx") throw fail("cv_unreadable");
+  if (!key) throw fail("cv_needs_key");
   const meta = await gemini(key, [await filePart(file, kind), { text: prompt(true) }], 8000);
   if (!String(meta.text || "").trim()) throw fail("cv_unreadable");
   return clean(meta, meta.text);
@@ -176,6 +185,7 @@ export async function readJdFile(file, key) {
   const kind = fileKind(file);
   if (!kind) throw fail("jd_type");
   let text = await localText(file, kind);
+  if (!text && (kind === "pdf" || kind === "image") && !key) throw fail("jd_needs_key");
   if (!text && (kind === "pdf" || kind === "image")) text = tidy(String((await gemini(key, [await filePart(file, kind), { text: JD_PROMPT }], 8000, JD_SYSTEM)).text || ""));
   if (!text) throw fail("jd_unreadable");
   return text.slice(0, JD_MAX);
@@ -185,6 +195,7 @@ export async function readJdFile(file, key) {
 export async function readCvText(raw, key) {
   const text = tidy(raw);
   if (text.length < 50) throw Object.assign(new Error("short"), { reason: "cv_short" });
+  if (!key) return guess(text);
   try { return clean(await gemini(key, [{ text: prompt(false) + "\n\nCV:\n" + text }], 3000), text); }
   catch (e) { if (e.reason === "gemini_key") throw e; return { text, name: "", field: "", level: "", terms: [] }; }
 }

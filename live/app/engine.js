@@ -1,6 +1,6 @@
 /* Live Sarthi on the phone: the listening engine. */
 
-import { API, post, promptBody } from "./api.js?v=20261123-login";
+import { API, post, promptBody } from "./api.js?v=20261224-demo";
 import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode } from "./protocol.js?v=20261128-tag";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
@@ -49,7 +49,8 @@ export class PhoneLive {
     this.onStatus("starting");
     const s = this.setupOf();
     const body = { ...promptBody(s), device: this.device, model: this.model };
-    if (!s.trial && s.licenseKey) body.license_key = s.licenseKey;
+    if (s.demo && !s.licenseKey) { body.demo = true; delete body.gemini_key; }   // the demo runs on our key: the phone sends none
+    else if (!s.trial && s.licenseKey) body.license_key = s.licenseKey;
     const r = await post("/live/web/start", body);
     if (!r.ok) { this.stopped = true; this.onStatus("ended"); return { ok: false, reason: r.error || "google" }; }
     this.session = { id: r.session_id, token: r.session_token };
@@ -152,7 +153,7 @@ export class PhoneLive {
     this.reconnecting = false;
     if (this.stopped) return;
     if (r.ok && r.token) { this.model = r.model || this.model; return this._connect(r.token); }
-    if (["trial_over", "pass_ended", "gemini_key", "gemini_quota", "gemini_billing", "session_ended", "session"].includes(r.error)) return this._end(r.error === "session" ? "session_ended" : r.error);
+    if (["trial_over", "demo_over", "demo_full", "demo_off", "pass_ended", "gemini_key", "gemini_quota", "gemini_billing", "session_ended", "session"].includes(r.error)) return this._end(r.error === "session" ? "session_ended" : r.error);
     this._repair("token_failed");
   }
 

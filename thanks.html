@@ -32,6 +32,12 @@
   .keyrow code{flex:1;font-size:16px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:11px 12px;word-break:break-all;user-select:all;font-family:Consolas,monospace}
   .copy{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 16px;font:600 14px Inter,sans-serif;color:var(--text);cursor:pointer;white-space:nowrap}
   .copy:hover{border-color:var(--accent);color:var(--accent)}
+  .phonestart{border:1px solid #b9c6ea;background:#f5f8ff;border-radius:12px;padding:18px;margin:0 0 22px;text-align:center}
+  .phonestart h2{margin:0 0 6px;font-size:18px}
+  .phonestart p{margin:0 0 14px;font-size:14.5px;color:#334155}
+  .phonestart .cta{width:100%;justify-content:center;padding:15px 18px;font-size:16px}
+  .phonestart .pn{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+  .orpc{margin:0 0 10px;font-size:16px}
   .keywrap .note{margin:8px 0 0;font-size:13px;color:#3f5a4e}
   .nokey{display:none;background:#fffbeb;border:1px solid #f2ddb0;border-radius:12px;padding:16px 18px;margin:0 0 22px;font-size:14.5px;color:#7c5a1d}
   ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
@@ -77,6 +83,15 @@
       <p class="note">Also sent to your email<span id="mail"></span>, keep that mail safe.</p>
     </div>
 
+    <!-- Paid on a phone: the phone app comes first, the Windows steps after it. -->
+    <div class="phonestart" id="phonestart" hidden>
+      <h2>Start on this phone</h2>
+      <p>Nothing to install, and your pass is filled in for you. Your days begin when you first press Start listening.</p>
+      <a class="cta" id="phonego" href="/live/app/">Open Live Sarthi on this phone</a>
+      <p class="pn">Next it asks for your free Google key (shown step by step) and your resume.</p>
+    </div>
+    <h2 class="orpc" id="orpc" hidden>Or set it up on your Windows PC</h2>
+
     <div class="nokey" id="nokey">
       Your license key has been <b>emailed to you</b> (check spam too). It's in your purchase email, copy it from there for step 2.
     </div>
@@ -85,6 +100,7 @@
       <li><div><b>Download &amp; install Interview Sarthi</b><span>Use the Microsoft Store button on this page. Already installed? Just open the app.</span></div></li>
       <li><div><b>Open the app and paste your pass key</b><span>New to the app? On the first screen click <b>Already have a pass? Enter it</b>. Already set up? Use the <b>Bought a pass?</b> box on Home, or <b>Settings &amp; pass</b>. Paste the key and press <b>Activate</b>. <a href="/live/#video-pass-key">Watch where it goes</a></span></div></li>
       <li><div><b>Finish the 2-minute setup</b><span>Add your free Google Gemini key (a different key from your pass key, no card needed) and your resume, then run one practice. <a href="/live/#video-gemini-key">Watch how to get the Gemini key</a></span></div></li>
+      <li id="phonestep"><div><b>On your phone instead of a PC?</b><span>Open <a id="phonepass" href="/live/app/">Live Sarthi on your phone</a>: nothing to install, and from this link the pass sets itself. Then add your free Google key and your resume there. Works beside a Mac or any laptop.</span></div></li>
     </ol>
 
     <!-- The Job Hunt Pack: the same key, three apps. Shown instead of the three Live steps. -->
@@ -134,10 +150,20 @@
   function survey(api){
     if(window.sarthiHeardFrom){window.sarthiHeardFrom({mount:document.getElementById("heardfrom"),api:api,order:order,key:order?"":key,product:"Interview Sarthi"});}
   }
+  var onPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   function show(key,email){
     document.getElementById("keyval").textContent=key;
+    var app="/live/app/#pass="+encodeURIComponent(key);
+    document.getElementById("phonepass").href=app;
+    document.getElementById("phonego").href=app;
     document.getElementById("keywrap").style.display="block";
     sub.textContent="Your pass is ready. Three steps and you're set for the interview.";
+    if(onPhone){
+      sub.textContent="Your pass is ready. You can start right here on this phone.";
+      document.getElementById("phonestart").hidden=false;
+      document.getElementById("orpc").hidden=false;
+      document.getElementById("phonestep").hidden=true;
+    }
     if(email){document.getElementById("mail").textContent=" ("+email+")";}
     var btn=document.getElementById("copy");
     btn.addEventListener("click",function(){
@@ -152,6 +178,8 @@
   }
   function packSteps(){
     document.getElementById("livesteps").hidden=true;
+    document.getElementById("phonestart").hidden=true;
+    document.getElementById("orpc").hidden=true;
     document.getElementById("packsteps").hidden=false;
     document.querySelector("#keywrap h2").textContent="Your key, for all three apps";
     sub.textContent="Your Job Hunt Pack is ready: Apply, Prep and Live Sarthi.";
