@@ -1171,6 +1171,17 @@
       font-size: 14px
     }
 
+    /* long detail, one tap away */
+    .fold{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 18px;margin:22px 0 0;text-align:left}
+    .fold>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::after{content:"+";color:var(--muted);font-size:20px;transition:transform .2s}
+    .fold[open]>summary::after{transform:rotate(45deg)}
+    .fold .ex-inner{padding:14px 0 6px}
+    #explained,#proof,#why{scroll-margin-top:80px}
+    @media(max-width:720px){section{padding:56px 0}.hero .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 0}.hero .stat:nth-child(odd){border-left:0}}
+    #features .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+
     /* final cta */
     .final {
       text-align: center;
@@ -2009,10 +2020,8 @@
 <body data-explain="live">
   <nav class="product-header--live">
     <div class="wrap">
-      <div class="product-identity compact"><a class="logo" href="./" aria-label="Live Sarthi home"><img src="/assets/logo.svg" alt="InterviewSarthi"><span class="wm">Live <i>Sarthi</i></span></a><a class="product-family" href="/" title="Discover all three apps"><span>Part of</span><strong>Interview Sarthi <span aria-hidden="true">↗</span></strong></a></div>
-      <div class="links" id="navlinks"><a href="#pricing">Pricing</a><a href="#hidden">Private to you</a><a href="#why">Why us</a><a
-          href="#features">Features</a><a href="#how">How it works</a><a href="#install">Installing</a><a
-          href="#faq">FAQ</a><a href="/guides/">Guides</a><a href="/prep/">Mock interview</a><a href="/apply/">Find jobs</a><a href="/help.html">Help</a><a href="/account/" style="display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border:1px solid #cfdbf4;border-radius:8px;background:#f0f5ff;color:#2355b9;font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap">Log in</a></div>
+      <div class="product-identity compact"><a class="logo" href="./" aria-label="Live Sarthi home"><img src="/assets/logo.svg" alt="InterviewSarthi"><span class="wm">Live <i>Sarthi</i></span></a><a class="product-family" href="/" title="See all four apps"><span>Part of</span><strong>Interview Sarthi <span aria-hidden="true">↗</span></strong></a></div>
+      <div class="links" id="navlinks"><a href="#how">How it works</a><a href="#hidden">What they see</a><a href="#pricing">Prices</a><a href="#faq">Questions</a><a href="/help.html">Help</a><a href="/account/" style="display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border:1px solid #cfdbf4;border-radius:8px;background:#f0f5ff;color:#2355b9;font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap">Log in</a></div>
           <a class="cta sm" href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">Get the app</a>
       <button class="navtoggle" aria-label="Menu" aria-expanded="false" aria-controls="navlinks">
         <svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -2094,9 +2103,8 @@
         <div class="hcol">
           <div class="pill"><i></i>By Interview Sarthi · Teams, Zoom and Google Meet</div>
           <h1 class="ex-live-title">Live Sarthi <span>AI interview assistant for Windows that answers from your resume</span></h1>
-          <p class="lead"><strong>Shows answers from your CV during your interview, and the answer window stays hidden from the interviewer when you share your screen.</strong> <span class="ex-warning">Hidden only from supported screen sharing (showing your screen to others) on Windows 10 version 2004 or later and Windows 11. Test it first. Use it only where allowed.</span><span class="ex-profile">Your CV (resume) lists your skills and work. Read answers in English, Hindi or Hinglish.</span></p>
-          <p class="ex-intro-price">30 minutes free on Windows · free demo on your phone<br>Live Sarthi – 2 days from <b data-intl="$9.99" data-2027="₹199">₹149</b></p>
-          <p class="ex-jump"><a href="#explained">What it does and every feature ↓</a></p>
+          <p class="lead"><strong>In an online interview, Live Sarthi hears the interviewer’s question and shows you an answer from your own CV (resume), in about a second.</strong> <span class="ex-profile">The answer window stays hidden from the interviewer when you share your screen in Teams, Zoom or Google Meet. This covers supported screen sharing, not every recording tool, so test it first. Use it only where the interview rules allow.</span><span class="ex-profile"><b>Works on:</b> Windows 11, or Windows 10 updated since 2020. On a Mac or any other laptop, use your phone’s browser beside it. Answers come in English, Hindi or Hinglish (Hindi mixed with English).</span></p>
+          <p class="ex-intro-price">30 minutes free on Windows · free demo on your phone</p>
 <div class="keybox" id="keybox">
             <h3>Thank you! Activate your Live Sarthi pass</h3>
             <div>Your pass key is also in your receipt email.</div>
@@ -2117,16 +2125,8 @@
               </svg>Use on your phone · free demo</a>
             <a class="cta ghost" href="#pricing">See pricing</a>
           </div>
-          <div class="trust" style="margin-top:4px;margin-bottom:10px;font-size:15px"><a href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">30 minutes free on Windows</a> · <a href="/phone/">a free demo on your phone, nothing to set up</a>. The Microsoft Store lists the app as Interview Sarthi. The Windows trial needs your own free Google key (a code from your Google account); the phone demo needs none. Paid time starts when you activate your pass.</div>
-          <div class="trust"><b>Windows 10 (2004+) or Windows 11</b> · no card · no signup · your own Google key required
-          </div>
-          <div class="trust" style="margin-top:8px"><a href="/live/international.html">Outside India? See USD plans and setup</a> · <a href="/free-gemini-api-key-guide.html">Set up your Google key</a></div>
-          <div class="trust" style="margin-top:8px">&#127873; <b>Refer a friend:</b> you both get a free interview day. <a href="#refer">How it works</a></div>
-          <div class="trust" style="margin-top:8px">Installs with no security warning and updates itself. Prefer the
-            installer? <a href="https://github.com/interviewsarthi/Interview-Sarthi/releases/latest/download/Interview-Sarthi-Setup.exe">Download the .exe</a>.</div>
-          <div class="trust" style="margin-top:8px">Wondering if it's safe? <a
-              href="/can-interviewer-see-my-screen.html">Can the interviewer see my screen?</a> · <a
-              href="/vs-final-round-ai.html">Live Sarthi vs Final Round AI</a></div>
+          <div class="trust" style="margin-top:4px;font-size:15px">No card and no sign-up. The Microsoft Store lists the app as Interview Sarthi. The Windows app uses your own free Google key (a code from your Google account); the phone demo needs none.</div>
+          <div class="trust" style="margin-top:10px"><a href="/free-gemini-api-key-guide.html">Get your free Google key</a> · <a href="/can-interviewer-see-my-screen.html">Can the interviewer see my screen?</a> · <a href="/live/international.html">Outside India? See prices in $</a></div>
         </div>
         <div class="hvis rv">
           <div class="hmock">
@@ -2147,18 +2147,17 @@
             <p class="hmpa" id="hmAns" aria-hidden="true"></p>
             <a class="hmlink" href="#proof" tabindex="-1" aria-hidden="true"></a>
           </div>
-          <p class="shotcap">Your screen while they talk. The panel stays beside your call and is hidden from supported screen sharing. <a href="#proof">See both views →</a></p>
+          <p class="shotcap">Your screen during the interview. The answer window stays beside your call. <a href="#proof">See both views →</a></p>
         </div>
       </div>
 
       <div class="stats rv">
         <div class="stat"><b>~1s</b><span>answer starts appearing</span></div>
         <div class="stat"><b>3</b><span>languages: English · Hindi · Hinglish</span></div>
-        <div class="stat"><b data-intl="$0">₹0</b><span>AI cost within Google’s free-tier limits</span></div>
+        <div class="stat"><b data-intl="$0">₹0</b><span>for the AI, within Google’s free limits</span></div>
         <div class="stat"><b>0</b><span>subscriptions: nothing auto-renews</span></div>
       </div>
-      <p class="mqcap">It listens to your computer’s own audio, so the app on screen makes no difference. No bot ever
-        joins the call.</p>
+      <p class="mqcap">It listens to the sound your computer plays, so it works with any call app. No bot joins the call.</p>
       <div class="mq" role="group"
         aria-label="Works with Microsoft Teams, Zoom, Google Meet, Webex, Skype, WhatsApp, Discord, Slack, Telegram and any browser call">
         <div class="mqt" aria-hidden="true">
@@ -2290,21 +2289,6 @@
     </div>
   </header>
 
-  <div class="explain ex-live" id="explained"><div class="ex-inner">
-<div class="ex-story"><h2><span class="ex-overline">What it does</span>Asha talks about a late delivery</h2><p class="ex-caption">An example of how to use Live Sarthi</p>
-<ol><li><b>Check before the call</b><p>Asha has permission to use help. She adds her Google key, CV and job description to Live Sarthi on Windows. She tests sound and screen sharing with a friend.</p></li><li><b>Hear the question</b><p>On Teams the interviewer asks, “How did you handle the delay?” Live writes the question on Asha’s screen.</p></li><li><b>Read the suggestion</b><p>Under “Say this” she sees a detail from her CV. “I arranged another supplier and called the customer.” The app stays silent.</p></li><li><b>Answer in her own words</b><p>Asha checks the details and explains what happened. After the call she reads the short review to see what to practise.</p></li></ol></div>
-<div class="explain-features"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 13h3l3-9 5 16 3-11 1 4h3"/></svg>Live Sarthi</span><h2>Every feature, explained</h2>
-<dl class="ex-best"><div><dt>Read the question as they speak</dt><dd>Live writes down what the interviewer says and what you say. It shows who spoke, so you can look back at the question.<span class="ex-sample">If they ask about cost and timing, check you answered both.</span></dd></div><div><dt>Get words you can use</dt><dd>“Say this” suggests an answer from your CV. The first words can appear in about 1 second, depending on the question and connection.<span class="ex-sample">Use the bold phrases as reminders. Explain your project in your own words.</span></dd></div><div><dt>Check what others see</dt><dd>All app windows, including Setup and Help, stay out of supported screen sharing on Windows 10 version 2004 or later and Windows 11. Other sharing and recordings can show them.<span class="ex-sample">Test your exact call and recording settings with a friend first. Use only where allowed.</span></dd></div></dl>
-<dl class="ex-rest"><div><dt>Speak in your language</dt><dd>Use English, Hindi or Hinglish (Hindi mixed with English). Match the question or set the answer language yourself.<span class="ex-sample">Hear a question in Hindi and read an English answer.</span></dd></div><div><dt>Add a job and your stories</dt><dd>Add a job description and real examples as files or text. The app can use your field, the job’s words and your own details.<span class="ex-sample">Add the story of a delayed order and how you fixed it.</span></dd></div><div><dt>Check example answers</dt><dd>Look for a label when the app offers a made-up example. Check every suggestion against what you actually did.<span class="ex-sample">Replace a sample result with your real result, or leave it out.</span></dd></div><div><dt>Choose how much to read</dt><dd>Use Automatic, Short, Normal or Detailed. The answer stays on screen and you can copy it.<span class="ex-sample">Choose Short for an introduction, or Detailed for a project question.</span></dd></div><div><dt>Read a question on screen</dt><dd>Where permitted, use Read screen for a coding or multiple-choice question. You get a suggestion and a short explanation.<span class="ex-sample">Review why a suggested line of code works.</span></dd></div><div><dt>Keep the call quiet</dt><dd>No extra participant joins. Live shows text without speaking into your meeting. During the call your own microphone does not trigger answers.<span class="ex-sample">Talk through a solution without the app answering you.</span></dd></div><div><dt>Set up the small window</dt><dd>Move the window, dim it with a key or change the text size. Pause when you need a break.<span class="ex-sample">Put larger text beside the call so you can still see the interviewer.</span></dd></div><div><dt>Make room for a message</dt><dd>The message box grows as you type. Drag the grip below it to resize it, or double-click to go back to automatic sizing.<span class="ex-sample">Make a long question easier to read.</span></dd></div><div><dt>Try the sound first</dt><dd>Before a call, ask a test question into your mic or use the practice interviewer. Keep both sound choices on Automatic.<span class="ex-sample">Try “Tell me about yourself” and check that an answer appears.</span></dd></div><div><dt>Get back to the call</dt><dd>Live tries to reconnect if sound drops. You can also choose More, then Reconnect, without ending the meeting.<span class="ex-sample">Keep Zoom open while you restore the sound.</span></dd></div><div><dt>Check your Google key</dt><dd>Press Test before the call. You can add two backup keys for use if a key stops working. Follow Google’s limits.<span class="ex-sample">If you hit a limit, wait for it to reset or check Google billing.</span></dd></div><div><dt>Read a scanned CV</dt><dd>Save your PDF or Word file in Setup. With your Google key, Live can read a scanned page too.<span class="ex-sample">Check that the app shows “Resume ready” before the call.</span></dd></div><div><dt>Change your details</dt><dd>Open Setup to change your name, resume, key or sound devices. Save and choose Restart now to apply the changes.<span class="ex-sample">Update your CV before the next round without losing your pass.</span></dd></div><div><dt>Review the interview</dt><dd>Read the short review after the interview. For a free report on what to practise, choose “Share and get my report” after you press End.<span class="ex-sample">Choose “Not now” to skip sharing. Request it later in Interviews.</span></dd></div><div><dt>Decide what to share</dt><dd>Your call audio, mic and profile information go to Google using your key. The written conversation stays on your PC unless you share it for a report.<span class="ex-sample">Shared interview text is deleted after 90 days, or sooner on request.</span></dd></div><div><dt>Switch computers</dt><dd>Use Setup, License, then Release this device to move a pass from an old PC. Reopening the app brings the same window forward.<span class="ex-sample">Release your old laptop before activating on its replacement.</span></dd></div><div><dt>Use your phone</dt><dd>Scan the square QR code in Windows to open Live on your phone, or set it up in the phone browser. Play the laptop sound aloud.<span class="ex-sample">Use the same pass alongside a Mac. Your phone uses no computer slot.</span></dd></div><div><dt>Invite a friend</dt><dd>When a new customer buys with your code and activates on their own computer, you both get a Free Interview Day. Each key gives 24 hours on one PC.<span class="ex-sample">Activate the free day within 30 days of receiving it, ready for your next round.</span></dd></div></dl></div>
-<div class="ex-links"><a href="#pricing">See Live Sarthi prices ↓</a></div></div></div>
-<section style="padding:32px 0"><div class="container" style="max-width:760px;margin:auto;padding:0 20px">
-    <h2>What could I say about my project?</h2>
-    <p>Live Sarthi can suggest an answer from your CV during a practice call or an interview where AI help is allowed. Use your own words and check each detail.</p>
-    <p><b>Example CV line</b> — “I added a check for duplicate invoice numbers.”</p>
-    <p><b>Question</b> — “How did you prevent billing errors?”</p>
-    <p><b>Suggested answer in Hindi</b> — “Maine invoice number dobara aane par ek check lagaya. Isse pata chal jaata tha ki woh number pehle bhi aa chuka hai.”</p>
-    <p><a href="#how">Set up your CV for a practice call →</a></p>
-  </div></section>
   <section class="alt" id="walkthrough">
     <style>
       #walkthrough{scroll-margin-top:70px}
@@ -2319,8 +2303,8 @@
     </style>
     <div class="wrap">
       <div style="text-align:center;max-width:760px;margin:0 auto 22px">
-        <h2 style="margin-bottom:8px">See Live Sarthi from install to interview.</h2>
-        <p class="sub" style="margin:0 auto">Setup, every option and a sample interview, in 9 minutes. Pick a step to jump to it.</p>
+        <h2 style="margin-bottom:8px">Watch Live Sarthi, from install to interview</h2>
+        <p class="sub" style="margin:0 auto">Setup and a sample interview, in 9 minutes. Pick a step to jump to it.</p>
       </div>
       <div style="max-width:960px;margin:0 auto">
         <div class="wt-q">
@@ -2334,6 +2318,7 @@
         </video>
         <p class="wt-get"><a class="cta" href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">Download free: try 30 minutes on Windows</a></p>
         <p style="text-align:center;margin:10px 0 0;font-size:14px"><a href="https://www.youtube.com/watch?v=YWPb2htQJlU" target="_blank" rel="noopener">Watch it on YouTube</a></p>
+        <details class="fold"><summary>All the steps in the video</summary>
         <div class="wt-ch" aria-label="Video steps">
         <button type="button" data-t="0"><span>0:00</span>What Live Sarthi does</button>
         <button type="button" data-t="22"><span>0:21</span>Download from the website</button>
@@ -2363,6 +2348,7 @@
         <button type="button" data-t="515"><span>8:35</span>Help</button>
         <button type="button" data-t="526"><span>8:45</span>Get started</button>
         </div>
+        </details>
       </div>
     </div>
     <script>
@@ -2396,15 +2382,62 @@
     </script>
   </section>
 
-  <style>.usp-band{background:linear-gradient(135deg,#2a1a57,#5b3fb0);color:#fff;padding:54px 20px;text-align:center}.usp-band .usp-eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffffffb8}.usp-band h2{color:#fff;font-size:clamp(26px,3.8vw,44px);letter-spacing:-1.1px;line-height:1.14;margin:10px auto 14px;max-width:860px}.usp-band h2 em{font-style:normal;color:#d9c8ff}.usp-band .usp-lead{max-width:660px;margin:0 auto 24px;color:#ffffffe0;font-size:17px;line-height:1.6}.usp-points{list-style:none;margin:0 auto 20px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:860px}.usp-points li{background:#ffffff14;border:1px solid #ffffff2b;border-radius:12px;padding:16px 14px}.usp-points b{display:block;font-size:21px;letter-spacing:-.4px;color:#fff}.usp-points span{display:block;margin-top:4px;font-size:13.5px;color:#ffffffd9}.usp-band .usp-note{max-width:620px;margin:0 auto 20px;font-size:12.5px;color:#ffffffa8}.usp-band .usp-btn{display:inline-block;background:#fff;color:#14233f;font-weight:700;font-size:15px;padding:13px 22px;border-radius:10px;text-decoration:none}@media(max-width:640px){.usp-points{grid-template-columns:1fr}.usp-band{padding:40px 16px}}</style><section class="usp-band usp-live" aria-label="Why Live Sarthi"><p class="usp-eyebrow">Why Live Sarthi</p><h2>Read a suggestion, <em>then say it your way.</em></h2><p class="usp-lead">It hears the interviewer's question and shows an answer built from your own CV, in about a second.</p><ul class="usp-points"><li><b>Your resume</b><span>answers come from your own CV and projects</span></li><li><b>Private to you*</b><span>left out of supported screen sharing on Windows</span></li><li><b>Unlimited</b><span>interviews during your pass, no per-minute credits</span></li></ul><p class="usp-note">*Left out of supported screen capture on Windows 10 (2004+) and Windows 11. Test your meeting setup first. For practice and for interviews where an AI assistant is allowed.</p><style>.usp-price{margin:0 auto 20px;font-size:16px;color:#ffffffe6}.usp-price b{font-size:26px;letter-spacing:-.6px;color:#fff}</style><p class="usp-price"><b data-intl="$9.99" data-2027="₹199">₹149</b> for 2 days · <b data-intl="$29.99">₹299</b> for 30 days · 30 minutes free first</p><a class="usp-btn" href="#pricing">See the passes →</a></section>
+  <section id="how">
+    <div class="wrap">
+      <div class="rv">
+        <p class="eyebrow">How it works</p>
+        <h2>Add your key, add your resume, join the call</h2>
+        <p class="sub">The free trial needs no account and no card. It uses your own Google key, a free code from your Google account. Google’s free limits apply. <a href="/free-gemini-api-key-guide.html">See how to get the key, with pictures</a>.</p>
+      </div>
+      <div class="grid steps">
+        <div class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg></div>
+          <h3>Add your free key</h3>
+          <p>Press one button to open Google AI Studio. Create a key, paste it in the app and press Test.</p>
+        </div>
+        <div class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+            </svg></div>
+          <h3>Upload your resume</h3>
+          <p>PDF, Word or a scan. Answers about “your experience” then use your real projects. You can also add the job description and your own examples.</p>
+        </div>
+        <div class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+            </svg></div>
+          <h3>Join the call</h3>
+          <p>Live Sarthi hears the interviewer, shows the question and suggests what to say, in the language they used. After the call you can get a free report, if you choose to share the interview as text.</p>
+        </div>
+      </div>
+      <div class="rv" style="margin-top:24px">
+        <h3>Test it in two minutes before your interview</h3>
+        <p>Open Live Sarthi, put on earphones and <a href="/prep/app/?from=livesarthi">open our free AI interviewer</a>. Add your resume there and press <b>Start</b>. When it asks a question, an answer should appear in Live Sarthi.</p>
+        <p><b>Best sound:</b> wired earphones, or the laptop’s own speaker and mic. If you use Bluetooth earphones, disconnect them first.</p>
+        <details class="fold"><summary>If an answer is cut short or the sound stops</summary>
+        <p><b>One-word or half answer?</b> Someone spoke while the app was answering. The full answer follows by itself, or ask the interviewer to repeat the question.</p>
+        <p><b>Sound stops?</b> In Live Sarthi, click <b>more</b>, then <b>reconnect</b>. Your meeting stays open.</p>
+        <p><b>Testing with your phone?</b> Keep the phone away from the laptop, or the app hears you twice.</p>
+        <p><b>Testing alone?</b> Before the call starts you can ask a question into your mic, in English or Hindi. Once your computer plays the call, it answers only the interviewer. <a href="/help.html">More help</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
 <section class="alt" id="pricing">
     <div class="wrap">
       <div class="rv">
         <p class="eyebrow">Pricing</p>
         <h2>Live Sarthi passes for Windows and phone</h2>
-        <p class="sub">Pay once. Use it for a fixed number of days. Nothing renews, nothing is charged again.</p>
-        <p class="sub"><b>Which one?</b> 2-Day: unlimited interviews for 2 days. 1-Month: unlimited interviews for a
-          month.</p>
+        <p class="sub">Pay once. Nothing renews. Both passes give you unlimited interviews, in the Windows app and on your phone.</p>
       </div>
       <div class="plans">
         <div class="plan rv">
@@ -2419,7 +2452,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" />
-              </svg>Supported screen sharing only · Hinglish and screen reading</li>
+              </svg>Every feature, in English, Hindi and Hinglish</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" />
@@ -2430,10 +2463,10 @@
         </div>
         <div class="plan rv">
           <h3>Live Sarthi – 2-Day Pass</h3>
-          <p class="shape" data-intl="One round this week: $9.99 for 2 days" data-2027="One round this week: ₹199 for 2 days">One round this week: ₹149 for 2 days</p>
+          <p class="shape">For one interview round this week</p>
           <div class="amt" data-intl="$9.99 &lt;small&gt;one-time&lt;/small&gt;" data-2027="₹199 &lt;small&gt;one-time&lt;/small&gt;">₹149 <small>one-time</small></div>
           <p class="price-until in-only" data-until-2027>₹149 until 31 December, ₹199 from 1 January</p>
-          <div class="per" data-intl="2 days · $5 a day · 1 device · card" data-2027="2 days · ₹100 a day · 1 device · UPI">2 days · ₹75 a day · 1 device · UPI</div>
+          <div class="per" data-intl="2 days · $5 a day · 1 computer · card" data-2027="2 days · ₹100 a day · 1 computer · UPI">2 days · ₹75 a day · 1 computer · UPI</div>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -2442,11 +2475,11 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" />
-              </svg>On 1 device. The 2 days start when you enter the key</li>
+              </svg>On 1 computer and your phone. The 2 days start when you enter your pass key</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" />
-              </svg><span data-intl="One interview. Hidden only from supported screen sharing. Nothing renews.">2 full days of access, with no automatic renewal.</span></li>
+              </svg>One payment. Nothing renews.</li>
           </ul>
           <a class="cta ghost"
             href="https://license.interviewsarthi.com/buy?plan=2d">Live Sarthi · Buy 2-Day Pass</a>
@@ -2454,9 +2487,9 @@
         </div>
         <div class="plan best rv"><span class="badge">Best value</span>
           <h3>Live Sarthi – 1-Month Pass</h3>
-          <p class="shape" data-intl="Notice period or hiring season: $29.99 for 30 days, unlimited, never renews">Notice period or hiring season: ₹299 for 30 days, unlimited, never renews</p>
+          <p class="shape">For a notice period or a hiring season</p>
           <div class="amt" data-intl="$29.99 &lt;small&gt;one-time&lt;/small&gt;">₹299 <small>one-time</small></div>
-          <div class="per" data-intl="30 days · $1 a day · 2 devices">30 days · ₹10 a day · 2 devices</div>
+          <div class="per" data-intl="30 days · $1 a day · 2 computers">30 days · ₹10 a day · 2 computers</div>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -2465,11 +2498,11 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" />
-              </svg>On 2 devices, like a laptop and a home PC</li>
+              </svg>On 2 computers and your phone</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                 stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" />
-              </svg><span data-intl="Unlimited for 30 days, for less than one week of Parakeet AI ($78).">One-time payment, with no automatic renewal.</span></li>
+              </svg><span data-intl="Unlimited for 30 days, for less than one week of Parakeet AI ($78).">One payment. Nothing renews.</span></li>
           </ul>
           <a class="cta"
             href="https://license.interviewsarthi.com/buy?plan=30d">Live Sarthi · Buy 1-Month Pass</a>
@@ -2477,16 +2510,20 @@
         </div>
         </div>
 
-      <p class="region">In India, ₹299 buys 30 days of unlimited live interview help on two computers, paid once, with no subscription and no per-minute credits. That costs less than a month of every international AI interview assistant we compared, such as Final Round AI, LockedIn AI, Cluely and Parakeet AI (<a href="/best-ai-interview-assistant-india.html#unlimited-price">see the comparison, checked 12 November 2026</a>).</p>
-      <p class="region">International passes: unlimited use for $9.99 (2 days) or $29.99 (30 days), billed in USD. <a href="/live/international.html">International setup and plans</a> · <a href="/live/compare/">What one round and one month cost at other Indian tools, checked 5 December 2026</a></p>
       <p class="region">Prices for <b id="regionname">India</b> · <a href="#pricing" id="regionswap">Outside India? See prices in $</a></p>
-      <p class="refer"><b>First pass: 7-day money-back, even if you used it.</b> One-time payment. Nothing renews. Nothing is charged again. The AI uses your own Google key. Free-tier limits and any paid Google usage are separate.</p>
+      <p class="region">In India, ₹299 buys 30 days of unlimited live interview help on two computers, paid once, with no subscription and no per-minute credits. That costs less than a month of every international AI interview assistant we compared, such as Final Round AI, LockedIn AI, Cluely and Parakeet AI (<a href="/best-ai-interview-assistant-india.html#unlimited-price">see the comparison, checked 12 November 2026</a>).</p>
+      <p class="region" id="why">Choosing between tools? See our <a href="/best-ai-interview-assistant-india.html">comparison with official pricing sources</a>, or read <a href="/ai-interview-assistant-india.html">what an AI interview assistant does</a>.</p>
+      <p class="region">International passes: unlimited use for $9.99 (2 days) or $29.99 (30 days), billed in USD. <a href="/live/international.html">International setup and plans</a> · <a href="/live/compare/">What one round and one month cost at other Indian tools, checked 5 December 2026</a></p>
+      <p class="refer"><b>First pass: 7-day money-back, even if you used it.</b> The AI uses your own Google key. Google’s free limits apply, and Google bills any paid use you switch on.</p>
       <p class="ask">Not sure which pass, or whether it works on your setup? Ask before you pay: <a
           href="mailto:support@interviewsarthi.com" id="askmail">support@interviewsarthi.com</a><span class="copied"
           id="askcopied" hidden>copied</span>, answered the same day by the person who built it.</p>
       <p class="ask wa-support" hidden><!-- OWNER INPUT NEEDED: WhatsApp business number; remove hidden and the placeholder once given -->WhatsApp: <a href="https://wa.me/91XXXXXXXXXX">+91 XXXXX XXXXX</a> · replies within 4 hours, 9:00 to 21:00 IST.</p>
       <p class="pay" data-intl="Secure checkout by Dodo Payments · Cards, Apple Pay, Google Pay · Prices in USD, shown in your currency at checkout · 7-day money-back on your first pass · &lt;a href=&quot;/refunds.html&quot;&gt;policy&lt;/a&gt;">Secure checkout by Cashfree · UPI (GPay / PhonePe / Paytm) · Cards · Netbanking · 7-day money-back on
         your first pass · <a href="/refunds.html">policy</a></p>
+      <details class="fold"><summary>What you need, what happens after you pay, and refunds</summary>
+<div class="explain ex-live"><div class="ex-inner"><div class="ex-rules"><div><h3>What do I need?</h3><p>Use Windows 11, or Windows 10 updated since 2020 (version 2004 or later), with internet. Use wired earphones or your laptop speaker and microphone. Try Teams, Zoom, Google Meet, Webex, Skype, Discord, Slack, WhatsApp, Telegram or a browser call. Add your CV as a PDF or Word file.</p></div><div><h3>How do I set up Google?</h3><p>A Google key (a code from your Google account) lets the app use Google to suggest answers. In Google AI Studio, choose Create API key. Copy the code and paste it into the app. Google’s free limits and any charges are separate. <a href="/free-gemini-api-key-guide.html">See the steps with pictures</a>.</p></div><div><h3>After I pay</h3><p>Activate within 30 days of purchase. Copy the pass key from the payment page or email. In Live Sarthi, choose “Already have a pass?” or “Bought a pass?” and press Activate. Your days start the first time you enter the key. Your phone does not count as a computer. Pay once. Nothing renews automatically.</p></div><div><h3>If it does not work</h3><p>No answer? Check both sound settings are on Automatic. Select More, then Reconnect. Check spam if your key is missing. Still missing after 15 minutes? Email us. <a href="/help.html">Get help</a>.</p></div><div><h3>Can I get a refund?</h3><p>For your first pass, email within 7 days of purchase for a full refund, even if used. For later passes, email within 7 days if it still fails after the help steps. Later passes used for interviews cannot be refunded. <a href="/refunds.html">Refund rules</a>.</p></div><div><h3>Need a person?</h3><p>Email <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a>. For a payment or refund, include the email address you paid with.</p></div></div></div></div>
+      </details>
       <div class="refbox" id="refer">
         <div>
           <p class="eyebrow">Refer a friend</p>
@@ -2561,65 +2598,39 @@
     }
   </script>
 
-  <div class="explain ex-live"><div class="ex-inner"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 13h3l3-9 5 16 3-11 1 4h3"/></svg>Live Sarthi</span><div class="ex-rules"><div><h3>What do I need?</h3><p>Use Live Sarthi on Windows 10 version 2004 or later or Windows 11. Connect to the internet. Use wired earphones or your laptop speaker and microphone. Try Teams, Zoom, Google Meet, Webex, Skype, Discord, Slack, WhatsApp, Telegram or a browser call. Add your CV as a PDF or Word file.</p></div><div><h3>How do I set up Google?</h3><p>A Google key (a code from your Google account) lets the app use Google to suggest answers. In Google AI Studio, choose Create API key. Copy the code and paste it into the app. Google’s free limits and any charges are separate. <a href="/free-gemini-api-key-guide.html">See the steps with pictures</a>.</p></div><div><h3>After I pay</h3><p>Activate within 30 days of purchase. Copy the pass key from the payment page or email. In Live Sarthi, choose “Already have a pass?” or “Bought a pass?” and press Activate. Your days start at first activation. The phone uses no computer slot. Pay once. Nothing renews automatically.</p></div><div><h3>If it does not work</h3><p>No answer? Check both sound settings are on Automatic. Select More, then Reconnect. Check spam if your key is missing. Still missing after 15 minutes? Email us. <a href="/help.html">Get help</a>.</p></div><div><h3>Can I get a refund?</h3><p>For your first pass, email within 7 days of purchase for a full refund, even if used. For later passes, email within 7 days if it still fails after the help steps. Later passes used for interviews cannot be refunded. <a href="/refunds.html">Refund rules</a>.</p></div><div><h3>Need a person?</h3><p>Email <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a>. For a payment or refund, include the email address you paid with.</p></div></div></div></div>
 <div class="container"><aside class="in-only pack-line" id="job-hunt-pack"><b>Need all three job tools?</b> <a href="/pricing/#job-hunt-pack">See Job Hunt Pack prices and start rules</a> · <a href="https://license.interviewsarthi.com/buy?plan=pack">Buy Job Hunt Pack</a></aside></div>
+
   <section id="hidden">
     <div class="wrap">
       <div class="rv" style="max-width:820px">
         <p class="eyebrow">Private to you</p>
         <h2>What can the interviewer see?</h2>
-        <p class="sub" style="margin-bottom:22px">Live Sarthi's panel is left out of supported screen sharing on Windows 10 (2004+) and Windows 11. The result depends on how the screen is shared and your setup. <a href="/can-interviewer-see-my-screen.html">See what the interviewer can see and test both screens</a> before the interview.</p>
+        <p class="sub" style="margin-bottom:22px">When you share your screen from Windows 11, or Windows 10 updated since 2020, the answer window stays out of the picture in supported setups with Teams, Zoom, Google Meet and other call apps. It depends on how you share your screen, and some recording tools can still show it, so <a href="/can-interviewer-see-my-screen.html">test both screens</a> before the interview. Use it for practice, and for interviews where an AI assistant is allowed.</p>
         <ul class="checks">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M20 6L9 17l-5-5" />
-            </svg><span><b>No bot joins your call</b>: it listens to your computer's own audio. No extra participant,
-              nothing in the guest list.</span></li>
+            </svg><span><b>No bot joins your call.</b> It listens to the sound your computer plays. No extra participant, nothing in the guest list.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M20 6L9 17l-5-5" />
-            </svg><span><b>Left out of supported screen share</b>: in a full-screen or window share from Windows 10
-              (2004+) or 11, the panel stays private to you in compatible setups with Teams, Zoom, Google Meet and other call apps. Use it for practice and for interviews where an AI assistant is allowed.</span></li>
+            </svg><span><b>Meeting recordings:</b> a recording made the same way as a supported screen share leaves the window out. Others may show it, so check your recording settings.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M20 6L9 17l-5-5" />
-            </svg><span><b>Supported meeting recordings</b>: when recording uses the same supported capture method, the panel is excluded. Check your recording settings.</span></li>
+            </svg><span><b>Silent.</b> It shows text and never speaks. During the call, your own voice does not trigger an answer.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M20 6L9 17l-5-5" />
-            </svg><span><b>Silent</b>: it reads, never speaks. No audio goes into the call. Your mic never triggers an
-              answer.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-              stroke-linejoin="round">
-              <path d="M20 6L9 17l-5-5" />
-            </svg><span><b>Fades to almost nothing</b>: drag it anywhere, dim it with one key, keep it at the edge of
-              your eye.</span></li>
+            </svg><span><b>Easy to move.</b> Drag it anywhere, or press one key to dim it.</span></li>
         </ul>
       </div>
-      <div class="rv" style="margin-top:30px">
-        <figure class="shot" style="margin:0">
-          <img src="/assets/illustration-both-screens.jpg" width="1600" height="800" loading="lazy"
-            alt="Two laptops at the same moment of a Google Meet interview: the candidate's screen shows the Live Sarthi panel with a suggested answer; the interviewer's screen shows only the call.">
-          <figcaption><b>The same moment, both sides.</b> Left, your screen with the panel. Right, what the
-            interviewer's share carries. Illustration.</figcaption>
-        </figure>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="proof" style="padding-top:0">
-    <div class="wrap">
-      <div class="rv" style="text-align:center;max-width:760px;margin:0 auto 22px">
-        <h2 style="margin-bottom:8px">The same moment, from both sides.</h2>
-        <p class="sub" style="margin:0">An illustration of the two views. Switch between what you see and what the
-          interviewer's stream carries. Test your own setup before the interview.</p>
-      </div>
+      <div id="proof" style="margin-top:34px">
+        <h3 class="rv" style="text-align:center;margin:0 0 14px;font-size:22px">The same moment, from both sides</h3>
       <div class="tg rv">
         <div class="tgbar" role="tablist" aria-label="Whose screen">
           <button class="tgb on" id="tgYou" role="tab" aria-selected="true" aria-controls="tgImg">Your screen</button>
-          <button class="tgb" id="tgThem" role="tab" aria-selected="false" aria-controls="tgImg">What the interviewer
-            sees</button>
+          <button class="tgb" id="tgThem" role="tab" aria-selected="false" aria-controls="tgImg">What the interviewer sees</button>
         </div>
         <figure class="tgfig">
           <picture>
@@ -2627,29 +2638,15 @@
             <img id="tgImg" src="/assets/shot-you-see.png" width="1672" height="941"
               alt="A Google Meet interview with the Live Sarthi panel over it: the panel shows the live transcript of two questions from the interviewers and a drafted spoken answer marked high confidence.">
           </picture>
-          <figcaption id="tgCap"><b>Your screen.</b> The panel followed both questions as they were asked, and shows a
-            spoken-style answer. Illustration.</figcaption>
+          <figcaption id="tgCap"><b>Your screen.</b> The answer window shows both questions and a suggested answer. Illustration.</figcaption>
         </figure>
       </div>
-    </div>
-  </section>
-
-  <section class="alt" id="why">
-    <div class="wrap">
-      <div class="rv">
-        <p class="eyebrow">Why Live Sarthi</p>
-        <h2>Choose access that fits your interview schedule.</h2>
-        <p class="sub">Pay once for 2 or 30 days. Each pass includes all app features and ends without automatic renewal. You supply your own Google key; Google’s limits and any charges are separate.</p>
-        <div class="cmp" role="region" aria-label="Live Sarthi access options" tabindex="0"><table><caption>Live Sarthi access options</caption>
-        <thead><tr><th scope="col">Plan</th><th scope="col">One-time price</th><th scope="col">Access</th><th scope="col">Devices</th></tr></thead>
-        <tbody><tr><th scope="row">2-Day</th><td data-intl="$9.99" data-2027="₹199">₹149</td><td>2 days, unlimited</td><td>1</td></tr>
-        <tr><th scope="row">1-Month</th><td data-intl="$29.99">₹299</td><td>30 days, unlimited</td><td>2</td></tr></tbody></table></div>
-        <p>Choosing between tools? See our <a href="/best-ai-interview-assistant-india.html">comparison with official pricing sources</a>, or read <a href="/ai-interview-assistant-india.html">what an AI interview assistant does</a>.</p>
       </div>
+
     </div>
   </section>
 
-  <section id="features">
+  <section class="alt" id="features">
     <div class="wrap">
       <div class="rv">
         <p class="eyebrow">What you get</p>
@@ -2672,8 +2669,7 @@
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
             </svg></div>
           <h3>Answers in seconds</h3>
-          <p>A spoken-style answer appears the moment the question ends: concise, first person, key phrases in bold.
-          </p>
+          <p>A short answer appears as soon as the question ends, in the first person, with the key words in bold.</p>
         </div>
         <div class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -2682,7 +2678,7 @@
               <path d="M8 21h8M12 17v4" />
             </svg></div>
           <h3>Reads the shared screen</h3>
-          <p>Coding question or MCQ on their screen? One key reads it, gives the answer and a two-line explanation.</p>
+          <p>Coding question or MCQ on their screen? Press one key: it reads the question and gives the answer with a two-line explanation.</p>
         </div>
         <div class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -2690,7 +2686,7 @@
               <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
             </svg></div>
           <h3>Hindi · English · Hinglish</h3>
-          <p>Hears the mix Indian interviews are actually in, and answers in the same register.</p>
+          <p>Understands the mix used in Indian interviews and answers in the same language.</p>
         </div>
         <div class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -2698,7 +2694,7 @@
               <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
             </svg></div>
           <h3>Answers from your CV and your own stories</h3>
-          <p>Answer suggestions use the experience in your CV. Paste the job description and a few real examples of your own in setup, and answers use the role's words and tell your stories with their real details. If you see a made-up example, replace it with something you really did. Review them before speaking: AI can still misunderstand a question or make a mistake.</p>
+          <p>Paste the job description and a few real examples of your own, and the answers use them. If you see a made-up example, replace it with something you really did. Check every answer before you say it: AI can make mistakes.</p>
         </div>
         <div class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -2707,142 +2703,24 @@
               <path d="M7 11V7a5 5 0 0110 0v4" />
             </svg></div>
           <h3>Private by design</h3>
-          <p>Your interview audio, your own words from the mic, CV context and anything you paste in setup go from your PC to Google under your own key. Nothing about an interview reaches us unless you choose to share it for the free report. Licensing and purchase details are handled separately. <a href="/privacy.html">See what is stored and where.</a></p>
+          <p>Your interview audio, your words from the mic, your CV and anything you paste in setup go from your PC to Google under your own key. Nothing about an interview reaches us unless you choose to share it for the free report. Pass and payment details are handled separately. <a href="/privacy.html">See what is stored and where</a>.</p>
         </div>
       </div>
-
-      <figure class="shot rv" style="margin-top:34px">
-        <img src="/assets/illustration-meet-overlay.jpg" width="1600" height="900" loading="lazy"
-          alt="A Google Meet interview round with the Live Sarthi panel over it: the interviewer's questions in a conversation list, and a suggested answer marked Say this with a copy button.">
-        <figcaption><b>Mid-round, on your screen.</b> The interviewer's words arrive in the conversation list; the
-          suggested answer sits under "Say this" with a copy button. Illustration.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="alt" id="how">
-    <div class="wrap">
-      <div class="rv">
-        <p class="eyebrow">How it works</p>
-        <h2>Set up your key and resume. Then test a practice call.</h2>
-        <p class="sub">No Sarthi account or card is needed for the trial. Use your own Google key (a code from your Google account). Google sets its own limits and charges separately for paid use. <a href="/free-gemini-api-key-guide.html">Follow the key setup guide</a>.</p>
-      </div>
-      <div class="grid steps">
-        <div class="f rv">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path
-                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
-            </svg></div>
-          <h3>Add your free key</h3>
-          <p>One button opens Google AI Studio. Create a key, paste it, press Test, see the green tick. No credit card
-            anywhere. Google's free-tier limits apply to your key.</p>
-        </div>
-        <div class="f rv">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-              <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
-            </svg></div>
-          <h3>Upload your resume</h3>
-          <p>PDF, Word or a scan. It fills in your name and field, and every answer about “your experience” uses your
-            real projects. Optionally paste the job description and your own examples too.</p>
-        </div>
-        <div class="f rv">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
-              <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
-            </svg></div>
-          <h3>Join the call</h3>
-          <p>The overlay hears the interviewer, shows what was asked, and drafts what to say, in seconds, in the
-            language they used. After the call, get a free report if you choose to share the
-            interview as text.</p>
-          <p>Best: wired earphones, or the laptop's own speaker and mic, in your meeting app. Bluetooth earphones? Disconnect them, and use wired earphones or the laptop's own speaker and mic in your meeting app.</p>
-        </div>
-      </div>
-      <div class="rv" style="margin-top:24px">
-        <h3>Try it in two minutes before your interview</h3>
-        <p><b>The Live Sarthi app answers only your interviewer's questions, the voice playing on your computer. It does not answer what you say into your microphone.</b> Want to try it without a real interview? <a href="/prep/app/?from=livesarthi">Start our free mock interview</a>: it asks you questions, and you'll see the answers in the Live Sarthi app.</p>
-        <p>Open Live Sarthi once, put on earphones and <a href="/prep/app/?from=livesarthi">open the AI interviewer</a>. Add your resume and press <b>Start</b>. When the interviewer asks a question, check that a suggested answer appears in Live Sarthi.</p>
-        <p>Best: wired earphones, or the laptop's own speaker and mic. Bluetooth earphones? Disconnect them. Testing alone with the practice page or a phone? Answer when it asks; if the interviewer talks over an answer, the full answer follows in a moment. If you test from your phone instead, keep the phone away from the laptop, or the app hears you twice. Ask interview questions in English or Hindi.</p>
-        <p>Got a one-word or half answer? Someone spoke while the app was answering. Ask the interviewer to repeat the question; the full answer also follows by itself. Sound stops? In Live Sarthi, click <b>more</b>, then <b>reconnect</b>. Clicking the app icon again brings the same window forward. The message box grows to fit its text; drag the small grip below it to change its height. Double-click the grip to let it grow automatically again. <a href="/help.html">More help</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="install">
-    <div class="wrap">
-      <div class="rv">
-        <p class="eyebrow">Installing</p>
-        <h2>Using the .exe? Windows will warn you once.</h2>
-        <p class="sub"><b>Install from the <a href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">Microsoft Store</a> and you never see this screen</b>, and
-          the app keeps itself updated. The direct .exe is not code-signed, so Windows shows this warning for any app it
-          has not seen before. We would rather you meet it here than cold.</p>
-      </div>
-      <div class="ssx">
-        <div class="ssc rv">
-          <div class="ssn">1</div>
-          <div class="ssd">
-            <h4>Windows protected your PC</h4>
-            <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put
-              your PC at risk.</p>
-            <span class="sslink">More info</span>
-            <div class="ssb"><span>Don't run</span></div>
-          </div>
-          <p class="sscap"><b>Click &ldquo;More info&rdquo;.</b> This screen offers only <i>Don't run</i>, the
-            button you actually need is hidden behind that link. This is where most people give up.</p>
-        </div>
-        <div class="ssc rv">
-          <div class="ssn">2</div>
-          <div class="ssd">
-            <h4>Windows protected your PC</h4>
-            <p class="ssmeta">App: Interview-Sarthi-Setup.exe<br>Publisher: Unknown publisher</p>
-            <div class="ssb"><span class="on">Run anyway</span><span>Don't run</span></div>
-          </div>
-          <p class="sscap"><b>Click &ldquo;Run anyway&rdquo;.</b> The installer opens. Choose <i>Install for me only</i>
-            , no administrator password needed, and it is done in about a minute.</p>
-        </div>
-      </div>
-      <p class="fine" style="margin-top:30px"><b>&ldquo;Unknown publisher&rdquo; means nothing was detected.</b> It
-        means we have not bought a code-signing certificate, which is a paperwork-and-money problem rather than a safety
-        one. If you would rather check first, upload the installer to <a href="https://www.virustotal.com/"
-          target="_blank" rel="noopener">VirusTotal</a> and scan it with 70+ engines before you run it. The install is
-        per-user and never asks for admin rights.</p>
-    </div>
-  </section>
-
-  <section class="alt" id="tools">
-    <style>
-      #tools .card{background:#fff;border-color:var(--line)}
-      #tools .card b{color:var(--text);font-weight:700}
-      #tools .card h3{margin:0 0 8px;font-size:19px}
-      #tools .card p{margin:0 0 10px}
-    </style>
-    <div class="wrap">
-      <h2>Four tools, one for each step</h2>
-      <p class="sub">Choose Apply for jobs, Prep for practice, Live for permitted help during a call, and Meeting for client meetings once you have the job. Live and a Prep pass use your Google key (Prep's free demo needs none); Google’s usage limits apply.</p>
-      <div class="grid">
-        <div class="card">
-          <h3>1. Find the job</h3>
-          <p><b>Apply Sarthi.</b> Finds jobs that match your CV and applies to them for you, automatically. It checks your answers and sends forms within each job site’s safe daily limit. Only a question it cannot answer or an “are you human?” check waits for you.</p>
-          <p><a href="/apply/">How Apply Sarthi works &rarr;</a></p>
-        </div>
-        <div class="card">
-          <h3>2. Practise the interview</h3>
-          <p><b>Prep Sarthi.</b> A mock interview that feels like a real interview. An interviewer asks questions aloud about your CV and the job. It follows up on your answers and gives you scores and tips.</p>
-          <p><a href="/prep/">Practise a mock interview &rarr;</a></p>
-        </div>
-        <div class="card">
-          <h3>3. Walk into the real one</h3>
-          <p><b>Live Sarthi.</b> Shows answers from your CV during your interview, and the answer window stays hidden from the interviewer when you share your screen. Hidden only from supported screen sharing (showing your screen to others) on Windows 10 version 2004 or later and Windows 11. Test it first. Use it only where allowed.</p>
-          <p><a href="#pricing">See the passes &rarr;</a></p>
-        </div>
-        <div class="card">
-          <h3>4. Got the job</h3>
-          <p><b>Meeting Sarthi.</b> Shows what your client says, suggests answers from your project notes and writes a recap after the call. Read live captions (words on screen) in Teams, Zoom or Google Meet. Check the recap and tasks before saving. Ask everyone’s permission first.</p>
-          <p><a href="/meeting/">Help in client meetings &rarr;</a></p>
-        </div>
+      <div id="explained">
+      <details class="fold" data-open-on-link><summary>Every feature, explained with examples</summary>
+<div class="explain ex-live"><div class="ex-inner">
+<div class="ex-story"><h2><span class="ex-overline">What it does</span>Asha talks about a late delivery</h2><p class="ex-caption">An example of how to use Live Sarthi</p>
+<ol><li><b>Check before the call</b><p>Asha has permission to use help. She adds her Google key, CV and job description to Live Sarthi on Windows. She tests sound and screen sharing with a friend.</p></li><li><b>Hear the question</b><p>On Teams the interviewer asks, “How did you handle the delay?” Live writes the question on Asha’s screen.</p></li><li><b>Read the suggestion</b><p>Under “Say this” she sees a detail from her CV. “I arranged another supplier and called the customer.” The app stays silent.</p></li><li><b>Answer in her own words</b><p>Asha checks the details and explains what happened. After the call she reads the short review to see what to practise.</p></li></ol></div>
+<div class="explain-features"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 13h3l3-9 5 16 3-11 1 4h3"/></svg>Live Sarthi</span><h2>Every feature, explained</h2>
+<dl class="ex-best"><div><dt>Read the question as they speak</dt><dd>Live writes down what the interviewer says and what you say. It shows who spoke, so you can look back at the question.<span class="ex-sample">If they ask about cost and timing, check you answered both.</span></dd></div><div><dt>Get words you can use</dt><dd>“Say this” suggests an answer from your CV. The first words can appear in about 1 second, depending on the question and connection.<span class="ex-sample">Use the bold phrases as reminders. Explain your project in your own words.</span></dd></div><div><dt>Check what others see</dt><dd>All app windows, including Setup and Help, stay out of supported screen sharing on Windows 10 version 2004 or later and Windows 11. Other sharing and recordings can show them.<span class="ex-sample">Test your exact call and recording settings with a friend first. Use only where allowed.</span></dd></div></dl>
+<dl class="ex-rest"><div><dt>Speak in your language</dt><dd>Use English, Hindi or Hinglish (Hindi mixed with English). Match the question or set the answer language yourself.<span class="ex-sample">Hear a question in Hindi and read an English answer.</span></dd></div><div><dt>Add a job and your stories</dt><dd>Add a job description and real examples as files or text. The app can use your field, the job’s words and your own details.<span class="ex-sample">Add the story of a delayed order and how you fixed it.</span></dd></div><div><dt>Check example answers</dt><dd>Look for a label when the app offers a made-up example. Check every suggestion against what you actually did.<span class="ex-sample">Replace a sample result with your real result, or leave it out.</span></dd></div><div><dt>Choose how much to read</dt><dd>Use Automatic, Short, Normal or Detailed. The answer stays on screen and you can copy it.<span class="ex-sample">Choose Short for an introduction, or Detailed for a project question.</span></dd></div><div><dt>Read a question on screen</dt><dd>Where permitted, use Read screen for a coding or multiple-choice question. You get a suggestion and a short explanation.<span class="ex-sample">Review why a suggested line of code works.</span></dd></div><div><dt>Keep the call quiet</dt><dd>No extra participant joins. Live shows text without speaking into your meeting. During the call your own microphone does not trigger answers.<span class="ex-sample">Talk through a solution without the app answering you.</span></dd></div><div><dt>Set up the small window</dt><dd>Move the window, dim it with a key or change the text size. Pause when you need a break.<span class="ex-sample">Put larger text beside the call so you can still see the interviewer.</span></dd></div><div><dt>Make room for a message</dt><dd>The message box grows as you type. Drag the grip below it to resize it, or double-click to go back to automatic sizing.<span class="ex-sample">Make a long question easier to read.</span></dd></div><div><dt>Try the sound first</dt><dd>Before a call, ask a test question into your mic or use the practice interviewer. Keep both sound choices on Automatic.<span class="ex-sample">Try “Tell me about yourself” and check that an answer appears.</span></dd></div><div><dt>Get back to the call</dt><dd>Live tries to reconnect if sound drops. You can also choose More, then Reconnect, without ending the meeting.<span class="ex-sample">Keep Zoom open while you restore the sound.</span></dd></div><div><dt>Check your Google key</dt><dd>Press Test before the call. You can add two backup keys for use if a key stops working. Follow Google’s limits.<span class="ex-sample">If you hit a limit, wait for it to reset or check Google billing.</span></dd></div><div><dt>Read a scanned CV</dt><dd>Save your PDF or Word file in Setup. With your Google key, Live can read a scanned page too.<span class="ex-sample">Check that the app shows “Resume ready” before the call.</span></dd></div><div><dt>Change your details</dt><dd>Open Setup to change your name, resume, key or sound devices. Save and choose Restart now to apply the changes.<span class="ex-sample">Update your CV before the next round without losing your pass.</span></dd></div><div><dt>Review the interview</dt><dd>Read the short review after the interview. For a free report on what to practise, choose “Share and get my report” after you press End.<span class="ex-sample">Choose “Not now” to skip sharing. Request it later in Interviews.</span></dd></div><div><dt>Decide what to share</dt><dd>Your call audio, mic and profile information go to Google using your key. The written conversation stays on your PC unless you share it for a report.<span class="ex-sample">Shared interview text is deleted after 90 days, or sooner on request.</span></dd></div><div><dt>Switch computers</dt><dd>Use Setup, License, then Release this device to move a pass from an old PC. Reopening the app brings the same window forward.<span class="ex-sample">Release your old laptop before activating on its replacement.</span></dd></div><div><dt>Use your phone</dt><dd>Scan the square QR code in Windows to open Live on your phone, or set it up in the phone browser. Play the laptop sound aloud.<span class="ex-sample">Use the same pass alongside a Mac. Your phone uses no computer slot.</span></dd></div><div><dt>Invite a friend</dt><dd>When a new customer buys with your code and activates on their own computer, you both get a Free Interview Day. Each key gives 24 hours on one PC.<span class="ex-sample">Activate the free day within 30 days of receiving it, ready for your next round.</span></dd></div></dl></div>
+<div style="padding-top:34px"><h2>What could I say about my project?</h2>
+    <p>Live Sarthi can suggest an answer from your CV during a practice call or an interview where AI help is allowed. Use your own words and check each detail.</p>
+    <p><b>Example CV line</b> — “I added a check for duplicate invoice numbers.”</p>
+    <p><b>Question</b> — “How did you prevent billing errors?”</p>
+    <p><b>Suggested answer in Hindi</b> — “Maine invoice number dobara aane par ek check lagaya. Isse pata chal jaata tha ki woh number pehle bhi aa chuka hai.”</p>
+    <p><a href="#how">Set up your CV for a practice call →</a></p></div></div></div>
+      </details>
       </div>
     </div>
   </section>
@@ -2853,7 +2731,7 @@
       <div class="rv">
         <p class="eyebrow">Works with</p>
         <h2>Teams, Google Meet, Zoom, phone browser.</h2>
-        <p class="sub">Live Sarthi listens to the sound your Windows PC plays, so it works beside any call app. The answer window stays out of supported screen sharing only. Test it first. Use it for practice and for interviews where an AI assistant is allowed. Test your own setup in a practice call before the real one.</p>
+        <p class="sub">Live Sarthi listens to the sound your Windows PC plays, so it works beside any call app. Test your own setup in a practice call first.</p>
       </div>
       <div class="tbl rv"><table>
         <caption>Last tested 5 December 2026 on Windows 11 and Windows 10 (2004+). Checked again before every app release.</caption>
@@ -2866,7 +2744,23 @@
           <tr><th scope="row">Webex, Skype, Discord, Slack, WhatsApp desktop, any browser call</th><td>Any app that plays through the PC's speakers</td><td>Yes</td><td>Same sound path as above</td></tr>
         </tbody>
       </table></div>
-      <p class="sub rv" style="margin-top:14px"><b>Hindi question, English answer:</b> if the interviewer asks in Hindi or Hinglish and you want to answer in English, set the answer language to English in the app's Language setting. The question is still understood in the language it was asked.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="install">
+    <div class="wrap">
+      <div class="rv">
+        <p class="eyebrow">Installing</p>
+        <h2>Using the .exe? Windows will warn you once.</h2>
+        <p class="sub"><b>Install from the <a href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">Microsoft Store</a> and you never see this warning.</b> The app also keeps itself updated. If you use the <a href="https://github.com/interviewsarthi/Interview-Sarthi/releases/latest/download/Interview-Sarthi-Setup.exe">direct .exe download</a>, Windows shows it because we have not bought a code-signing certificate.</p>
+      </div>
+      <details class="fold" data-open-on-link><summary>Steps if you use the .exe</summary>
+        <ol style="margin:14px 0 0;padding-left:22px">
+          <li>Windows shows a box that says <b>“Windows protected your PC”</b>. Click <b>More info</b>.</li>
+          <li style="margin-top:8px">Click <b>Run anyway</b>. The installer opens. Choose <b>Install for me only</b>. It takes about a minute and needs no administrator password.</li>
+        </ol>
+        <p style="margin:14px 0 4px"><b>“Unknown publisher”</b> means Windows does not know us yet. It does not mean Windows found a problem. To check first, upload the installer to <a href="https://www.virustotal.com/" target="_blank" rel="noopener">VirusTotal</a>, which scans it with more than 70 virus checkers.</p>
+      </details>
     </div>
   </section>
 
@@ -2906,28 +2800,11 @@
       </details>
       <details class="rv" open>
         <summary>Can the interviewer see it?</summary>
-        <p>The panel is hidden from supported screen sharing on Windows 10 (2004+) and Windows 11. Capture methods and recording settings vary, so test your own setup first. A hidden panel does not establish whether assistance is allowed in your interview.</p>
-      </details>
-      <details class="rv">
-        <summary>Why does Windows say &ldquo;unknown publisher&rdquo;?</summary>
-        <p>Only on the direct .exe, because it is not code-signed. It is not a detection of anything. The simplest
-          fix is to <a href="https://apps.microsoft.com/detail/9NMKQPSQ1KS8">install from the Microsoft Store</a> instead, where the warning never appears. On
-          the .exe, click <b>More info</b> then <b>Run anyway</b>; the full walkthrough with screenshots is
-          <a href="#install">further up this page</a>. You can scan the file on VirusTotal first if you prefer.</p>
-      </details>
-      <details class="rv">
-        <summary>Do I need to pay for the AI separately?</summary>
-        <p>You supply your own Google key. Google offers free use within its limits. If you enable paid API use, Google charges separately from your software pass. Check your limits before a mock call.</p>
-      </details>
-      <details class="rv">
-        <summary>How are software access and AI usage priced?</summary>
-        <p>The software pass and AI usage are separate. You buy a fixed-duration pass and use your own Google key. Compare the total cost, platform and usage limits before choosing a tool.</p>
+        <p>Not when you share your screen in a supported way from Windows 11, or Windows 10 updated since 2020 (version 2004 or later). Recording tools differ, so test your own setup first. Being hidden does not mean AI help is allowed, so check the rules of your interview.</p>
       </details>
       <details class="rv">
         <summary>Does it work for my field, or only for developers?</summary>
-        <p>Any field. It reads your resume, works out your field and its vocabulary, and tunes the listener to it,
-          marketing, finance, nursing, sales, mechanical, teaching. Coding-round features are a bonus for developers.
-        </p>
+        <p>Any field: marketing, finance, nursing, sales, mechanical, teaching and more. It reads your resume, works out your field and listens for its words.</p>
       </details>
       <details class="rv">
         <summary>Can I add the job description and my own examples?</summary>
@@ -2938,47 +2815,61 @@
           and marks that card MADE-UP EXAMPLE, so you know to adapt it. Leave the boxes empty and the resume alone is used.</p>
       </details>
       <details class="rv">
-        <summary>Hindi and Hinglish?</summary>
-        <p>Yes. It hears the mix and answers in the same register, in Latin-script Hinglish so you can read it fast.
-          Hindi question, English answer: set the answer language to English in the app's Language setting, and a
-          question asked in Hindi or Hinglish gets its answer in English.</p>
+        <summary>Does it understand Hindi and Hinglish?</summary>
+        <p>Yes. It hears the mix and answers in the same language, with Hinglish in English letters so you can read it fast. To get an English answer to a Hindi or Hinglish question, set the answer language to English in the app’s Language setting.</p>
       </details>
       <details class="rv">
         <summary>I have just one interview coming up, which pass?</summary>
-        <p>If it is one call, the 2-Day Pass (<span data-intl="$9.99" data-2027="₹199">₹149</span>). But most interviews have 2 or 3 rounds on different days. The
-          1-Month Pass (<span data-intl="$29.99">₹299</span>) covers all of them, and any other company you interview with this month, with unlimited use. If you expect a second round, buy the month.</p>
+        <p>For one call, the 2-Day Pass. But most interviews have 2 or 3 rounds on different days. The 1-Month Pass covers all of them, and any other company you interview with this month. If you expect a second round, buy the month.</p>
       </details>
       <details class="rv">
         <summary>What exactly is free?</summary>
-        <p>30 minutes, with every feature on: the private panel, Hinglish, screen reading. Use it in one call or two. When
-          the 30 minutes end, the app does not close. You still see what the interviewer says; only the answers stop.
-          Paste a pass key in the same window and the answers come back. The free minutes are per computer and do not
-          come back if you reinstall.</p>
+        <p>30 minutes with every feature on. Use them in one call or two. When they end, the app stays open and still shows what the interviewer says; only the answers stop. Paste a pass key in the same window and the answers come back. The free minutes are per computer and do not come back if you reinstall.</p>
       </details>
       <details class="rv">
-        <summary>What if it does not work for me?</summary>
-        <p>Your first pass has a 7-day money-back guarantee, even if you used it. Email
-          <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a> from the address you paid with,
-          and you get the full amount back. <a href="/refunds.html">Refund policy</a>.</p>
-      </details>
-      <details class="rv">
-        <summary>What happens when my pass ends?</summary>
-        <p>The app shows a renew screen. Buy a new pass, paste the new key, continue. Nothing auto-charges, ever.</p>
-      </details>
-      <details class="rv">
-        <summary>Is there a refer-a-friend offer?</summary>
-        <p>Yes. Every pass comes with an invite code. When a friend buys any pass with your code and activates it on their own computer, you both get a Free Interview Day: a separate key for 24 hours on one computer. It starts only when you activate it, so you can keep it for your next round; activate it within 30 days of getting it. It is for new customers, and there is no limit on how many friends you invite. <a href="/live/invite.html">Get your invite link</a>.</p>
-      </details>
-      <details class="rv">
-        <summary>Which systems?</summary>
-        <p>Windows 10 (2004) and 11. Any call app that plays through your speakers. Use headphones so your own voice
-          does not leak into the microphone channel.</p>
+        <summary>Which computers does it work on?</summary>
+        <p>Windows 11, or Windows 10 updated since 2020 (version 2004 or later). On a Mac or any other laptop, use Live Sarthi in your phone’s browser beside it.</p>
       </details>
       <details class="rv">
         <summary>Is my data safe?</summary>
         <p>Interview audio, your own words from the mic, CV context and anything you paste in setup go from your PC to Google using your Google key. Transcripts are stored locally, and reach us only as text if you choose to share an interview for the free report; licensing and purchase records are handled by our services. Read the <a href="/privacy.html">privacy policy</a> for details.</p>
       </details>
       <p class="rv">Guides: <a href="/live/how-it-works.html">How an AI interview copilot works</a> · <a href="/live/resume-based-interview-answers.html">Resume-based interview answers</a> · <a href="/live/google-meet-interview-assistant.html">AI interview assistant for Google Meet</a> · <a href="/guides/is-live-sarthi-legit.html">Is Live Sarthi legit?</a></p>
+    </div>
+  </section>
+
+  <section class="alt" id="tools">
+    <style>
+      #tools .card{background:#fff;border-color:var(--line)}
+      #tools .card b{color:var(--text);font-weight:700}
+      #tools .card h3{margin:0 0 8px;font-size:19px}
+      #tools .card p{margin:0 0 10px}
+    </style>
+    <div class="wrap">
+      <h2>Four tools, one for each step</h2>
+      <p class="sub">Each one is free to try.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>1. Find the job</h3>
+          <p><b>Apply Sarthi.</b> A job website that matches jobs to your CV, plus a Windows app that fills in and sends applications for you automatically. The job list works on any phone.</p>
+          <p><a href="/apply/">How Apply Sarthi works &rarr;</a></p>
+        </div>
+        <div class="card">
+          <h3>2. Practise the interview</h3>
+          <p><b>Prep Sarthi.</b> An AI interviewer asks you questions out loud from your CV and the job, then shows what to improve. Works in your phone or computer browser.</p>
+          <p><a href="/prep/">Practise a mock interview &rarr;</a></p>
+        </div>
+        <div class="card">
+          <h3>3. Walk into the real one</h3>
+          <p><b>Live Sarthi.</b> Hears the interviewer’s question in an online interview and shows you an answer from your CV. Windows app or phone browser.</p>
+          <p><a href="#pricing">See the passes &rarr;</a></p>
+        </div>
+        <div class="card">
+          <h3>4. Got the job</h3>
+          <p><b>Meeting Sarthi.</b> Shows what your client says as text, suggests answers from your project notes and writes a recap after the call. Windows app. Ask everyone’s permission first.</p>
+          <p><a href="/meeting/">Help in client meetings &rarr;</a></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -3031,7 +2922,7 @@
           href="/guides/why-should-we-hire-you.html">Why should we hire you?</a> · <a
           href="/guides/salary-expectation-answer.html">Salary expectation</a> · <a
           href="/guides/first-job-interview-guide-freshers.html">First job interview guide</a></div>
-      <div style="margin-top:8px">Also from us: <a href="/prep/">Prep Sarthi</a>, a voice mock interview from your own CV, free to try. And <a href="/apply/">ApplySarthi</a>, jobs matched to your CV with the application filled in for you — with <a href="/apply/guides/">guides to applying</a> and <a href="/apply/job-application-statistics-india.html">open data on 60,975 Indian job postings</a>.</div>
+      <div style="margin-top:8px">Also from us: <a href="/prep/">Prep Sarthi</a>, a voice mock interview from your own CV, free to try. And <a href="/apply/">Apply Sarthi</a>, jobs matched to your CV with the application filled in for you — with <a href="/apply/guides/">guides to applying</a> and <a href="/apply/job-application-statistics-india.html">open data on 60,975 Indian job postings</a>.</div>
       <div style="margin-top:8px">Every Arjuna needs a sarthi.</div>
       <div style="margin-top:6px">Use responsibly and within your interviewer's and employer's rules.</div>
     </div>
@@ -3058,14 +2949,14 @@
         you: {
           src: "/assets/shot-you-see.png",
           webp: "/assets/shot-you-see.webp",
-          alt: "A Google Meet interview with the Interview Sarthi panel over it: the live transcript of two questions from the interviewers, and a drafted spoken answer marked high confidence.",
-          cap: "<b>Your screen.</b> The panel followed both questions as they were asked, and shows a spoken-style answer. Illustration."
+          alt: "A Google Meet interview with the Live Sarthi panel over it: the live transcript of two questions from the interviewers, and a drafted spoken answer marked high confidence.",
+          cap: "<b>Your screen.</b> The answer window shows both questions and a suggested answer. Illustration."
         },
         them: {
           src: "/assets/shot-they-see.png",
           webp: "/assets/shot-they-see.webp",
           alt: "The same Google Meet call as the interviewer receives it: three faces in the grid and no overlay anywhere in the frame.",
-          cap: "<b>What the interviewer sees.</b> The same call without the panel, as in a supported screen share. Illustration."
+          cap: "<b>What the interviewer sees.</b> The same call without the answer window, as in a supported screen share. Illustration."
         }
       };
       // preload so the swap is instant rather than a flash of empty frame
@@ -3126,6 +3017,18 @@
         })
       }, { threshold: .15 });
       io.observe(out);
+    })();
+  </script>
+  <script>
+    // A link to #explained or #install opens the folded detail it points to.
+    (function () {
+      function openFold() {
+        var t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+        var d = t && (t.closest("details") || t.querySelector("details[data-open-on-link]"));
+        if (d) d.open = true;
+      }
+      window.addEventListener("hashchange", openFold);
+      openFold();
     })();
   </script>
   <script>
