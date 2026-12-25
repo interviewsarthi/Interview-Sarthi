@@ -5,7 +5,7 @@
   var strip = document.querySelector("[data-demo]");
   if (!strip) return;
   var name = strip.getAttribute("data-demo");
-  function track(event) { if (window.sarthiTrack) window.sarthiTrack(event, { demo: name }); }
+  function track(event, place) { if (window.sarthiTrack) window.sarthiTrack(event, place ? { demo: name, place: place } : { demo: name }); }
 
   var clip = strip.querySelector("video[data-src]");
   var toggle = strip.querySelector(".demo-toggle");
@@ -38,7 +38,8 @@
   var dialog = strip.querySelector("dialog");
   var video = dialog && dialog.querySelector("video");
   if (!dialog || !dialog.showModal) return;
-  strip.querySelectorAll("[data-demo-open]").forEach(function (link) {
+  // the picture at the top of the page opens the same box as the strip
+  document.querySelectorAll("[data-demo-open]").forEach(function (link) {
     link.addEventListener("click", function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
@@ -47,7 +48,7 @@
       if (clip) clip.pause();
       var started = video.play();
       if (started && started.catch) started.catch(function () { });
-      track("demo_open");
+      track("demo_open", link.getAttribute("data-demo-open") || "strip");
     });
   });
   var finished = false;

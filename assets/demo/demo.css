@@ -28,3 +28,26 @@
   .demo-bar > a { flex: 1 1 auto; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-media video.demo-clip, .demo-play span { transition: none; } }
+/* First screen: the picture at the top is the way into the demo. Phones get a small thumbnail above the main button. */
+.demo-cover { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: inherit; color: #fff; text-decoration: none; cursor: pointer; }
+.demo-circle { display: grid; place-items: center; width: 84px; height: 84px; border: 3px solid #fff; border-radius: 50%; background: var(--demo-accent, #2563eb); box-shadow: 0 12px 34px rgba(15, 23, 42, .5); transition: transform .15s; }
+.demo-circle svg { width: 32px; height: 32px; margin-left: 5px; fill: #fff; }
+.demo-label { padding: 10px 18px; border-radius: 999px; background: rgba(15, 23, 42, .92); color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25; box-shadow: 0 8px 24px rgba(15, 23, 42, .35); }
+.demo-cover:hover .demo-circle { transform: scale(1.06); }
+.demo-cover:focus-visible { outline: 3px solid #93c5fd; outline-offset: -5px; }
+.call .demo-cover { padding-bottom: 32%; } /* keep the interviewer's words below it readable */
+.demo-mini { display: none; }
+@media (max-width: 940px) {
+  .demo-mini { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 420px; margin: 0 auto 18px; padding: 8px; border: 1px solid rgba(15, 23, 42, .14); border-radius: 14px; background: #fff; color: #0f172a; text-align: left; text-decoration: none; box-shadow: 0 10px 26px -16px rgba(15, 23, 42, .5); }
+  .demo-thumb { position: relative; flex: 0 0 116px; overflow: hidden; border-radius: 9px; }
+  .demo-thumb img { display: block; width: 116px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .demo-thumb .demo-circle { position: absolute; inset: 0; width: 36px; height: 36px; margin: auto; border-width: 2px; }
+  .demo-thumb .demo-circle svg { width: 14px; height: 14px; margin-left: 2px; }
+  .demo-mini b { display: block; color: #0f172a; font-size: 16px; line-height: 1.3; }
+  .demo-mini small { display: block; margin-top: 3px; color: #475569; font-size: 13.5px; line-height: 1.35; }
+  .demo-mini:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  .demo-cover { gap: 9px; }
+  .demo-cover .demo-circle { width: 62px; height: 62px; }
+  .demo-cover .demo-circle svg { width: 24px; height: 24px; }
+  .demo-label { padding: 7px 14px; font-size: 14px; }
+}
