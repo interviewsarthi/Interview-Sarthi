@@ -299,14 +299,14 @@
     "hint": "Say which interview it helped with and what we can do better.",
     "sites": [
       {
-        "id": "trustpilot",
-        "name": "Trustpilot",
-        "url": "https://www.trustpilot.com/evaluate/interviewsarthi.com"
-      },
-      {
         "id": "store",
         "name": "Microsoft Store",
         "url": "ms-windows-store://review/?ProductId=9NMKQPSQ1KS8"
+      },
+      {
+        "id": "trustpilot",
+        "name": "Trustpilot",
+        "url": "https://www.trustpilot.com/evaluate/interviewsarthi.com"
       }
     ]
   },
