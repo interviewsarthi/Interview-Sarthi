@@ -5,7 +5,7 @@
     recap:{label:'After the call',time:'Draft',question:'Check this recap before anything is saved.',kicker:'TO DO',topic:'Confirm first',answer:'Send the final checklist today. Confirm Friday’s go-live date after staging.',source:'↳ AI-written draft · tick what is right, then save'}
   };
   const ids=['label','time','question','kicker','topic','answer','source'];
-  const tabs=[...document.querySelectorAll('[data-demo]')];
+  const tabs=[...document.querySelectorAll('button[data-demo]')];
   const panel=document.querySelector('.panel-wrap');
   function show(stage,scroll=false){
     const item=data[stage]||data.call;
@@ -19,7 +19,15 @@
     const live=document.querySelector('.live-dot'); if(live){live.textContent=stage==='call'?'LIVE':stage==='prepare'?'READY':'ENDED';live.style.opacity=stage==='call'?'1':'.65'}
     if(scroll&&panel)panel.scrollIntoView({behavior:'smooth',block:'center'});
   }
-  tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.demo,b.classList.contains('demo-jump'))));
+  // The panel first offers the demo video. Choosing a stage puts the video button away and opens the example under it.
+  const cover=document.querySelector('.call-panel .demo-cover');
+  function openExample(){
+    if(!cover||!cover.isConnected)return;
+    cover.closest('.call-panel').classList.remove('with-demo');cover.remove();
+    const hint=document.querySelector('.demo-hint');
+    if(hint){hint.querySelector('span').textContent='Try the three stages. During the call, press “Help me answer”.';hint.querySelector('a').hidden=false}
+  }
+  tabs.forEach(b=>b.addEventListener('click',()=>{openExample();show(b.dataset.demo,b.classList.contains('demo-jump'))}));
   const help=document.getElementById('answer-button');
   if(help)help.addEventListener('click',()=>{
     help.disabled=true;help.classList.add('loading');help.textContent='Reading your notes…';

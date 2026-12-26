@@ -166,11 +166,12 @@
 <link href="/favicon.ico" rel="icon" sizes="any"/><link href="../assets/mark.svg" rel="icon" type="image/svg+xml"/><link href="../assets/favicon-96.png" rel="icon" sizes="96x96" type="image/png"/><link href="../assets/favicon-192.png" rel="icon" sizes="192x192" type="image/png"/><link href="../assets/icon-512.png" rel="apple-touch-icon"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,650;9..40,700&amp;display=swap" rel="stylesheet"/>
-<link href="meeting.css?v=20261208-controls" rel="stylesheet"/>
+<link href="meeting.css?v=20261226-demo" rel="stylesheet"/>
 <script defer="" src="../assets/analytics.js"></script>
-<script defer="" src="meeting.js?v=20261110"></script>
+<script defer="" src="meeting.js?v=20261226"></script>
 <style>.site-footer nav{flex-wrap:wrap;row-gap:8px}.site-footer{flex-wrap:wrap}</style><script async fetchpriority="low" src="/assets/festive.js?v=20261212e"></script>
 <link rel="stylesheet" href="/assets/understand.css?v=20261213a">
+<link rel="stylesheet" href="/assets/demo/demo.css?v=20261225b"><script defer src="/assets/demo/demo.js?v=20261225b"></script>
 </head>
 <body data-explain="meeting">
 <!-- Meeting Sarthi page. The FAQ text must match the JSON-LD. -->
@@ -179,10 +180,13 @@
 <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#trust">Your work</a><a href="#pricing">Price</a><a href="../help.html#meetingsarthi">Help</a></nav>
 </header>
 <main>
+<div data-demo="meeting"><dialog class="demo-dialog" aria-label="Meeting Sarthi demo video"><video controls playsinline preload="none"></video>
+<div class="demo-bar"><a class="button primary" href="https://apps.microsoft.com/detail/9NCZPS7XMDR1?hl=en-IN&amp;gl=IN">Get it from the Microsoft Store <span aria-hidden="true">→</span></a><button type="button" class="demo-close">Close</button></div></dialog></div>
 <section class="hero section-pad">
 <div class="hero-copy">
 <p class="eyebrow"><span></span> WINDOWS · LIVE CAPTIONS AND ANSWERS</p>
 <h1 class="ex-meeting-title">Meeting Sarthi for <em>client meetings</em></h1>
+<a class="demo-mini" href="/assets/demo/meeting-sarthi-demo-en.mp4" data-demo-open="small"><span class="demo-thumb"><img src="/assets/demo/meeting-sarthi-thumb.webp" width="288" height="162" alt=""><span class="demo-circle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></svg></span></span><span><b>Watch the demo</b><small>53 seconds, with sound</small></span></a>
 <p class="lead"><strong>Shows what your client says, suggests answers from your project notes and writes a recap after the call.</strong> Read live captions (the client’s words on screen). Check the suggested reply and approve the recap (a short summary). Use it only with everyone’s permission.</p>
 <p class="ex-jump"><a href="#explained">What it does and every feature ↓</a></p>
 <a class="button primary" href="https://apps.microsoft.com/detail/9NCZPS7XMDR1?hl=en-IN&amp;gl=IN">Get it from the Microsoft Store <span>→</span></a>
@@ -197,15 +201,16 @@
 <div class="today-preview"><p><b>Today</b><small>Your work, ready for the next call.</small></p><article><header><span>PA</span><div><b>Payments API</b><small>Acme Corp · updated just now</small></div><em>Last call today</em></header><div class="pulse-preview"><p><small>FINISHED</small><b>Retry tests passed</b></p><p><small>WORKING ON</small><b>Rollout checklist</b></p><p><small>WAITING FOR</small><b>Client IP ranges</b></p><p><small>NEXT</small><b>Confirm go-live</b></p></div><footer>4 notes　2 files <b>Prepare for call　　Start call →</b></footer></article></div>
 </div>
 </div>
-<article class="call-panel">
+<article class="call-panel with-demo">
 <div class="panel-top"><span><b>Meeting Sarthi</b> · Payments API · Acme</span><span class="live-dot">LIVE</span></div>
 <div class="client-line"><b id="demo-label">Client</b><span id="demo-time">10:00:00</span><p id="demo-question">Where are we on the payment webhook? Is it ready to go live?</p></div>
 <div class="panel-handle"></div>
 <div class="say-card"><div><strong id="demo-kicker">SAY THIS</strong><i></i><b id="demo-topic">Status?</b></div><p id="demo-answer">Testing finishes Friday. I’ll confirm the go-live date after the final staging check.</p><small id="demo-source">↳ From your notes　·　“Webhook testing”　·　4 Nov</small></div>
 <div class="answer-row"><span>Need a different answer? Add a detail…</span><button id="answer-button" type="button">Help me answer →</button></div>
 <footer><span class="sound">⠿ <i></i><i></i> <b id="call-timer">0:12</b></span><button type="button">More</button><button class="end" type="button">End call</button></footer>
+<a class="demo-cover" href="/assets/demo/meeting-sarthi-demo-en.mp4" data-demo-open="picture"><span class="demo-circle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></svg></span><span class="demo-label">Watch the 53-second demo</span></a>
 </article>
-<p class="demo-hint">Try the three stages. During the call, press “Help me answer”.</p>
+<p class="demo-hint"><span>Or try it yourself: press Before, During or After.</span> <a href="/assets/demo/meeting-sarthi-demo-en.mp4" data-demo-open="again" hidden>▶ Watch the demo</a></p>
 </div>
 </section>
 <style>.usp-band{background:linear-gradient(135deg,#073b36,#0f766e);color:#fff;padding:54px 20px;text-align:center}.usp-band .usp-eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffffffb8}.usp-band h2{color:#fff;font-size:clamp(26px,3.8vw,44px);letter-spacing:-1.1px;line-height:1.14;margin:10px auto 14px;max-width:860px}.usp-band h2 em{font-style:normal;color:#a7f0e4}.usp-band .usp-lead{max-width:660px;margin:0 auto 24px;color:#ffffffe0;font-size:17px;line-height:1.6}.usp-points{list-style:none;margin:0 auto 20px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:860px}.usp-points li{background:#ffffff14;border:1px solid #ffffff2b;border-radius:12px;padding:16px 14px}.usp-points b{display:block;font-size:21px;letter-spacing:-.4px;color:#fff}.usp-points span{display:block;margin-top:4px;font-size:13.5px;color:#ffffffd9}.usp-band .usp-note{max-width:620px;margin:0 auto 20px;font-size:12.5px;color:#ffffffa8}.usp-band .usp-btn{display:inline-block;background:#fff;color:#14233f;font-weight:700;font-size:15px;padding:13px 22px;border-radius:10px;text-decoration:none}@media(max-width:640px){.usp-points{grid-template-columns:1fr}.usp-band{padding:40px 16px}}</style><section class="usp-band usp-meeting" aria-label="Why Meeting Sarthi"><p class="usp-eyebrow">Why Meeting Sarthi</p><h2>In client meetings, your reply is ready, <em>from your own project.</em></h2><p class="usp-lead">Live captions show every word the client says. A short reply from your project shows you what to say. It never joins the meeting.</p><ul class="usp-points"><li><b>Live captions</b><span>read what the client said, even when the accent is hard to follow</span></li><li><b>What to say</b><span>a short reply from your own project, on your screen</span></li><li><b>Not in screen share*</b><span>its windows stay out of supported screen sharing</span></li></ul><p class="usp-note">*Left out of supported screen sharing and recordings on Windows 10 (2004+) and Windows 11. You can turn this off in Settings.</p><style>.usp-price{margin:0 auto 20px;font-size:16px;color:#ffffffe6}.usp-price b{font-size:26px;letter-spacing:-.6px;color:#fff}</style><p class="usp-price">Captions and recaps free · live answers <b data-intl="$29.99">₹299</b> for 30 days</p><a class="usp-btn" href="https://apps.microsoft.com/detail/9NCZPS7XMDR1?hl=en-IN&amp;gl=IN">Get it from the Microsoft Store →</a></section>
