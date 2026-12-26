@@ -57,7 +57,7 @@
     $("computers").textContent = `${p.devices_used} of ${p.devices_max} computers`;
     $("email-hint").textContent = p.email_hint ? "Bought with " + p.email_hint : "";
     $("pass-prep").hidden = !data.prep_gift;
-    if (data.prep_gift) $("pass-prep").textContent = `Prep Sarthi (₹99) included free for ${data.prep_gift.days} days.${data.prep_gift.claimed ? " Your free days have been added to your Prep account." : " Log in to Prep with the same Gmail, or paste this Live key on its Passes screen."}`;
+    if (data.prep_gift) $("pass-prep").textContent = `Prep Sarthi included free for ${data.prep_gift.days} days.${data.prep_gift.claimed ? " Your free days have been added to your Prep account." : " Log in to Prep with the same Gmail, or paste this Live key on its Passes screen."}`;
     $("upgrade-card").hidden = !u.eligible || afterPayment;
     $("unavailable-card").hidden = !!u.eligible || afterPayment;
     if (u.eligible) {
@@ -70,7 +70,7 @@
       if (Number(u.paid) > 0) $("upgrade-sub").textContent = `₹${Number(u.paid) + amount} in all. Same key, nothing to reinstall.`;
       $("upgrade-end").textContent = u.starts_on_activation ? "30 days from when you activate" : "Your pass will end on " + when(u.ends_after);
       $("upgrade-prep").hidden = !(u.prep_gift_days > 0);
-      $("upgrade-prep").textContent = u.prep_gift_days > 0 ? `Prep Sarthi (₹99) included free for ${u.prep_gift_days} days` : "";
+      $("upgrade-prep").textContent = u.prep_gift_days > 0 ? `Prep Sarthi included free for ${u.prep_gift_days} days` : "";
       $("offer-until").textContent = "Open until " + when(u.offer_until);
       $("upgrade-window").textContent = u.kind === "comeback" ? "You have 7 days from your email to use this offer. If your pass has ended, you get 30 days from payment. You can upgrade each key once." : "You can upgrade before you activate, or within 3 days (72 hours) of first activation. Your pass ends 30 days after first activation. You can upgrade each key once.";
     } else {
@@ -147,7 +147,7 @@
     const data = await lookup(true);
     const gift = result.prep_gift || data?.prep_gift;
     $("success-prep").hidden = !gift;
-    if (gift) $("success-prep-text").textContent = "Prep Sarthi (₹99) is included: open Prep Sarthi and log in with " + (data?.pass?.email_hint || "the same Gmail used to buy Live") + ".";
+    if (gift) $("success-prep-text").textContent = "Prep Sarthi is included: open Prep Sarthi and log in with " + (data?.pass?.email_hint || "the same Gmail used to buy Live") + ".";
     $("success-title").focus();
   }
 

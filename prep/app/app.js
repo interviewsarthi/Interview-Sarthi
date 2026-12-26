@@ -1224,7 +1224,8 @@ async function endInterview(reason) {
 
 /* The end of a Live Sarthi test: did it work, and how to have it in the real interview. Live's cheapest pass, as
  * license-server src/core.js PLANS "2d" sells it (rupees through Cashfree, dollars through Dodo). */
-const LIVE_2D = { inr: Date.now() < Date.parse("2027-01-01T00:00:00+05:30") ? "Rs 149" : "Rs 199", usd: "$9.99" };
+const PRICES = {"2d": 149, "30d": 299, "pack": 399, "m30d": 299, "prep": 99, "apply": 99};   // rupee prices, kept by the admin panel
+const LIVE_2D = { inr: "Rs " + PRICES["2d"], usd: "$9.99" };
 function showLiveTestDone(elapsed) {
   $("lt-price").textContent = `Passes from ${isIntl() ? LIVE_2D.usd : LIVE_2D.inr} for 2 days.`;
   show("s-livetest");

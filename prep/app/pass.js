@@ -72,7 +72,7 @@ export function noticeLiveGift(ent) {
   $("live-gift-notice-close").onclick = () => { notice.hidden = true; };
 }
 function giftNoticeText(ent, gift) {
-  return `Prep Sarthi (₹99) included with your Live Sarthi month: ${gift.days} free days added. ` + (ent.kind === "pass"
+  return `Prep Sarthi included with your Live Sarthi month: ${gift.days} free days added. ` + (ent.kind === "pass"
     ? `They have been added to your running pass, now ending ${when(ent.expiresAt)} (IST).`
     : "They are waiting in your account. Open Passes and press Start my free days when you are ready.");
 }

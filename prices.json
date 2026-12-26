@@ -1,0 +1,29 @@
+{
+  "about": "Rupee prices written on this website. Kept by the admin panel: change a price there, not here.",
+  "now": {
+    "2d": 149,
+    "30d": 299,
+    "pack": 399,
+    "m30d": 299,
+    "prep": 99,
+    "apply": 99
+  },
+  "coming": {
+    "2d": {
+      "from": "2026-12-31T18:30:00Z",
+      "price": 199
+    },
+    "30d": {
+      "from": "2026-12-31T18:30:00Z",
+      "price": 399
+    },
+    "pack": {
+      "from": "2026-12-31T18:30:00Z",
+      "price": 499
+    },
+    "m30d": {
+      "from": "2026-12-31T18:30:00Z",
+      "price": 399
+    }
+  }
+}
