@@ -213,10 +213,11 @@
    * Only 2d, 30d and the pack are sold. The two withdrawn passes stay
    * here, at the price they were sold for, so a key bought before then still
    * reports its value when it reaches thanks.html. No page links to them. */
+  var BEFORE_2027 = Date.now() < Date.parse("2027-01-01T00:00:00+05:30");   // the checkout changes at this instant
   var PASSES = {
-    "2d": { name: "2-Day Pass", value: Date.now() < Date.parse("2027-01-01T00:00:00+05:30") ? 149 : 199 },
-    "30d": { name: "1-Month Pass", value: 299 },
-    "pack": { name: "Job Hunt Pack", value: 399 },
+    "2d": { name: "2-Day Pass", value: BEFORE_2027 ? 149 : 199 },
+    "30d": { name: "1-Month Pass", value: BEFORE_2027 ? 299 : 399 },
+    "pack": { name: "Job Hunt Pack", value: BEFORE_2027 ? 399 : 499 },
     "7d": { name: "7-Day Pass", value: 399 },
     "90d": { name: "3-Month Pass", value: 1999 }
   };

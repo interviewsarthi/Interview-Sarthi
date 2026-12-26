@@ -1,4 +1,5 @@
-// The Live 2-Day Pass is ₹149 until 31 December 2026 and ₹199 from 1 January 2027, India time. The checkout changes at
+// From 1 January 2027, India time: Live 2-Day Pass ₹199 (was ₹149), Live month ₹399 (was ₹299), Job Hunt Pack ₹499 (was
+// ₹399), Meeting month ₹399 (was ₹299). The checkout changes at
 // that minute by itself; this keeps an open or cached page in step. data-2027 is the new text, data-until-2027 goes away.
 (() => {
   'use strict';

@@ -67,6 +67,7 @@
       $("comeback").textContent = Number(u.paid) > 0 ? `Your ₹${Number(u.paid)} still counts.` : "What you paid still counts.";
       $("upgrade-title").textContent = `Make this pass a month: ₹${amount} more`;
       $("upgrade-pay").textContent = `Pay ₹${amount} with UPI`;
+      if (Number(u.paid) > 0) $("upgrade-sub").textContent = `₹${Number(u.paid) + amount} in all. Same key, nothing to reinstall.`;
       $("upgrade-end").textContent = u.starts_on_activation ? "30 days from when you activate" : "Your pass will end on " + when(u.ends_after);
       $("upgrade-prep").hidden = !(u.prep_gift_days > 0);
       $("upgrade-prep").textContent = u.prep_gift_days > 0 ? `Prep Sarthi (₹99) included free for ${u.prep_gift_days} days` : "";
