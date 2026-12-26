@@ -286,7 +286,7 @@
       var pass = PASSES[buy[1]] || { name: buy[1], value: 0 };
       var region = new URL(href, location.href).searchParams.get("region");
       var currency = region === "intl" ? "USD" : "INR";
-      var usdPrices = { "2d": 9.99, "30d": 29.99 };
+      var usdPrices = {"2d": 9.99, "30d": 29.99};   // dollar prices, kept by the admin panel
       var value = currency === "USD" ? usdPrices[buy[1]] : pass.value;
       /* Park it so the purchase event on thanks.html can report the amount.
        * The return trip carries the key (Dodo) or an order id (Cashfree),

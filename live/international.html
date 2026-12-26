@@ -23,6 +23,7 @@
     .actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 12px}
     .demo{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#0f172a}.demo-play{position:relative;overflow:hidden;aspect-ratio:16/9;padding:0;text-decoration:none}.demo-play img{display:block;width:100%;height:100%;object-fit:cover}.demo-badge{position:absolute;left:4%;bottom:13%;display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:9px;background:#fff;color:var(--text);font-weight:700;font-size:14px;line-height:1;box-shadow:0 2px 14px rgba(0,0,0,.3)}.demo-play:hover .demo-badge,.demo-play:focus-visible .demo-badge{background:#f3f0ff}iframe.demo{aspect-ratio:16/9;height:auto}.demo-note{margin-top:8px;font-size:14px;color:var(--muted)}
     .price{font-size:30px;font-weight:800;color:var(--text)}
+    .price-until{margin:4px 0;font-size:14px;font-weight:650;color:#8a4b08}
     .fine{font-size:13px;color:var(--muted)}
     .plans{scroll-margin-top:24px}
   </style>
@@ -98,12 +99,14 @@
         <div class="app">
           <h3>Live Sarthi – 2-Day Pass</h3>
           <p class="price">$9.99 USD</p>
+          <p class="price-until" data-usd-note="2d" hidden style="display:none"></p>
           <ul><li>Answer suggestions from your resume</li><li>Panel hidden from supported Windows screen sharing</li><li>Unlimited interviews for 2 days</li><li>Two days from activation</li><li>One Windows device</li><li>One-time payment; no automatic renewal</li></ul>
           <a class="cta" href="https://license.interviewsarthi.com/buy?plan=2d&amp;region=intl">Buy Live Sarthi – 2-Day Pass · $9.99</a>
         </div>
         <div class="app">
           <h3>Live Sarthi – 30-Day Pass</h3>
           <p class="price">$29.99 USD</p>
+          <p class="price-until" data-usd-note="30d" hidden style="display:none"></p>
           <ul><li>Answer suggestions from your resume</li><li>Panel hidden from supported Windows screen sharing</li><li>Unlimited interviews for a month (30 days)</li><li>Thirty days from activation</li><li>Two Windows devices</li><li>One-time payment; no automatic renewal</li></ul>
           <a class="cta" href="https://license.interviewsarthi.com/buy?plan=30d&amp;region=intl">Buy Live Sarthi – 1-Month Pass · $29.99</a>
         </div>
