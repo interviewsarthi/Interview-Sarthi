@@ -24,9 +24,12 @@ export async function googleClientId() {
   } catch (_) { return ""; }
 }
 
+/* Where this visitor first came from: the website's note in this browser (assets/analytics.js), or nothing. */
+const cameFrom = () => { try { return localStorage.getItem("came_from") || undefined; } catch { return undefined; } };
+
 /* Google's credential (or "test:email" on a local test server) for a session. */
 export async function logIn(credential) {
-  const r = await post("/mock/auth/google", { id_token: credential });
+  const r = await post("/mock/auth/google", { id_token: credential, came: cameFrom() });
   if (!r.ok || !r.session) return { ok: false, reason: r.status === 0 ? "network" : "login" };
   session.set(r.session);
   return { ok: true };

@@ -133,8 +133,11 @@ async function showSignedOut() {
   }
 }
 
+/* Where this visitor first came from: the website's note in this browser (assets/analytics.js), or nothing. */
+const cameFrom = () => { try { return localStorage.getItem("came_from") || undefined; } catch { return undefined; } };
+
 async function signedIn(idToken) {
-  const out = await act(null, () => call("/mock/auth/google", { id_token: idToken }, { auth: false }));
+  const out = await act(null, () => call("/mock/auth/google", { id_token: idToken, came: cameFrom() }, { auth: false }));
   if (!out || !out.session) return;
   session.set(out.session);
   say("");

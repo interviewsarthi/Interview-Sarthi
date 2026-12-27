@@ -150,15 +150,18 @@ export async function config() {
   return { ...file, region, currency: region === "in" ? "INR" : "USD" };
 }
 
+/* Where this visitor first came from: the website's note in this browser (assets/analytics.js), or nothing. */
+const cameFrom = () => { try { return localStorage.getItem("came_from") || undefined; } catch { return undefined; } };
+
 /* `hash` is optional: someone buying straight from the pricing page has no
  * Gemini key in this browser yet. The invite code rides along so it still counts. */
 export async function signIn(idToken, hash) {
-  const r = await post("/mock/auth/google", { id_token: idToken, hash: hash || undefined, ref: mem.get("ps_ref") || undefined, from: from(), device: demoDevice() });
+  const r = await post("/mock/auth/google", { id_token: idToken, hash: hash || undefined, ref: mem.get("ps_ref") || undefined, from: from(), device: demoDevice(), came: cameFrom() });
   session.set(r.session);
   return shape(r, hash || null);
 }
 
-export const startOrder = (plan, phone) => post("/mock/buy", { session: session.get(), plan, phone });
+export const startOrder = (plan, phone) => post("/mock/buy", { session: session.get(), plan, phone, came: cameFrom() });
 
 /* payment_id is Dodo's, handed to us on the return URL. Cashfree orders do not
  * have one and the worker never looks at it for them. */
