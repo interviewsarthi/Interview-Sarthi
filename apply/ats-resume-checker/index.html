@@ -56,7 +56,7 @@
       "image": "https://interviewsarthi.com/assets/apply-app-dashboard.png",
       "inLanguage": "en-IN",
       "datePublished": "2026-10-02",
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-27",
       "author": {
         "@type": "Organization",
         "@id": "https://interviewsarthi.com/#organization",
@@ -102,7 +102,7 @@
           "name": "What is a good ATS score?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Above 85 means a parser can read your CV and it carries what recruiters look for; 70 to 84 is good with a few fixes; below 50, parts of your CV are likely to be lost. The score is our own measure: real applicant tracking systems do not score CVs, they parse and store them for recruiters to search."
+            "text": "A higher score means this checker found more of the features it checks. It is not a universal ATS threshold or proof that every parser will read your file correctly. The score is our own measure. Employer systems and screening rules vary; this score does not predict their decision."
           }
         },
         {
@@ -110,7 +110,7 @@
           "name": "Does a high score guarantee interview calls?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. It means the parts of your CV that a system and a recruiter need are readable and present. Whether you are called depends on your experience, the role and how many people applied. Tailoring your CV to each job you apply for helps most."
+            "text": "No. It means this checker found more of the features it checks; it does not verify every employer system. Whether you are called depends on your experience, the role and how many people applied. Tailoring your CV to each job you apply for helps most."
           }
         },
         {
@@ -151,6 +151,7 @@
 <script defer src="../../assets/wa.js"></script><link rel="stylesheet" href="../../assets/ats-checker.css"><script defer src="../../assets/ats-engine.js"></script><script defer src="../../assets/ats-checker.js"></script>
 <script async fetchpriority="low" src="/assets/festive.js?v=20261212e"></script>
 <link rel="stylesheet" href="/assets/understand.css?v=20261213a">
+<link rel="stylesheet" href="/assets/practice-tools.css">
 </head>
 <body>
 <div class="wrap">
@@ -201,14 +202,20 @@
 <p><b>CV line</b> — “I used Excel to check staff attendance.”</p>
 <p>Excel appears in the CV. Payroll is missing. Attendance work alone does not show payroll experience. Only add a skill you have used.</p>
 <p><a href="#ats-go">Check your CV against the job</a>. You can run another check here without signing in or uploading a file. Matching to open jobs is separate and needs a sign-in and CV upload.</p></div>
+<section class="practice-panel" id="practice-k29" aria-labelledby="practice-title-k29">
+<h2 id="practice-title-k29">Check a CV keyword without inventing experience</h2>
+<p>Use this written example in the checker above. It shows how to decide what belongs in your CV; it is not a guaranteed ATS score or hiring result.</p>
+<details open><summary>Job description excerpt</summary><p>“Use SQL to query order data and Excel to reconcile monthly reports. Explain differences to the operations team.”</p></details>
+<details><summary>Original CV line</summary><p>“Helped with monthly reporting.” This does not tell a recruiter which tools or checks you used.</p></details>
+<details><summary>A stronger line, only if true</summary><p>“Used SQL to check order records and Excel to reconcile the monthly report; explained unmatched entries to the operations team.”</p></details>
+<details><summary>What not to add</summary><p>Do not add SQL because the job asks for it if you have not used it. Describe the Excel work you did and treat SQL as a learning gap.</p></details>
+<details><summary>Read the result correctly</summary><p>This checker’s score is a diagnostic estimate. Employer systems and screening rules differ; no single score predicts whether you will be shortlisted.</p></details>
+<nav class="practice-links" aria-label="Related next steps"><a href="/apply/">Find jobs that fit your CV</a><a href="/prep/mock-interview-from-resume.html">Practise explaining the CV line</a></nav>
+</section>
 <h2>How the score works</h2>
 <table><thead><tr><th>What it checks</th><th>Points</th><th>Why it matters</th></tr></thead><tbody><tr><td>Can an ATS read it?</td><td>35</td><td>Real text rather than a scan, one column, no icon characters, a sensible length.</td></tr><tr><td>Contact details</td><td>15</td><td>Email, phone and your LinkedIn address, in the body where every parser reads.</td></tr><tr><td>Sections</td><td>20</td><td>Experience, Education and Skills under headings a parser recognises, and a summary.</td></tr><tr><td>What your lines say</td><td>20</td><td>Bullets that carry numbers, start with what you did, and dates in one format.</td></tr><tr><td>Indian CV habits</td><td>10</td><td>Date of birth, marital status, father&rsquo;s name, a declaration, &ldquo;Resume&rdquo; as the title.</td></tr></tbody></table>
 
-<div class="box"><p><b>No applicant tracking system gives your CV a score.</b> It parses your CV into fields and
-stores it, and recruiters search what it stored. The real failure is quieter than a rejection: a CV the parser
-half-reads comes back in nobody&rsquo;s search. This score adds up the things that cause that, and the job
-match shows which of the job&rsquo;s words a recruiter&rsquo;s search would not find in your CV. The
-<a href="../guides/ats-resume-format-india.html">ATS format guide</a> explains each one.</p></div>
+<div class="box"><p><b>This is our checker’s diagnostic score, not an employer’s score.</b> Applicant tracking systems differ in how they parse, search, rank and screen applications. The checks here help you inspect readable text and job-word matches; they cannot predict an employer’s decision. See the <a href="../guides/ats-resume-format-india.html">ATS format guide</a> for formatting checks.</p></div>
 
 
 <h2>Check against your role</h2>
@@ -227,8 +234,8 @@ you do not have to paste it. Nothing about you goes with that request.</p>
 <h2 id="faq">Questions people ask</h2>
 <div class="qa"><p class="q">Is this ATS resume checker free?</p><p class="a">Yes. There is no sign-up, no limit on checks and nothing to pay. It is part of Apply Sarthi.</p></div>
 <div class="qa"><p class="q">Is my resume uploaded anywhere?</p><p class="a">No. The page reads your file inside your browser tab, using PDF.js for PDFs and Mammoth for Word files, and scores it there. Your CV is not uploaded, stored or recorded, and closing the tab forgets it.</p></div>
-<div class="qa"><p class="q">What is a good ATS score?</p><p class="a">Above 85 means a parser can read your CV and it carries what recruiters look for; 70 to 84 is good with a few fixes; below 50, parts of your CV are likely to be lost. The score is our own measure: real applicant tracking systems do not score CVs, they parse and store them for recruiters to search.</p></div>
-<div class="qa"><p class="q">Does a high score guarantee interview calls?</p><p class="a">No. It means the parts of your CV that a system and a recruiter need are readable and present. Whether you are called depends on your experience, the role and how many people applied. Tailoring your CV to each job you apply for helps most.</p></div>
+<div class="qa"><p class="q">What is a good ATS score?</p><p class="a">A higher score means this checker found more of the features it checks. It is not a universal ATS threshold or proof that every parser will read your file correctly. The score is our own measure. Employer systems and screening rules vary; this score does not predict their decision.</p></div>
+<div class="qa"><p class="q">Does a high score guarantee interview calls?</p><p class="a">No. It means this checker found more of the features it checks; it does not verify every employer system. Whether you are called depends on your experience, the role and how many people applied. Tailoring your CV to each job you apply for helps most.</p></div>
 <div class="qa"><p class="q">Can it check a Word file?</p><p class="a">Yes, .docx files work. Older .doc files do not: save them as .docx or PDF first, or paste the text. Contact details in a Word page header are not read here, which is also how some parsers behave, so keep them in the body.</p></div>
 
 <div class="promo">
