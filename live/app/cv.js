@@ -1,8 +1,10 @@
 /* Live Sarthi on the phone: reading the resume, and a job description from a file. */
 
+import { post } from "./api.js?v=20261224-demo";
+
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
 const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
-const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];   // when the server cannot be asked
 const MAX_CHARS = 24000;
 const MAX_FILE = 8 * 1024 * 1024;
 
@@ -49,14 +51,29 @@ function prompt(withText) {
 Today is ${today}: a job dated to 'present' runs until ${today}.`;
 }
 
+/* Who reads the resume, and in which order: the same list as the Windows app, from our server. */
+let listed = null;
+async function models() {
+  if (!listed) {
+    const r = await post("/live/web/models", {}, { timeout: 3000 });
+    if (r.ok && Array.isArray(r.resume) && r.resume.length) listed = r.resume;
+  }
+  return listed || MODELS;
+}
+
 async function gemini(key, parts, maxTokens, system = SYSTEM) {
   let last = "google";
-  for (const model of MODELS) {
+  const list = await models();
+  // The first model once more at the end: a busy minute has often passed by then. A request that hangs ends after 25 s
+  // (it had no limit), and a thinking model used as the backup thinks little: 3.6 Flash spent its whole answer on it.
+  for (const [i, model] of [...list, list[0]].entries()) {
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 25000);
+    const generationConfig = { temperature: 0, maxOutputTokens: maxTokens, responseMimeType: "application/json" };
+    if (i && !model.includes("lite")) generationConfig.thinkingConfig = { thinkingLevel: "minimal" };
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: "POST", headers: { "content-type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts }],
-          generationConfig: { temperature: 0, maxOutputTokens: maxTokens, responseMimeType: "application/json" } }),
+        method: "POST", headers: { "content-type": "application/json" }, cache: "no-store", signal: ac.signal,
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts }], generationConfig }),
       });
       if (r.status === 400 || r.status === 401 || r.status === 403) { last = "gemini_key"; break; }
       if (!r.ok) { last = r.status === 429 ? "gemini_quota" : "google"; continue; }
@@ -64,6 +81,7 @@ async function gemini(key, parts, maxTokens, system = SYSTEM) {
       const text = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).map((p) => p.text || "").join("");
       return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
     } catch (_) { last = "google"; }
+    finally { clearTimeout(timer); }
   }
   throw Object.assign(new Error(last), { reason: last });
 }

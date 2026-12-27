@@ -1,10 +1,10 @@
 /* Live Sarthi on the phone: the screens. */
 
 import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.js?v=20261224-demo";
-import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261224-demo";
+import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261226-models";
 import { Mic } from "./mic.js?v=20261123-follow";
-import { PhoneLive } from "./engine.js?v=20261224-demo";
-import { answerHtml, partialView, esc } from "./protocol.js?v=20261128-tag";
+import { PhoneLive } from "./engine.js?v=20261226-models";
+import { answerHtml, partialView, esc } from "./protocol.js?v=20261226-models";
 import { hear, norm } from "./follow.js?v=20261123-jump";
 import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261224-demo";
 import { readFragment, openParcel, setupPatch, listWords } from "./handoff.js?v=20261203-handoff";
@@ -515,25 +515,26 @@ function wordsHtml(text, claims) {
   const re = /[.!?](?=\s+[A-Z"'(]|\s*$)/g;
   let gistEnd = -1, m;
   while ((m = re.exec(plain))) { if (plain.slice(0, m.index + 1).split(/\s+/).length >= 8) { gistEnd = m.index + 1; break; } if (m.index > 320) break; }
-  let bold = false, n = 0, pos = 0, out = "";
+  // bold: the words between a pair of **, and while the answer is still arriving also the pair that is not closed yet
+  const strong = [];
+  for (const b of t.matchAll(/\*\*([^\s*.,;:!?)](?:[^*\n]{0,118}[^\s*])?)\*\*|\*\*([^\s*.,;:!?)][^*\n]{0,118})$/g)) {
+    const from = t.slice(0, b.index).replace(/\*\*/g, "").length;
+    strong.push([from, from + (b[1] || b[2]).length]);
+  }
+  let n = 0, pos = 0, out = "";
   for (const tok of t.split(/(\s+)/)) {
     if (!tok) continue;
     if (/^\s+$/.test(tok)) { out += tok.includes("\n") ? "<br>" : " "; pos += tok.length; continue; }
-    let w = tok;
-    while (w.startsWith("**")) { bold = !bold; w = w.slice(2); }
-    let closes = 0;
-    while (w.endsWith("**")) { closes++; w = w.slice(0, -2); }
-    const inner = w.replace(/\*\*/g, "");
+    const inner = tok.replace(/\*\*/g, "");
     const at = pos;
     pos += inner.length;
     if (inner) {
       const cls = ["w"];
-      if (bold) cls.push("b");
+      if (strong.some(([a, b]) => at < b && at + inner.length > a)) cls.push("b");
       if (gistEnd > 0 && at < gistEnd) cls.push("g");
       if (marked.some(([a, b]) => at >= a && at < b)) cls.push("claim");
       out += `<span class="${cls.join(" ")}" data-i="${n++}">${esc(inner)}</span>`;
     }
-    for (let k = 0; k < closes; k++) bold = !bold;
   }
   return out;
 }

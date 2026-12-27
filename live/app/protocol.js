@@ -1,7 +1,8 @@
 /* Live Sarthi on the phone: turning the model's words into an answer card. */
 
-const WRAPPING = /^[`"' ]+|[`"' ]+$/g;
+const WRAPPING = /^(?!```)[`"' ]+/;      // in front only, as in the Windows app: at the end it took the last fence of a code block and closing quotes
 const JUNK = /<[^<>]{0,40}>|\{[^{}]{0,40}\}/g;
+const ONLY_MARKS = /^(?:\s*(?:<[^<>]{0,40}>|\{[^{}]{0,40}\}))+\s*(?:[<{][^<>{}]{0,40})?$/;   // "<no speech>{pause}" and nothing else yet: not an answer
 const HAS_LETTERS = /[A-Za-zऀ-ॿ]/;
 const MADE_UP = /^\s*\[\s*made[\s-]*up(?:\s+(?:example|story))?\s*\]\s*:?\s*/i;
 const CLAIM = /\[\[(?=[^\[\]`\n]*?\w\s+\w)([^\[\]`\n]+?)\]\]/g;
@@ -43,10 +44,20 @@ export function stripAnswerPrefix(partial) {
   const cleaned = rest.trimStart().replace(/^[`"' ]+/, "");
   const probe = cleaned.toUpperCase();
   if (probe.startsWith("NO_ANSWER") || probe.startsWith("NO ANSWER")) return "";
-  if (probe.startsWith("ANSWER:")) return cleaned.slice(7).trimStart().replace(/^[`"' ]+/, "") || null;
+  const shown = probe.startsWith("ANSWER:") ? cleaned.slice(7).trimStart().replace(/^[`"' ]+/, "") : cleaned;
+  if (ONLY_MARKS.test(shown)) return null;
+  if (probe.startsWith("ANSWER:")) return shown || null;
   if (probe.length < 9 && ("NO_ANSWER".startsWith(probe) || "ANSWER:".startsWith(probe))) return null;
   return cleaned;
 }
+
+/* A mark opened in front of plain words and never closed: the voice model began it and the text model finished the sentence
+ * without it (2 of the first 10 answers of the 26 Dec 2026 test). Code such as [[0, 1] is left alone. */
+const OPEN_CLAIM = /\[\[(?=[\p{L}"'*][^\[\]`\n]*\s[\p{L}])(?![\s\S]*\]\])/gu;
+
+/* Signs a person does not say: "a {{min-heap}}", "$O(N \\log K)$", "$K$" (27 Dec 2026). Only these shapes; prices and {{ templates }} stay. */
+const plainSigns = (t) => t.replace(/\{\{([\p{L}\p{N}][^{}\n`]{0,58}[\p{L}\p{N})])\}\}/gu, "$1")
+  .replace(/\$([A-Za-z]|O\([^$\n]{1,40}\))\$/g, (_, x) => x.replace(/\\(?=[a-z])/g, ""));
 
 /** The parts of an answer for the card: words, the made-up label, sentences to defend, code. null = no answer. */
 export function parseAnswer(text) {
@@ -66,22 +77,53 @@ export function parseAnswer(text) {
   }
   const claims = [];
   for (const c of cleaned.matchAll(CLAIM)) if (c[1].trim()) claims.push(c[1].trim());
-  cleaned = cleaned.replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").trim().replace(TRAILING_CHECKIN, "").trimEnd();
+  cleaned = cleaned.replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").replace(OPEN_CLAIM, "").trim(); cleaned = plainSigns(cleaned).replace(TRAILING_CHECKIN, "").trimEnd();
   if (!cleaned && !code) return null;
   return { answer: cleaned, madeUp, claims, code, codeTag };
 }
 
 /** An answer that stops mid-sentence (a cut or stalled turn). */
 export function looksCutShort(text) {
-  const t = String(text || "").trim().replace(/["'*)\]_`]+$/, "");
+  const whole = String(text || "").trim(), t = whole.replace(/["'*)\]_`]+$/, "");
   if (!t) return false;
+  if (whole.endsWith("```") && (whole.match(/```/g) || []).length % 2 === 0) return false;      // it ends in a finished code block
   if (/```/.test(t) && (t.match(/```/g) || []).length % 2 === 1) return true;
   return !/[.!?।॥]$/.test(t);
 }
 
+/* Which language is this in? Word lists only (answer_language.py spoken_language): "" = cannot tell. */
+const HINGLISH = true;      // this brand's answers can be in Hinglish
+const HINDI_WORDS = new Set(("hai hain mein maine main hoon hum aap aapne apne apna apni kiya kiye karte karta kya kaise kyun " +
+  "kab kahan batao bataiye boliye se ka ki ke ko aur toh bhi nahi nahin kyunki jab yeh ye woh " +
+  "kaun kitna sabse liye tha thi raha rahe hota hoti sakte sakta ek mujhe hamein karne kuch " +
+  "bahut abhi phir agar lekin par pe wala wali kar").split(" "));
+const SPANISH_WORDS = new Set(("el la los las que de en es un una por para con como pero porque mi mis muy también cuando " +
+  "qué cómo cuál dónde puedes puede usted tu tus su sus del al lo se").split(" "));
+const ENGLISH_WORDS = new Set(("the a an and or to of in on for with is are was were it that this i we my our you your at by as be been have " +
+  "has had not but so if then from they there which what when how can will would should could do did does its " +
+  "into about more than also because using used use like one all each them their me am who where very").split(" "));
+export function spokenLanguage(text) {
+  const t = String(text || ""), hindi = HINGLISH ? "hinglish" : "en";
+  if (/[\u0900-\u097F]/.test(t)) return hindi;
+  const list = t.toLowerCase().match(/[a-záéíóúñü]+/g) || [], share = (set, w = list) => w.filter((x) => set.has(x)).length / w.length;
+  if (list.length < 3) return "";
+  if (/[¿¡ñ]/.test(t) || share(SPANISH_WORDS) >= 0.2) return "spanish";
+  if (share(HINDI_WORDS) >= 0.2) return hindi;
+  const plain = t.toLowerCase().match(/[a-z']+/g) || [];
+  return plain.length >= 10 && share(ENGLISH_WORDS, plain) < 0.06 ? "other" : "en";
+}
+
+/** The language this answer has to be written again in ("" = it is right): Setup's choice, or the question's own language.
+ * Hindi letters are always written again, in English letters. */
+export function rewriteTo(mode, question, answer) {
+  if (HINGLISH && mode && mode !== "en" && /[\u0900-\u097F]/.test(answer)) return "hinglish";
+  const said = spokenLanguage(answer), want = mode === "auto" ? spokenLanguage(question) : mode || "en";
+  return want && said && want !== said ? want : "";
+}
+
 /** Worth asking the code writer: the question reads like a coding task, or the answer promises code. */
-const ASKS = /\b(write|implement|coding|snippet|program|script|sql|regex|pseudo-?code|likho|likhiye|likh ke)\b|\b(?:a|the|this|your) (?:function|method|class|query|code)\b|\bcode (?:for|to|that|it|this)\b/i;
-const SAYS = /write it like this|here'?s the code|the code (?:would|is)|i'?d write|code like this/i;
+const ASKS = /\b(write|implement|coding|snippet|program|script|sql|regex|pseudo-?code|likho|likhiye|likh ke)\b|\b(?:a|the|this|your) (?:function|method|class|query)\b|\b(?:a|the|this) code\b(?! review)|\bcode (?:for|to|that|it|this)\b/i;
+const SAYS = /write it like this|here'?s the code|the code (?:would|is)|i'?d write (?:it|this|something|the (?:code|function|query|loop)|an? (?:\w+ )?(?:function|query|loop|script|class|method))\b|code like this/i;
 export function wantsCode(question, card) {
   if (card && card.code) return true;
   if (card && SAYS.test(card.answer || "")) return true;
@@ -122,6 +164,6 @@ export function partialView(visible) {
   const m = t.match(MADE_UP);
   if (m) { madeUp = true; t = t.slice(m[0].length); }
   const claims = [...t.matchAll(CLAIM)].map((c) => c[1].trim());
-  t = t.replace(CLAIM, "$1").replace(/\[\[|\]\]/g, "");
+  t = plainSigns(t.replace(CLAIM, "$1").replace(/\[\[|\]\]/g, ""));
   return { text: t, madeUp, claims };
 }
