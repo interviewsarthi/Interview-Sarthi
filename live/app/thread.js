@@ -11,6 +11,8 @@ const CHASE_SHORT = /^\s*(?:(?:okay|ok|yeah|yes|right|so|and|but)[\s,.]+)*(?:(?:
 const NEW_TOPIC = /\b(?:moving on|let me ask|next question|something else|another question|let'?s (?:do|talk|move))\b/i;
 const STARTS_A_QUESTION = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine)\b[\s,.]*)*(?:what|how|why|when|where|which|who|can|could|would|do|did|does|have|has|are|is|tell|explain|describe|give|you are|you have|you were)\b/i;
 const POINTS_BACK = /\b(?:it|that|this|these|those|them|there|then|same|also|instead)\b/i;
+/* "a function that checks ...": this "that" belongs to its own sentence, not to the last question (engine.py _OWN_THAT). */
+const OWN_THAT = /\b(an?|any|some|one)((?:\s+\w+){1,4})\s+that(?=\s+(?:\w+s|can|could|will|would|are|have|had|did|you|we)\b)/gi;
 const REFERS_BACK = /\b(?:what if|suppose|apart from|you said|you mentioned|is that (?:enough|right|good)|that (?:increases|is not|isn'?t)|do (?:that|this|it) |did (?:that|this|it) |have you done that|you handled it|test that|find that|solve (?:it|that)|differently|did .* not help)\b/i;
 const FRAME_OPENING = /^[^\p{L}\p{N}_]*(?:(?:okay|ok|so|right|now|and|yeah)\b[^\p{L}\p{N}_]*)*(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:tell me|talk|walk me through)\b/iu;
 const STOP_WORDS = new Set("a an the and or but so if then you your i we it is are was were to of in on for with that this how what will would can do does right okay ok like me my us our they them".split(" "));
@@ -23,7 +25,7 @@ const shared = (a, b) => [...a].filter((w) => b.has(w));
 export function clearlyNew(question, thread) {
   const text = question.trim();
   if (NEW_TOPIC.test(text)) return true;
-  if (!STARTS_A_QUESTION.test(text) || POINTS_BACK.test(text)) return false;
+  if (!STARTS_A_QUESTION.test(text) || POINTS_BACK.test(text.replace(OWN_THAT, "$1$2"))) return false;
   const mine = meaning(text), about = FRAME_OPENING.test(text);
   const both = shared(mine, meaning(thread.parts.join(" "))).filter((w) => !FRAME_WORDS.has(w) && !(about && w === "about"));
   return !both.length || (both.length === 1 && mine.size >= NEW_OWN_WORDS);
