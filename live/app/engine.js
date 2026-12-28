@@ -2,7 +2,7 @@
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
 import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo } from "./protocol.js?v=20261226-models";
-import { PIECES_MAX, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261227-same";
+import { PIECES_MAX, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
