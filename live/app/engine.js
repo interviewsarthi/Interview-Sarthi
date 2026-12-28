@@ -39,6 +39,7 @@ const READ_S = 1, KEPT_MOST_S = 18;
 /* The text model sounds like a person and the voice model does not, whatever it is told (blind marks, 28 Dec 2026: 51 of 54).
  * So with the rule write_s the voice model only decides that something was asked, and the text model writes the answer. The
  * voice model's own words are shown when the text has none after write_s. At its limit it is left alone for a while. */
+const READ_NOW = "CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: ";
 const WRITE_REST_S = 60, WRITE_REST_MOST_S = 600, WRITE_ASKS = 3;
 const VOICED = 0.006;
 const MAX_CARDS = 12;
@@ -609,16 +610,45 @@ export class PhoneLive {
     });
     if (!mine()) return;
     if (!w.firstAt) {
-      if (error === "gemini_quota") { this.writeRest = Math.min(this.writeRest * 2 || WRITE_REST_S, WRITE_REST_MOST_S); this.writeAgainAt = now() + this.writeRest; }
+      this._writeRests(error);
       return voice("failed");
     }
     const cut = looksCutShort(card.text);
     this._event("answer_end", { how: "written", words: words(card.text), cut });
     turn.writer = null; turn.closed = true; card.byText = true;       // whatever the voice model still says is not needed
     if (cut) return this._continue(card);
-    const told = "CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: " + card.text;
+    const told = READ_NOW + card.text;
     if (this.turn === turn) this.pendingContext = told; else this._context(told);
     this._finish(card);
+  }
+
+  /* The whole of a question that came in pieces, or a second answer to a follow-up: straight to the text model. False = there
+   * is no text, the voice session is asked. Someone who goes on before the first words has moved on: dropped. */
+  async _writeFollowup(kind, shown, body) {
+    const card = { id: Math.random().toString(36).slice(2), question: shown, text: "", started: Date.now(), state: "streaming", kind, heardAt: now(), hidden: kind !== "whole" };
+    const ac = new AbortController(), heard = this.lastHeard; let on = false, gone = false;
+    const timer = setTimeout(() => ac.abort(), this.rules.write_s * 2000);
+    const { error } = await this._streamed({ ...promptBody(this.setupOf()), session_id: this.session.id, session_token: this.session.token, kind: "complete", first: true,
+      question: shown, written: { what: kind, ...body }, context: this.lines.slice(-12) }, ac, (raw) => {
+      const text = stripAnswerPrefix(raw.replace(/^\s+/, ""));
+      if (!text || gone) return;
+      if (!on && this.lastHeard !== heard) { gone = true; return ac.abort(); }
+      if (!on) { on = true; clearTimeout(timer); if (!card.hidden) this._show(card); }
+      card.text = text; this._render();
+    });
+    clearTimeout(timer);
+    if (gone) { this._event("written_dropped", { why: "interrupted" }); return true; }
+    if (!on) { this._writeRests(error); return false; }
+    this._event("followup", { why: kind });
+    card.byText = true;
+    if (looksCutShort(card.text)) this._continue(card);
+    else { this._context(READ_NOW + card.text); this._finish(card); }
+    return true;
+  }
+
+  _writeRests(error) {
+    if (error !== "gemini_quota") return;
+    this.writeRest = Math.min(this.writeRest * 2 || WRITE_REST_S, WRITE_REST_MOST_S); this.writeAgainAt = now() + this.writeRest;
   }
 
   /* The interviewer goes on: this answer is written again when the whole question is there. What can be read already stays. */
@@ -671,7 +701,7 @@ export class PhoneLive {
       this._event("continued", { words: got ? words(tidy(raw)) : 0, done: !got });
       // Google's line went in mid-sentence ("... was causing the biggest drop-off and"): the rest is asked for once more
       if (got && !card.again && looksCutShort(card.text)) { card.again = true; this._event("continue_cut", {}); return this._continue(card); }
-      if (got) this._context("CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: " + card.text);
+      if (got) this._context(READ_NOW + card.text);
       return this._finish(card);
     }
     // not streamed (an old server, a dropped stream): one request for the whole rest
@@ -684,7 +714,7 @@ export class PhoneLive {
     } else if (rest) {
       put(rest);
       this._event("continued", { words: words(rest) });
-      this._context("CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: " + card.text);
+      this._context(READ_NOW + card.text);
     } else {
       this._event("continue_failed", { reason: r.error || "", whole: !!card.whole });
       if (fresh) return this._dealtWith(card, false);
@@ -737,6 +767,7 @@ export class PhoneLive {
 
   /* A question put to the running voice model in writing. Only in a quiet moment: it would wipe out what someone is saying. */
   async _askWritten(kind, shown, body) {
+    if (this._writes() && await this._writeFollowup(kind, shown, body)) return;
     const line = this.ws, busy = () => this.stopped || !this.connected || this.ws !== line || (this.turn && !this.turn.closed) || now() - this.lastVoiced < WRITTEN_VOICE_S || now() - this.lastHeard < WRITTEN_VOICE_S;
     if (busy()) await sleep(0);                                   // the answer's own turn is being closed right now
     const r = busy() ? null : await post("/live/web/text", { gemini_key: this.setupOf().geminiKey, session_id: this.session.id, session_token: this.session.token, kind: "written", what: kind, ...body }, { timeout: 5000 });
