@@ -57,6 +57,16 @@ const MAX_MODEL_SWITCHES = 2;
 const CLOCK_NOTE_SECONDS = 120;
 const NUDGE_GAP_SECONDS = 60;
 const EARLY_CLOSE_MIN_SECONDS = 90;
+/* Google is asked for 2 s of silence (silenceDurationMs) and mostly keeps to it, but now and then it takes a person for
+ * finished in the middle of an answer and starts to reply; most of these replies it takes back by itself, half a second later
+ * (night test, 29 Dec 2026: 84 of 107, the latest after 1.5 s; real calls: 6 in 100 turns). So a reply waits here until the
+ * person has been quiet for HOLD_QUIET_S. Taken back meanwhile = nobody heard it. While the voice goes on it waits
+ * HOLD_MOST_S at most.
+ * A voice is clearly louder than the quietest moments of the last seconds; a fan or a street is not, so they hold nothing. A
+ * television can: each time the wait ran out it is half as long the next time, until the room was quiet once. */
+const HOLD_QUIET_S = 1.5, HOLD_MOST_S = 8;
+const TALK_RMS = 0.012, TALK_OVER_FLOOR = 3, FLOOR_CHUNKS = 50;
+
 const CLOSING_RE = /\b(questions?\s+(do\s+you\s+have\s+)?for\s+(me|us)|any\s+(other\s+|more\s+|further\s+)?questions|wrap(ping)?\s+(it\s+)?up|that'?s\s+all\s+(from|for)|thank\s+you\s+for\s+your\s+time|good\s?bye|be\s+in\s+touch)\b/i;
 
 const now = () => performance.now() / 1000;
@@ -172,6 +182,12 @@ export class GeminiLive {
     this._lastClockNoteAt = 0;
     this._closeNoted = false;
     this._lastNudgeAt = -Infinity;
+    this._levels = [];              // the microphone's last chunks, 0.1 s each
+    this._lastTalk = -Infinity;     // the person was clearly speaking
+    this._replying = false;         // the interviewer's reply has begun to arrive
+    this._held = null;              // a reply that waits until they are done: { since, parts }
+    this._holdMost = HOLD_MOST_S;
+    this._takenBack = false;        // ... and was taken back: the done signal that follows belongs to it
   }
 
   get healthy() { return this.connected && !this.stopped; }
@@ -218,6 +234,9 @@ export class GeminiLive {
     if (!this.healthy) return false;
     const t = this._now();
     this._lastMicAt = t; this._audioEnded = false;
+    this._levels.push(rms); if (this._levels.length > FLOOR_CHUNKS) this._levels.shift();
+    if (rms >= TALK_RMS && rms >= TALK_OVER_FLOOR * [...this._levels].sort((a, b) => a - b)[Math.floor(this._levels.length / 10)]) this._lastTalk = t;
+    if (this._held) this._holdOver(t);
     if (rms >= VOICE_RMS) {
       this._lastVoiced = t;
       if (!this._modelSpeaking && !this._playing) this._replyPendingAt = t;
@@ -352,6 +371,7 @@ export class GeminiLive {
     this._attemptAt = null;
     this._modelSpeaking = false;
     this._playing = false;
+    this._held = null; this._takenBack = this._replying = false; this._levels = [];
     this._goAway = false;
     clearTimeout(this._goAwayTimer); this._goAwayTimer = null;
     const ws = this.ws; this.ws = null;
@@ -421,6 +441,7 @@ export class GeminiLive {
       if (this._attemptAt !== null && t - this._attemptAt >= SETUP_TIMEOUT_SECONDS) this._reconnect("setup_timeout");
       return;
     }
+    if (this._held) this._holdOver(t);
     if (this._lastMicAt !== null && t - this._lastMicAt > 1 && !this._audioEnded) {
       this._audioEnded = true;
       this._sendJson({ realtimeInput: { audioStreamEnd: true } });
@@ -584,11 +605,14 @@ export class GeminiLive {
     const content = message.serverContent;
     if (!content) return;
 
-    if (content.interrupted) {
+    if (content.interrupted && this._held) {
+      this._event("reply_held", { reason: "cancelled", delay_ms: Math.round((t - this._held.since) * 1000) });
+      this._held = null; this._takenBack = true; this._modelSpeaking = this._replying = false;
+    } else if (content.interrupted) {
       this._event("interrupted", {});
       this._trimUnspoken(); const u = this.transcript.close("interviewer", { interrupted: true });
       if (u && this.onTranscript) this.onTranscript(u, true);
-      this._modelSpeaking = false;
+      this._modelSpeaking = this._replying = false;
       if (this.onInterrupted) this.onInterrupted();
     }
 
@@ -599,7 +623,7 @@ export class GeminiLive {
     }
 
     const said = content.outputTranscription && content.outputTranscription.text;
-    if (said) this._append("interviewer", said, t);
+    if (said) this._reply(t, () => this._append("interviewer", said, this._now()));
 
     const parts = (content.modelTurn && content.modelTurn.parts) || [];
     for (const part of parts) {
@@ -615,8 +639,10 @@ export class GeminiLive {
         if (this._activeSince === null) this._activeSince = t;
         if (!this._modelSpeaking) { this._modelSpeaking = true; this._event("model_audio_start", {}); }
         const buf = unb64(inline.data);
-        this._spokenSamples = (this._spokenSamples || 0) + buf.byteLength / 2;
-        if (this.onAudio && buf.byteLength >= 2) this.onAudio(new Int16Array(buf.byteLength % 2 ? buf.slice(0, buf.byteLength - 1) : buf));
+        this._reply(t, () => {
+          this._spokenSamples = (this._spokenSamples || 0) + buf.byteLength / 2;
+          if (this.onAudio && buf.byteLength >= 2) this.onAudio(new Int16Array(buf.byteLength % 2 ? buf.slice(0, buf.byteLength - 1) : buf));
+        });
       } else if (part.text) {
         // A text-mode model would answer here; native audio never does.
         this._append("interviewer", part.text, t);
@@ -629,21 +655,42 @@ export class GeminiLive {
       this._event("turn_complete_late", {});
       return;
     }
-    if (content.turnComplete) {
-      this._settledAt = null;
-      this._modelSpeaking = false;
-      this._trimUnspoken(); const u = this.transcript.close("interviewer");
-      if (u && this.onTranscript) this.onTranscript(u, true);
-      const c = this.transcript.close("candidate");
-      if (c && this.onTranscript) this.onTranscript(c, true);
-      this._event("turn_complete", {});
-      if (u) this._nudgeIfClosingEarly(u.text, t);
+    if (content.turnComplete && this._takenBack) this._takenBack = false;
+    else if (content.turnComplete) this._reply(t, () => this._replyDone(this._now()), false);
+  }
+
+  /* One piece of the interviewer's reply: now, or when the person has finished speaking. */
+  _reply(t, piece, first = true) {
+    if (first && !this._held && !this._replying) {
+      this._replying = true; this._takenBack = false;
+      if (!this._playing && t - this._lastTalk < HOLD_QUIET_S) this._held = { since: t, parts: [] };
     }
+    if (this._held) this._held.parts.push(piece); else piece();
+  }
+
+  _holdOver(t) {
+    const { since, parts } = this._held, quiet = t - this._lastTalk >= HOLD_QUIET_S;
+    if (!quiet && t - since < this._holdMost) return;
+    this._holdMost = quiet ? HOLD_MOST_S : Math.max(HOLD_QUIET_S + 0.5, this._holdMost / 2);      // long enough to notice quiet again
+    this._event("reply_held", { reason: quiet ? "quiet" : "timeout", delay_ms: Math.round((t - since) * 1000) });
+    this._held = null;
+    for (const piece of parts) piece();
+  }
+
+  _replyDone(t) {
+    this._settledAt = null;
+    this._modelSpeaking = this._replying = false;
+    this._trimUnspoken(); const u = this.transcript.close("interviewer");
+    if (u && this.onTranscript) this.onTranscript(u, true);
+    const c = this.transcript.close("candidate");
+    if (c && this.onTranscript) this.onTranscript(c, true);
+    this._event("turn_complete", {});
+    if (u) this._nudgeIfClosingEarly(u.text, t);
   }
 
   /* The turn is over without Google's done signal: a finished sentence, then ANSWER_SETTLE_SECONDS of quiet. */
   _settle(t) {
-    this._modelSpeaking = false;
+    this._modelSpeaking = this._replying = false;
     this._settledAt = t;
     this._trimUnspoken(); const u = this.transcript.close("interviewer");
     if (u && this.onTranscript) this.onTranscript(u, true);
