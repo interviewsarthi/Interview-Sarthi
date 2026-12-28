@@ -10,6 +10,8 @@ const PUSHBACK = /\bdon'?t you think\b|\bthat'?s not\b|\bbut (?:then|still|how|w
 const CHASE_SHORT = /^\s*(?:(?:okay|ok|yeah|yes|right|so|and|but)[\s,.]+)*(?:(?:how|why|when|where|roughly|really|meaning|then|and then|idempotent how)(?:\s+[\w'-]+){0,2}|how (?:many|much|big|long|often)\b[^.?!]{0,28}|which (?:one|model|tool|embedding)\b[^.?!]{0,28}|what (?:number|metric|about \w+)\b[^.?!]{0,28}|looked at\b[^.?!]{0,12})[.?!]?\s*$/i;
 const NEW_TOPIC = /\b(?:moving on|let me ask|next question|something else|another question|let'?s (?:do|talk|move))\b/i;
 const STARTS_A_QUESTION = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:what|how|why|when|where|which|who|can|could|would|do|did|does|have|has|are|is|tell|explain|describe|give|write|implement|design|compare|define|list|name|walk|you are|you have|you were)\b/i;
+/* "Imagine our payments service gets slow every evening. ... How do you find it?": a scene of its own (engine.py _SETS_A_SCENE). */
+const SETS_A_SCENE = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:imagine|assume|let'?s say|say (?:you|we|your|our))\b(?:\s+that)?([^.?!]*)/i;
 const POINTS_BACK = /\b(?:it|that|this|these|those|them|there|then|same|also|instead)\b/i;
 /* "a function that checks ...": this "that" belongs to its own sentence, not to the last question (engine.py _OWN_THAT). */
 const OWN_THAT = /\b(an?|any|some|one)((?:\s+\w+){1,4})\s+that(?=\s+(?:\w+s|can|could|will|would|are|have|had|did|you|we)\b)/gi;
@@ -25,9 +27,11 @@ const shared = (a, b) => [...a].filter((w) => b.has(w));
 export function clearlyNew(question, thread) {
   const text = question.trim();
   if (NEW_TOPIC.test(text)) return true;
-  if (!STARTS_A_QUESTION.test(text) || POINTS_BACK.test(text.replace(OWN_THAT, "$1$2"))) return false;
+  const scene = text.match(SETS_A_SCENE);
+  if (!(scene || STARTS_A_QUESTION.test(text)) || POINTS_BACK.test((scene ? scene[1] : text).replace(OWN_THAT, "$1$2"))) return false;
   const mine = meaning(text), about = FRAME_OPENING.test(text);
-  const both = shared(mine, meaning(thread.parts.join(" "))).filter((w) => !FRAME_WORDS.has(w) && !(about && w === "about"));
+  const both = shared(mine, meaning(thread.parts.join(" "))).filter((w) => !FRAME_WORDS.has(w) && !(about && w === "about")
+    && !((w === "difference" || w === "between") && /difference between/i.test(text)));
   return !both.length || (both.length === 1 && mine.size >= NEW_OWN_WORDS);
 }
 
