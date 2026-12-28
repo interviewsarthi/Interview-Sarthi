@@ -15,6 +15,10 @@ const DEAF_S = 25;
 const UNHEARD_S = 10;       // someone has been speaking this long and Google has sent nothing at all
 const SETUP_S = 12;
 const BACKLOG_BLOCKS = 100;
+/* A line can be dead for many seconds before the phone knows it, and what was said meanwhile went nowhere (28 Dec 2026, as on
+ * the PC). So the sound sent since Google last said anything is kept, and after a drop the next line hears it first, once. Less
+ * speech than RESEND_LOUD blocks (0.1 s each) is the end of a word Google had already heard. */
+const RESEND_S = 25, RESEND_LOUD = 10;
 const TROUBLE_WINDOW_S = 300;
 const RAPID_CLOSE_S = 5, RAPID_WAIT_MOST_S = 15, REFUSED_S = 90;       // a line closed this soon was refused: 2, 4, 8, 15 s until the next try
 const HOME_MOST_S = 120, HOME_SLOW_S = 60, HOME_FLAP_S = 120, HOME_TRY_S = 6;
@@ -96,6 +100,7 @@ export class PhoneLive {
     this.trouble = []; this.refusedSince = null; this.homeFails = 0; this.homeAt = null; this.wentHomeAt = null; this.goHome = false;
     this.reconnecting = false; this.beatTimer = null;
     this.lastHeard = 0; this.backup = null; this.unheardSince = null;
+    this.sent = []; this.lastSaid = 0; this.backlogMost = BACKLOG_BLOCKS;     // sent: { t, loud, msg }; lastSaid: when Google last said anything
   }
 
   // ── start / stop ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -148,10 +153,12 @@ export class PhoneLive {
     if (rms >= VOICED) { this.lastVoiced = t; if (this.unheardSince === null) this.unheardSince = t; }
     const msg = JSON.stringify({ realtimeInput: { audio: { data: b64(pcm), mimeType: "audio/pcm;rate=16000" } } });
     if (!this.connected || !this.ws || this.ws.readyState !== 1) {
-      this.backlog.push(msg); if (this.backlog.length > BACKLOG_BLOCKS) this.backlog.shift();
+      this.backlog.push(msg); if (this.backlog.length > this.backlogMost) this.backlog.shift();
       return;
     }
     if (this._keepsBack(t, rms)) { this.kept.push(msg); return; }
+    this.sent.push({ t, loud: rms >= VOICED, msg });
+    while (t - this.sent[0].t > RESEND_S) this.sent.shift();
     if (this.ws.bufferedAmount > 1_000_000) { this._event("audio_dropped", {}); return; }     // the kept seconds go out in one go: 100 blocks are 430,000
     try { for (const m of this.kept.splice(0)) this.ws.send(m); this.ws.send(msg); } catch (_) { this._repair("send_error"); }
   }
@@ -248,7 +255,13 @@ export class PhoneLive {
     // The new session starts a new turn. The old one, never marked finished by Google, swallowed the next answer
     // (the 1-hour test, 26 Dec 2026: 3 questions of 32 after a reconnect showed nothing).
     this.turn = null; this.heard = ""; this.backup = null; this.unheardSince = null;
+    const lost = ours ? [] : this.sent.filter((b) => b.t > this.lastSaid);
+    this.sent = [];
     if (this.kept.length) this.backlog = [...this.kept.splice(0), ...this.backlog].slice(-BACKLOG_BLOCKS);
+    if (lost.filter((b) => b.loud).length >= RESEND_LOUD) {
+      this.backlog = [...lost.map((b) => b.msg), ...this.backlog]; this.backlogMost = BACKLOG_BLOCKS + lost.length;
+      this._event("unheard_kept", { seconds: Math.round(lost.length / 10) });
+    }
     this.onStatus("quiet-repair");
     if (ours || lived >= RAPID_CLOSE_S) this.failures = 0; else this.failures++;            // a line that lived is opened again at once
     this._event("reconnect", { why, attempt: this.failures + 1 });
@@ -316,6 +329,7 @@ export class PhoneLive {
       this.onStatus("live");
       this._event("connected", { model: this.model });
       for (const msg of this.backlog.splice(0)) { try { this.ws.send(msg); } catch (_) { break; } }
+      this.backlogMost = BACKLOG_BLOCKS;
       return;
     }
     if (m.goAway) {
@@ -327,6 +341,7 @@ export class PhoneLive {
     }
     const sc = m.serverContent;
     if (!sc) return;
+    if (sc.inputTranscription || sc.outputTranscription || sc.modelTurn || sc.turnComplete || sc.generationComplete || sc.interrupted) this.lastSaid = t;
     if (sc.inputTranscription && sc.inputTranscription.text) {
       if (this.turn && (this.turn.closed || this.turn.no) && t - this.lastOutput >= SETTLE_S) { this.turn = null; this.heard = ""; }   // Google never said "done": new words start a new turn
       if (this.turn && this.turn.awaited) { this.turn = null; this.heard = ""; this._event("written_dropped", { why: "interrupted" }); }      // someone goes on: that is answered
