@@ -9,7 +9,7 @@ const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.gener
 const MODELS = ["gemini-3.8-live", "gemini-3.1-flash-live-preview"];   // until the server sends its own list at the start
 /* When the app moves from one model to the next: the server's numbers, the same as in the Windows app (models.js RULES).
  * These are used until the server has answered. */
-const RULES = { backup_s: 3, cut_s: 5, mute_s: 8, switch_after: 2, home_s: 15 };
+const RULES = { backup_s: 3, cut_s: 5, mute_s: 8, switch_after: 2, home_s: 15, write_s: 0 };
 const SETTLE_S = 3;
 const DEAF_S = 25;
 const UNHEARD_S = 10;       // someone has been speaking this long and Google has sent nothing at all
@@ -31,6 +31,10 @@ const WRITTEN_VOICE_S = 1.5, WRITTEN_WAIT_S = 20;       // a written question wa
  * 61 words of an answer, 5 of 5 times). So the room's sound is kept back while the answer is being written, and sent right
  * after. Someone who speaks within READ_S of the first words is the interviewer going on: that goes through at once. */
 const READ_S = 1, KEPT_MOST_S = 18;
+/* The text model sounds like a person and the voice model does not, whatever it is told (blind marks, 28 Dec 2026: 51 of 54).
+ * So with the rule write_s the voice model only decides that something was asked, and the text model writes the answer. The
+ * voice model's own words are shown when the text has none after write_s. At its limit it is left alone for a while. */
+const WRITE_REST_S = 60, WRITE_REST_MOST_S = 600, WRITE_ASKS = 3;
 const VOICED = 0.006;
 const MAX_CARDS = 12;
 const MEMORY_MAX = 60;
@@ -98,7 +102,7 @@ export class PhoneLive {
     this.backlog = []; this.lastServer = 0; this.lastVoiced = 0; this.lastOutput = 0; this.connectedAt = 0;
     this.attemptAt = null; this.goAway = false; this.failures = 0; this.modelSwitches = 0; this.timers = []; this.kept = [];
     this.trouble = []; this.refusedSince = null; this.homeFails = 0; this.homeAt = null; this.wentHomeAt = null; this.goHome = false;
-    this.reconnecting = false; this.beatTimer = null;
+    this.reconnecting = false; this.beatTimer = null; this.writeRest = 0; this.writeAgainAt = 0;
     this.lastHeard = 0; this.backup = null; this.unheardSince = null;
     this.sent = []; this.lastSaid = 0; this.backlogMost = BACKLOG_BLOCKS;     // sent: { t, loud, msg }; lastSaid: when Google last said anything
   }
@@ -167,9 +171,9 @@ export class PhoneLive {
   _keepsBack(t, rms) {
     const turn = this.turn;
     if (!turn || !turn.card || turn.card.hidden || turn.closed || turn.written || turn.holding) return false;
-    const since = t - turn.startedAt;
+    const since = turn.writer ? (turn.writer.firstAt ? t - turn.writer.firstAt : 0) : t - turn.startedAt;      // nothing can be read before it is there
     if (since < READ_S) { if (rms >= VOICED && ++turn.spokenOver >= 3) turn.goesOn = true; return false; }
-    if (turn.goesOn || since > KEPT_MOST_S || (t - this.lastOutput > 2.5 && !looksCutShort(turn.card.text))) return false;
+    if (turn.goesOn || since > KEPT_MOST_S || (t - this.lastOutput > 2.5 && !looksCutShort(ownWords(turn)))) return false;
     if (!turn.kept) { turn.kept = true; this._event("held_back", {}); }
     return true;
   }
@@ -299,7 +303,7 @@ export class PhoneLive {
     }
     if (turn && turn.awaited) { if (t - turn.startedAt > WRITTEN_WAIT_S) { this.turn = null; this._event("written_dropped", { why: "silent" }); } return; }
     if (turn && turn.card && !turn.closed && turn.written && t - this.lastOutput >= 1) this._closeAnswerTurn("complete");      // the rest is only the voice saying it
-    else if (turn && turn.card && !turn.closed && t - this.lastOutput >= SETTLE_S && !looksCutShort(turn.card.text)) this._closeAnswerTurn("settled");
+    else if (turn && turn.card && !turn.closed && t - this.lastOutput >= SETTLE_S && !looksCutShort(ownWords(turn))) this._closeAnswerTurn("settled");
     else if (turn && turn.card && !turn.closed && t - this.lastOutput >= R.cut_s) { this._closeAnswerTurn("stalled"); this._trouble(); return this._repair("stall"); }
     else if (turn && !turn.card && !turn.no && !turn.closed && t - this.lastOutput >= (turn.raw && (!turn.question || turn.reading) ? SETTLE_S : R.cut_s)) {
       if (this._unasked(turn)) { turn.closed = true; return; }
@@ -352,6 +356,7 @@ export class PhoneLive {
       if (this.heard.length > 1500) this.heard = this.heard.slice(-1500);
       this.onHeard(this.heard.trim());
       try { this.onHeardPiece(sc.inputTranscription.text); } catch (_) { /* UI */ }
+      this._wholeQuestion();
     }
     if (sc.outputTranscription && sc.outputTranscription.text) this._said(sc.outputTranscription.text, t);
     if (sc.generationComplete && this.turn && !this.turn.holding && !this.turn.awaited) this.turn.written = true;      // every word is here; the voice only has to say them
@@ -384,7 +389,7 @@ export class PhoneLive {
     const visible = stripAnswerPrefix(turn.raw);
     if (visible === null) return;
     if (visible === "") {
-      if (turn.draft) { turn.card.text = turn.draft; turn.written = false; return this._closeAnswerTurn("interrupted"); }      // it declines after all: the first start was the answer
+      if (turn.draft || (turn.card && turn.card.whole)) { turn.card.text = turn.draft; turn.written = false; return this._closeAnswerTurn("interrupted"); }      // it declines after all: the first start was the answer
       turn.no = true; this._event("no_answer", {});
       return turn.kind ? undefined : this._notAnswered(this.heard.trim());
     }
@@ -401,13 +406,16 @@ export class PhoneLive {
       }
       turn.card = { id: Math.random().toString(36).slice(2), question: turn.question, text: "", started: Date.now(), state: "streaming", kind: turn.kind, heardAt: turn.kind ? t : this.lastHeard };
       turn.startedAt = t;
-      if (turn.kind && turn.kind !== "whole") turn.card.hidden = true; else this._show(turn.card);       // a second answer to a follow-up: shown when it is there and says something new
+      turn.card.hidden = Boolean(turn.kind && turn.kind !== "whole");       // a second answer to a follow-up: shown when it is there and says something new
+      turn.late = !this._writes();
+      if (!turn.card.hidden && turn.late) this._show(turn.card);
       this._event("answer_start", { heard_words: words(turn.question) });
     }
-    turn.card.text = visible;
-    this._render();
+    if (!turn.writer && !turn.late) this._write(turn);
+    const say = (text) => { if (turn.writer) turn.writer.said = text; else { turn.card.text = text; this._render(); } };
+    say(visible);
     if (words(visible) > RUNAWAY_WORDS) {      // it goes round in circles: what is there is enough
-      turn.card.text = (visible.match(/^[\s\S]*[.!?।]["')*\]]*(?=\s|$)/) || [visible])[0]; turn.written = true;
+      say((visible.match(/^[\s\S]*[.!?।]["')*\]]*(?=\s|$)/) || [visible])[0]); turn.written = true;
       this._event("runaway", { words: words(visible) });
       this._closeAnswerTurn("runaway"); this._repair("runaway");
     }
@@ -420,10 +428,11 @@ export class PhoneLive {
     if (!turn.card) { if (turn.no) turn.closed = true; else this.turn = null; return; }       // nothing of it was shown: the question still waits
     if (turn.card.hidden && !turn.written) { turn.closed = true; this._event("written_dropped", { why: "interrupted" }); return; }
     if (turn.written || turn.kind) return this._closeAnswerTurn(turn.written ? "complete" : "interrupted");
-    if (t - turn.startedAt < EARLY_CUT_S && words(turn.card.text) < EARLY_CUT_WORDS) {
+    if (t - turn.startedAt < EARLY_CUT_S && words(ownWords(turn)) < EARLY_CUT_WORDS) {
       // The interviewer paused in mid-question and went on: this start stays on the card until the answer to the whole
       // question writes over it, as on the PC.
       turn.holding = { at: t, heard: this.heard.length };
+      if (turn.writer) this._stopWriting(turn);
       this._event("answer_held", { words: words(turn.card.text) });
       return;
     }
@@ -434,7 +443,7 @@ export class PhoneLive {
     const start = turn.raw;
     turn.draft = turn.draft || turn.card.text;
     turn.raw = /^\s*\p{Ll}/u.test(piece) ? start.trimEnd() + " " : "";       // it carries its cut sentence on: the sentence keeps its start
-    turn.holding = null; turn.startedAt = t; turn.written = turn.kept = turn.goesOn = false; turn.spokenOver = 0;
+    turn.holding = null; turn.startedAt = t; turn.written = turn.kept = turn.goesOn = false; turn.spokenOver = 0; turn.late = !this._writes();
     turn.question = turn.card.question = this.heard.trim();
     this._event("answer_resumed", {});
   }
@@ -444,7 +453,7 @@ export class PhoneLive {
     if (turn.reading) { this._event("repeat_dropped", { heard_words: words(turn.question) }); this._candidateSaid(turn.question); return true; }
     if (turn.question || !turn.raw) return false;
     const more = parseAnswer(turn.raw), last = this.cards[0];
-    if (more && more.answer && last && !last.photo && last.state === "done" && last.endedAt && now() - last.endedAt <= CONTINUE_S) {
+    if (more && more.answer && last && !last.photo && !last.byText && last.state === "done" && last.endedAt && now() - last.endedAt <= CONTINUE_S) {
       last.text = last.text.trimEnd() + " " + more.answer;
       this._event("answer_continued", { words: words(more.answer) });
       this._finish(last);
@@ -479,10 +488,10 @@ export class PhoneLive {
     if (this.cards.length > MAX_CARDS) this.cards.length = MAX_CARDS;
   }
 
-  _closeAnswerTurn(how) {
-    const turn = this.turn;
+  _closeAnswerTurn(how, turn = this.turn) {
     if (!turn || turn.closed) return;
     turn.closed = true; turn.holding = null;
+    if (turn.writer) { turn.writer.ended = how; return; }      // the text model is still writing: _write ends the card
     const card = turn.card;
     if (!card) { if (!turn.no) this._unasked(turn); return; }
     // The text model finishes what stopped in mid-sentence, and what was cut off before the voice model had written it all.
@@ -516,6 +525,89 @@ export class PhoneLive {
   /* The candidate reading an answer on the screen aloud is heard too: that is not a question. */
   _readingAloud(text) { return this.cards.slice(0, 2).some((c) => c.text && readsAloud(text, c.text)); }
 
+  /* The text model's words so far, each time there are more. A server that answers in one piece gives them all at once. */
+  async _streamed(body, ac, on) {
+    let raw = "", t = setTimeout(() => ac.abort(), 12000);
+    try {
+      const r = await fetch(API + "/live/web/text", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, stream: true }), cache: "no-store", signal: ac.signal });
+      if (!(r.ok && r.body && /text\/plain/.test(r.headers.get("content-type") || ""))) {
+        clearTimeout(t);
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d && d.text) on(raw = d.text);
+        return { raw, error: r.ok ? "" : (d && d.error) || "google" };
+      }
+      const reader = r.body.getReader(), dec = new TextDecoder();
+      for (;;) {
+        clearTimeout(t); t = setTimeout(() => ac.abort(), 15000);
+        const { done, value } = await reader.read();
+        if (done) return { raw, error: "" };
+        raw += dec.decode(value, { stream: true });
+        on(raw);
+      }
+    } catch (_) { return { raw, error: "line" }; } finally { clearTimeout(t); }
+  }
+
+  // ── the text model writes the answer (rule write_s) ──────────────────────────────────────────────────────────────
+  _writes() { return this.rules.write_s > 0 && now() >= this.writeAgainAt; }
+
+  /* The voice model has begun to answer: something was asked. */
+  async _write(turn) {
+    const card = turn.card, ac = new AbortController(), t0 = now();
+    const w = turn.writer = { said: "", ended: "", firstAt: 0, asks: ((turn.writer && turn.writer.asks) || 0) + 1, ac };
+    const mine = () => turn.writer === w;
+    const put = () => { card.whole = false; card.shown = true; if (!card.hidden && !this.cards.includes(card)) this._show(card); this._render(); };
+    const voice = (why) => {                      // the voice model's own answer, as without the rule
+      if (!mine() || w.firstAt) return;
+      if (why === "late" && /interrupted|repair/.test(w.ended)) return;       // that one was cut off: this text is the sooner one
+      ac.abort(); clearTimeout(w.timer); turn.writer = null; turn.late = true;
+      this._event("writer_lost", { why, ms: Math.round((now() - t0) * 1000) });
+      card.text = w.said; put();
+      if (w.ended) { turn.closed = false; this._closeAnswerTurn(w.ended, turn); }
+    };
+    w.timer = setTimeout(() => voice("late"), Math.max(500, (this.rules.write_s - (t0 - turn.startedAt)) * 1000));
+    const s = this.setupOf();
+    const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: "complete", first: true,
+      question: card.question, partial: "", earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
+    const { error } = await this._streamed(body, ac, (raw) => {
+      const text = mine() && stripAnswerPrefix(raw.replace(/^\s+/, ""));
+      if (!text) return;
+      if (!w.firstAt) {
+        clearTimeout(w.timer); w.firstAt = now(); this.writeRest = 0;
+        this._event("writer_first", { ms: Math.round((w.firstAt - t0) * 1000) });
+      }
+      card.text = text; put();
+    });
+    if (!mine()) return;
+    if (!w.firstAt) {
+      if (error === "gemini_quota") { this.writeRest = Math.min(this.writeRest * 2 || WRITE_REST_S, WRITE_REST_MOST_S); this.writeAgainAt = now() + this.writeRest; }
+      return voice("failed");
+    }
+    const cut = looksCutShort(card.text);
+    this._event("answer_end", { how: "written", words: words(card.text), cut });
+    turn.writer = null; turn.closed = true; card.byText = true;       // whatever the voice model still says is not needed
+    if (cut) return this._continue(card);
+    const told = "CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: " + card.text;
+    if (this.turn === turn) this.pendingContext = told; else this._context(told);
+    this._finish(card);
+  }
+
+  /* The interviewer goes on: this answer is written again when the whole question is there. What can be read already stays. */
+  _stopWriting(turn) {
+    const w = turn.writer, card = turn.card;
+    turn.writer = null; w.ac.abort(); clearTimeout(w.timer);
+    if (!w.firstAt) { card.text = ""; card.whole = true; }      // never shown: if nothing more comes, the text model writes all of it
+  }
+
+  /* The last words of a question can arrive after the voice model has begun to answer: the text model is told them too. */
+  _wholeQuestion() {
+    const turn = this.turn, w = turn && turn.writer;
+    if (!w || w.firstAt || turn.kind || turn.closed || w.asks >= WRITE_ASKS || words(this.heard) <= words(turn.question)) return;
+    turn.question = turn.card.question = this.heard.trim();
+    w.ac.abort(); clearTimeout(w.timer);
+    const said = w.said;
+    this._write(turn); turn.writer.said = said;
+  }
+
   async _continue(card) {
     const put = (rest) => {
       if (card.dropped) return;
@@ -528,7 +620,7 @@ export class PhoneLive {
     const s = this.setupOf();
     const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: fresh ? "complete" : "continue",
       question: card.question || "(the interviewer's last question)", partial: card.text, earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
-    if (fresh) body.heard_only = true;      // the server's model may say NO_ANSWER: these can be the candidate's own words
+    if (fresh && card.heardAt === undefined) body.heard_only = true;      // the server's model may say NO_ANSWER: these can be the candidate's own words
     const sentenceEnd = /[.!?।]["')*\]]*$/.test(base);
     const tidy = (raw) => {
       let rest = String(raw || "").replace(/^\s+/, "");
@@ -540,34 +632,9 @@ export class PhoneLive {
       if (sentenceEnd) { rest = rest.replace(/^[.…\s]+/, ""); rest = rest.charAt(0).toUpperCase() + rest.slice(1); }
       return rest;
     };
-    let raw = "", got = false;
+    let got = false;
     // streamed: the words are added below as they are written, nothing above them moves
-    try {
-      const ac = card.ac = new AbortController();
-      const first = setTimeout(() => ac.abort(), 12000);
-      const r = await fetch(API + "/live/web/text", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, stream: true }), cache: "no-store", signal: ac.signal });
-      if (r.ok && r.body && /text\/plain/.test(r.headers.get("content-type") || "")) {
-        clearTimeout(first);
-        const reader = r.body.getReader(), dec = new TextDecoder();
-        const idle = () => setTimeout(() => ac.abort(), 15000);
-        let t = idle();
-        for (;;) {
-          const { done, value } = await reader.read();
-          clearTimeout(t);
-          if (done) break;
-          t = idle();
-          raw += dec.decode(value, { stream: true });
-          const rest = tidy(raw);
-          if (rest) { put(rest); got = true; this._render(); }
-        }
-        clearTimeout(t);
-      } else {
-        clearTimeout(first);
-        // a server that answers in one piece: use it as it is
-        const d = r.ok ? await r.json().catch(() => ({})) : {};
-        if (d && d.text) { raw = d.text; const rest = tidy(raw); if (rest) { put(rest); got = true; this._render(); } }
-      }
-    } catch (_) { /* falls back below */ }
+    const { raw } = await this._streamed(body, card.ac = new AbortController(), (all) => { const rest = tidy(all); if (rest) { put(rest); got = true; this._render(); } });
     if (card.dropped) return;        // the voice model answered after all
     if (fresh && /^\W*NO_ANSWER/i.test(raw)) { this._event("backup_no_answer", {}); return this._dealtWith(card, false); }   // nothing was asked: no card
     if (got || /^\W*DONE\W*$/i.test(raw.trim())) {
@@ -730,7 +797,9 @@ export class PhoneLive {
   _event(name, data) { try { this.onEvent(name, data); } catch (_) { /* UI */ } }
 }
 
-const newTurn = (question, startedAt) => ({ raw: "", card: null, kind: "", awaited: false, closed: false, no: false, question, startedAt, written: false, kept: false, goesOn: false, spokenOver: 0, holding: null, draft: "", reading: false });
+const newTurn = (question, startedAt) => ({ raw: "", card: null, kind: "", awaited: false, closed: false, no: false, question, startedAt, written: false, kept: false, goesOn: false, spokenOver: 0, holding: null, draft: "", reading: false, writer: null, late: false });
+/* What the voice model itself has said in this turn. */
+const ownWords = (turn) => (turn.writer ? turn.writer.said : turn.card.text);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* Does this voice model answer right now? One word on a line of its own, never the interview's instructions
