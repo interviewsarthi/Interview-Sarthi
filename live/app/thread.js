@@ -9,7 +9,7 @@ const CHASE = /\bhow (?:will|would|can|do) you (?:actually )?(?:do|fix|handle|pr
 const PUSHBACK = /\bdon'?t you think\b|\bthat'?s not\b|\bbut (?:then|still|how|what about|if|your)\b|\bisn'?t (?:it|that)\b|\bare you sure\b|\bhow can you say\b|\bthen how\b|\bso you need the new\b|\bhow would you consider\b/i;
 const CHASE_SHORT = /^\s*(?:(?:okay|ok|yeah|yes|right|so|and|but)[\s,.]+)*(?:(?:how|why|when|where|roughly|really|meaning|then|and then|idempotent how)(?:\s+[\w'-]+){0,2}|how (?:many|much|big|long|often)\b[^.?!]{0,28}|which (?:one|model|tool|embedding)\b[^.?!]{0,28}|what (?:number|metric|about \w+)\b[^.?!]{0,28}|looked at\b[^.?!]{0,12})[.?!]?\s*$/i;
 const NEW_TOPIC = /\b(?:moving on|let me ask|next question|something else|another question|let'?s (?:do|talk|move))\b/i;
-const STARTS_A_QUESTION = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine)\b[\s,.]*)*(?:what|how|why|when|where|which|who|can|could|would|do|did|does|have|has|are|is|tell|explain|describe|give|you are|you have|you were)\b/i;
+const STARTS_A_QUESTION = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:what|how|why|when|where|which|who|can|could|would|do|did|does|have|has|are|is|tell|explain|describe|give|write|implement|design|compare|define|list|name|walk|you are|you have|you were)\b/i;
 const POINTS_BACK = /\b(?:it|that|this|these|those|them|there|then|same|also|instead)\b/i;
 /* "a function that checks ...": this "that" belongs to its own sentence, not to the last question (engine.py _OWN_THAT). */
 const OWN_THAT = /\b(an?|any|some|one)((?:\s+\w+){1,4})\s+that(?=\s+(?:\w+s|can|could|will|would|are|have|had|did|you|we)\b)/gi;

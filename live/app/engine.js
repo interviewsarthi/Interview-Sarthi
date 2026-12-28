@@ -19,6 +19,11 @@ const BACKLOG_BLOCKS = 100;
  * the PC). So the sound sent since Google last said anything is kept, and after a drop the next line hears it first, once. Less
  * speech than RESEND_LOUD blocks (0.1 s each) is the end of a word Google had already heard. */
 const RESEND_S = 25, RESEND_LOUD = 10;
+/* The next line can die too before Google has said anything on it, so the sound may go out this often again. And when Google
+ * had only written down the start of the question ("What is difference between a"), the whole of it goes out, from this long
+ * before its first words; nobody answers half a question (the PC's test, 29 Dec 2026). */
+const RESENDS_MOST = 2, WORDS_LAG_S = 3;
+const ENDS_OPEN = /\b(?:an?|the|between|of|and|or|to|for|with|in|on|from|by|as|is|are|your|if|about)[^\p{L}\p{N}]*$/iu;
 const TROUBLE_WINDOW_S = 300;
 const RAPID_CLOSE_S = 5, RAPID_WAIT_MOST_S = 15, REFUSED_S = 90;       // a line closed this soon was refused: 2, 4, 8, 15 s until the next try
 const HOME_MOST_S = 120, HOME_SLOW_S = 60, HOME_FLAP_S = 120, HOME_TRY_S = 6;
@@ -104,7 +109,8 @@ export class PhoneLive {
     this.trouble = []; this.refusedSince = null; this.homeFails = 0; this.homeAt = null; this.wentHomeAt = null; this.goHome = false;
     this.reconnecting = false; this.beatTimer = null; this.writeRest = 0; this.writeAgainAt = 0;
     this.lastHeard = 0; this.backup = null; this.unheardSince = null;
-    this.sent = []; this.lastSaid = 0; this.backlogMost = BACKLOG_BLOCKS;     // sent: { t, loud, msg }; lastSaid: when Google last said anything
+    this.sent = []; this.lastSaid = 0; this.backlogMost = BACKLOG_BLOCKS;     // sent, backlog, kept: { t, loud, msg }; lastSaid: when Google last said anything
+    this.resends = 0; this.heardSince = 0;
   }
 
   // ── start / stop ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -155,16 +161,17 @@ export class PhoneLive {
     if (this.stopped) return;
     const t = now();
     if (rms >= VOICED) { this.lastVoiced = t; if (this.unheardSince === null) this.unheardSince = t; }
-    const msg = JSON.stringify({ realtimeInput: { audio: { data: b64(pcm), mimeType: "audio/pcm;rate=16000" } } });
+    const block = { t, loud: rms >= VOICED, msg: JSON.stringify({ realtimeInput: { audio: { data: b64(pcm), mimeType: "audio/pcm;rate=16000" } } }) };
     if (!this.connected || !this.ws || this.ws.readyState !== 1) {
-      this.backlog.push(msg); if (this.backlog.length > this.backlogMost) this.backlog.shift();
+      this.backlog.push(block); if (this.backlog.length > this.backlogMost) this.backlog.shift();
       return;
     }
-    if (this._keepsBack(t, rms)) { this.kept.push(msg); return; }
-    this.sent.push({ t, loud: rms >= VOICED, msg });
+    if (this._keepsBack(t, rms)) { this.kept.push(block); return; }
+    const blocks = [...this.kept.splice(0), block];
+    for (const b of blocks) this.sent.push({ ...b, t });
     while (t - this.sent[0].t > RESEND_S) this.sent.shift();
     if (this.ws.bufferedAmount > 1_000_000) { this._event("audio_dropped", {}); return; }     // the kept seconds go out in one go: 100 blocks are 430,000
-    try { for (const m of this.kept.splice(0)) this.ws.send(m); this.ws.send(msg); } catch (_) { this._repair("send_error"); }
+    try { for (const b of blocks) this.ws.send(b.msg); } catch (_) { this._repair("send_error"); }
   }
 
   /* Is an answer being written that the candidate's own voice would cut off? */
@@ -254,16 +261,21 @@ export class PhoneLive {
     this.reconnecting = true;
     const ours = ["planned", "home", "runaway"].includes(why), lived = this.connected ? now() - this.connectedAt : 0;
     this._closeAnswerTurn("repair");
-    if (!this.turn && !this.backup) this._askBackup("line");   // the line went after a question: it is still answered
+    const missed = (from) => (ours ? [] : this.sent.filter((b) => b.t > from)), loud = (blocks) => blocks.filter((b) => b.loud).length;
+    let lost = missed(this.lastSaid);
+    // Google had only heard the start of the question: all of it goes to the next line
+    const half = !this.turn && this.heard && !(this.backup && this.backup.shown) && loud(lost) >= RESEND_LOUD && this.resends < RESENDS_MOST;
+    if (half) { lost = missed(this.heardSince - WORDS_LAG_S); this._event("half_question_kept", { heard_words: words(this.heard) }); }
+    else if (!this.turn && !this.backup) this._askBackup("line");   // the line went after a question: it is still answered
     this._closeSocket();
     // The new session starts a new turn. The old one, never marked finished by Google, swallowed the next answer
     // (the 1-hour test, 26 Dec 2026: 3 questions of 32 after a reconnect showed nothing).
     this.turn = null; this.heard = ""; this.backup = null; this.unheardSince = null;
-    const lost = ours ? [] : this.sent.filter((b) => b.t > this.lastSaid);
     this.sent = [];
     if (this.kept.length) this.backlog = [...this.kept.splice(0), ...this.backlog].slice(-BACKLOG_BLOCKS);
-    if (lost.filter((b) => b.loud).length >= RESEND_LOUD) {
-      this.backlog = [...lost.map((b) => b.msg), ...this.backlog]; this.backlogMost = BACKLOG_BLOCKS + lost.length;
+    if (loud(lost) >= RESEND_LOUD && this.resends < RESENDS_MOST) {
+      this.resends++;
+      this.backlog = [...lost, ...this.backlog]; this.backlogMost = BACKLOG_BLOCKS + lost.length;
       this._event("unheard_kept", { seconds: Math.round(lost.length / 10) });
     }
     this.onStatus("quiet-repair");
@@ -295,6 +307,7 @@ export class PhoneLive {
       // No more words came: the interviewer had finished, so the cut was real. Or more came and the model says nothing to them.
       const more = this.heard.length > turn.holding.heard, waited = t - turn.holding.at;
       if (waited >= HOLD_MAX_S || (more ? t - this.lastHeard >= R.backup_s && t - this.lastVoiced >= 1.5 : waited >= HOLD_SILENCE_S && t - this.lastVoiced >= HOLD_SILENCE_S)) {
+        if (more && this._nextQuestion(turn, null)) return;
         turn.holding = null; this._event("hold_ended", {});
         if (more) turn.card.question = this.heard.trim();
         this._closeAnswerTurn("interrupted"); this.turn = null; this.heard = "";
@@ -311,7 +324,7 @@ export class PhoneLive {
     }
     if (!turn && this.heard && t - this.lastHeard >= R.backup_s && (t - this.lastVoiced >= 1.5 || t - this.lastHeard >= R.backup_s + 2)) {
       if (!this.backup) this._askBackup("silent");
-      if (this.backup && t - this.lastHeard >= R.mute_s) { this._trouble(); return this._repair("mute"); }
+      if ((this.backup || ENDS_OPEN.test(this.heard)) && t - this.lastHeard >= R.mute_s) { this._trouble(); return this._repair("mute"); }
     }
     if (t - this.connectedAt > 30 && t - this.lastVoiced < 8 && t - this.lastServer > DEAF_S
         && this.unheardSince !== null && t - this.unheardSince > UNHEARD_S) { this._trouble(); return this._repair("deaf"); }
@@ -332,7 +345,7 @@ export class PhoneLive {
       this.connected = true; this.attemptAt = null; this.connectedAt = t;
       this.onStatus("live");
       this._event("connected", { model: this.model });
-      for (const msg of this.backlog.splice(0)) { try { this.ws.send(msg); } catch (_) { break; } }
+      for (const b of this.backlog.splice(0)) { try { this.ws.send(b.msg); this.sent.push({ ...b, t }); } catch (_) { break; } }
       this.backlogMost = BACKLOG_BLOCKS;
       return;
     }
@@ -345,12 +358,13 @@ export class PhoneLive {
     }
     const sc = m.serverContent;
     if (!sc) return;
-    if (sc.inputTranscription || sc.outputTranscription || sc.modelTurn || sc.turnComplete || sc.generationComplete || sc.interrupted) this.lastSaid = t;
+    if (sc.inputTranscription || sc.outputTranscription || sc.modelTurn || sc.turnComplete || sc.generationComplete || sc.interrupted) { this.lastSaid = t; this.resends = 0; }
     if (sc.inputTranscription && sc.inputTranscription.text) {
       if (this.turn && (this.turn.closed || this.turn.no) && t - this.lastOutput >= SETTLE_S) { this.turn = null; this.heard = ""; }   // Google never said "done": new words start a new turn
       if (this.turn && this.turn.awaited) { this.turn = null; this.heard = ""; this._event("written_dropped", { why: "interrupted" }); }      // someone goes on: that is answered
       this.refusedSince = null;
       if (this.backup && this.backup.shown) { this.heard = ""; this.backup = null; }   // new words after the backup answered: the next question
+      if (!this.heard) this.heardSince = t;
       this.heard += sc.inputTranscription.text;
       this.lastHeard = t;
       if (this.heard.length > 1500) this.heard = this.heard.slice(-1500);
@@ -384,7 +398,10 @@ export class PhoneLive {
     turn.awaited = false;
     this.lastOutput = t;                       // also while its words are not shown: new words heard now do not start a new turn
     if (turn.closed || turn.no) return;
-    if (turn.holding) this._resumed(turn, piece, t);
+    if (turn.holding) {
+      if (this._nextQuestion(turn, t)) return this._said(piece, t);
+      this._resumed(turn, piece, t);
+    }
     turn.raw += piece;
     const visible = stripAnswerPrefix(turn.raw);
     if (visible === null) return;
@@ -437,6 +454,19 @@ export class PhoneLive {
       return;
     }
     this._closeAnswerTurn("interrupted");
+  }
+
+  /* The interviewer did not go on after the pause but asked the next question (the PC's test, 29 Dec 2026: "Please write a
+   * Python function ..." landed on the card about REST): the first answer is finished by the text model, the next question
+   * gets its own card. */
+  _nextQuestion(turn, t) {
+    const rest = this.heard.slice(turn.holding.heard).trim();
+    if (!rest || !clearlyNew(rest, { parts: [turn.question] })) return false;
+    this._event("next_question", { heard_words: words(rest) });
+    turn.card.passed = true;
+    this._closeAnswerTurn("interrupted");
+    this.heard = rest; this.turn = t === null ? null : newTurn(rest, t);
+    return true;
   }
 
   _resumed(turn, piece, t) {
@@ -504,7 +534,7 @@ export class PhoneLive {
   /* The voice model heard a question and gave nothing back, or its line went: the text model writes the whole answer. */
   _askBackup(why) {
     const question = this.heard.trim();
-    if (!this.session || (!QUESTION_CUE.test(question) && words(question) < 6)) return;
+    if (!this.session || ENDS_OPEN.test(question) || (!QUESTION_CUE.test(question) && words(question) < 6)) return;
     if (this._readingAloud(question)) { this.heard = ""; return; }
     this.backup = { id: Math.random().toString(36).slice(2), question, text: "", started: Date.now(), state: "continuing", whole: true, shown: false };
     this._event("backup_asked", { why, heard_words: words(question) });
@@ -674,7 +704,7 @@ export class PhoneLive {
       this.memory.push(card.kept);
       if (this.memory.length > MEMORY_MAX) this.memory.shift();
       if (!card.kind) this._line("Interviewer", card.question);
-      if (!card.whole) this._pieceArrived(card, answer);
+      if (!card.whole && !card.passed) this._pieceArrived(card, answer);
     }
     this._render();
     const to = parsed && rewriteTo(this.setupOf().language, card.question, answer);
