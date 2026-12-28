@@ -65,6 +65,9 @@ const EARLY_CLOSE_MIN_SECONDS = 90;
  * A voice is clearly louder than the quietest moments of the last seconds; a fan or a street is not, so they hold nothing. A
  * television can: each time the wait ran out it is half as long the next time, until the room was quiet once. */
 const HOLD_QUIET_S = 1.5, HOLD_MOST_S = 8;
+/* Google can miss that an answer is over, mostly after it took a reply back (29 Dec 2026: 1 to 3 silences of 10 s in an hour).
+ * Not the softest sound for this long and still no reply: tell it that the sound has ended. The next microphone chunk opens the stream again. */
+const PUSH_S = 5;
 const TALK_RMS = 0.012, TALK_OVER_FLOOR = 3, FLOOR_CHUNKS = 50;
 
 const CLOSING_RE = /\b(questions?\s+(do\s+you\s+have\s+)?for\s+(me|us)|any\s+(other\s+|more\s+|further\s+)?questions|wrap(ping)?\s+(it\s+)?up|that'?s\s+all\s+(from|for)|thank\s+you\s+for\s+your\s+time|good\s?bye|be\s+in\s+touch)\b/i;
@@ -188,6 +191,8 @@ export class GeminiLive {
     this._held = null;              // a reply that waits until they are done: { since, parts }
     this._holdMost = HOLD_MOST_S;
     this._takenBack = false;        // ... and was taken back: the done signal that follows belongs to it
+    this._pushed = false;           // PUSH_S: once for each answer
+    this._askedAt = 0;              // the last note that asked for a reply
   }
 
   get healthy() { return this.connected && !this.stopped; }
@@ -255,7 +260,7 @@ export class GeminiLive {
   sendText(text, { turnComplete = true } = {}) {
     if (!this.healthy) return false;
     if (!this._sendJson({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete } })) return false;
-    if (turnComplete) this._replyPendingAt = this._now();
+    if (turnComplete) this._replyPendingAt = this._askedAt = this._now();
     this._event("text_sent", { chars: text.length, turnComplete });
     return true;
   }
@@ -442,6 +447,10 @@ export class GeminiLive {
       return;
     }
     if (this._held) this._holdOver(t);
+    if (this._replyPendingAt !== null && !this._pushed && !this._modelSpeaking && !this._playing && !this._audioEnded && this._lastTalk > 0 && t - Math.max(this._lastVoiced, this._askedAt) >= PUSH_S) {
+      this._pushed = true;
+      if (this._sendJson({ realtimeInput: { audioStreamEnd: true } })) this._event("reply_pushed", { quiet_s: Math.round((t - this._lastVoiced) * 10) / 10 });
+    }
     if (this._lastMicAt !== null && t - this._lastMicAt > 1 && !this._audioEnded) {
       this._audioEnded = true;
       this._sendJson({ realtimeInput: { audioStreamEnd: true } });
@@ -634,7 +643,7 @@ export class GeminiLive {
           this._event('first_audio', { model: this.model, session: this.sessions, duration_ms: Math.round((t - this._connectedAt) * 1000) });
         }
         this._lastOutput = t;
-        this._replyPendingAt = null;
+        this._replyPendingAt = null; this._pushed = false;
         this._failures = 0; this._backoff = 1;
         if (this._activeSince === null) this._activeSince = t;
         if (!this._modelSpeaking) { this._modelSpeaking = true; this._event("model_audio_start", {}); }
