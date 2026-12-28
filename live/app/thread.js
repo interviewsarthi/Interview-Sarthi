@@ -4,6 +4,7 @@
 export const PIECES_MAX = 6;           // a question built in pieces grows to this many parts at most
 const FOLLOWUPS_MAX = 8;               // follow-ups answered in writing on one question, at most
 const FOLLOWUP_SAME = 0.7;             // a follow-up reply sharing this much of its words with an earlier answer adds nothing
+const OWN_POINT_WORDS = 2;             // this many words of its own before "it" or "that" are what "it" means
 const NEW_OWN_WORDS = 5;               // a question this full on its own, sharing one word with the last one, is a new question
 const CHASE = /\bhow (?:will|would|can|do) you (?:actually )?(?:do|fix|handle|prove|ensure|implement) (?:that|this|it)\b|\b(?:be|more) specific\b|\bwhat kind of\b|\bwhat (?:exact|exactly)\b|\bwhich exact\b|\bhow exactly\b|\bwhat function calling\b|\bmy question was\b|\bnot anything like\b|\bnot what i asked\b|\bactually fix\b|\bnew information\b|\bwhat tools?\b|\bwhich tools?\b|\bfor example\b.*\?|\bcan you elaborate\b|\bgive me an example\b/i;
 const PUSHBACK = /\bdon'?t you think\b|\bthat'?s not\b|\bbut (?:then|still|how|what about|if|your)\b|\bisn'?t (?:it|that)\b|\bare you sure\b|\bhow can you say\b|\bthen how\b|\bso you need the new\b|\bhow would you consider\b/i;
@@ -12,9 +13,15 @@ const NEW_TOPIC = /\b(?:moving on|let me ask|next question|something else|anothe
 const STARTS_A_QUESTION = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:what|how|why|when|where|which|who|can|could|would|do|did|does|have|has|are|is|tell|explain|describe|give|write|implement|design|compare|define|list|name|walk|you are|you have|you were)\b/i;
 /* "Imagine our payments service gets slow every evening. ... How do you find it?": a scene of its own (engine.py _SETS_A_SCENE). */
 const SETS_A_SCENE = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:imagine|assume|let'?s say|say (?:you|we|your|our))\b(?:\s+that)?([^.?!]*)/i;
+/* Something was asked, not only told: "Our payments service gets very slow every evening." is the start of a question (engine.py _asks). */
+const ASKS = /\?|\b(?:what|how|why|(?:can|could|would|will|do|did|have|are|were) you|tell|explain|describe|walk me)\b/i;
+const TELLS_YOU = /^[^\p{L}\p{N}_]*(?:(?:okay|ok|yeah|yes|right|so|good|fine|great|alright|now|next)\b[^\p{L}\p{N}_]*)*you (?:are|have|were)\b/iu;
+const asks = (text) => ASKS.test(text) || (STARTS_A_QUESTION.test(text) && !TELLS_YOU.test(text));
 const POINTS_BACK = /\b(?:it|that|this|these|those|them|there|then|same|also|instead)\b/i;
 /* "a function that checks ...": this "that" belongs to its own sentence, not to the last question (engine.py _OWN_THAT). */
 const OWN_THAT = /\b(an?|any|some|one)((?:\s+\w+){1,4})\s+that(?=\s+(?:\w+s|can|could|will|would|are|have|had|did|you|we)\b)/gi;
+/* "What is Kafka, and how does it work?": the "it" in the added part is the question's own (engine.py _ADD_ON). */
+const ADD_ON = /,?\s+and (?:how|what|why|when|where)\b/i;
 const REFERS_BACK = /\b(?:what if|suppose|apart from|you said|you mentioned|is that (?:enough|right|good)|that (?:increases|is not|isn'?t)|do (?:that|this|it) |did (?:that|this|it) |have you done that|you handled it|test that|find that|solve (?:it|that)|differently|did .* not help)\b/i;
 const FRAME_OPENING = /^[^\p{L}\p{N}_]*(?:(?:okay|ok|so|right|now|and|yeah)\b[^\p{L}\p{N}_]*)*(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:tell me|talk|walk me through)\b/iu;
 const STOP_WORDS = new Set("a an the and or but so if then you your i we it is are was were to of in on for with that this how what will would can do does right okay ok like me my us our they them".split(" "));
@@ -27,8 +34,9 @@ const shared = (a, b) => [...a].filter((w) => b.has(w));
 export function clearlyNew(question, thread) {
   const text = question.trim();
   if (NEW_TOPIC.test(text)) return true;
+  if (!thread.parts.some(asks)) return false;      // "Our payments service gets slow." (a pause) "How would you find the reason?"
   const scene = text.match(SETS_A_SCENE);
-  if (!(scene || STARTS_A_QUESTION.test(text)) || POINTS_BACK.test((scene ? scene[1] : text).replace(OWN_THAT, "$1$2"))) return false;
+  if (!(scene || STARTS_A_QUESTION.test(text)) || POINTS_BACK.test((scene ? scene[1] : text.split(ADD_ON)[0]).replace(OWN_THAT, "$1$2"))) return false;
   const mine = meaning(text), about = FRAME_OPENING.test(text);
   const both = shared(mine, meaning(thread.parts.join(" "))).filter((w) => !FRAME_WORDS.has(w) && !(about && w === "about")
     && !((w === "difference" || w === "between") && /difference between/i.test(text)));
@@ -42,7 +50,12 @@ export function followupKind(question, thread) {
   const mine = meaning(text), root = meaning(thread.parts.join(" "));
   if (mine.size >= 4 && root.size && shared(mine, root).length / mine.size >= 0.6) return "reask";
   if (PUSHBACK.test(text)) return "pushback";
-  return CHASE.test(text) || CHASE_SHORT.test(text) || REFERS_BACK.test(text) ? "chase" : "";
+  const back = text.match(CHASE) || text.match(CHASE_SHORT) || text.match(REFERS_BACK);
+  if (!back) return "";
+  // "Tell me about a time you had a disagreement with a teammate, and how you handled it.": the "it" is in the question itself
+  const own = [...meaning(text.slice(0, back.index))].filter((w) => !FRAME_WORDS.has(w) && w !== "about");
+  const said = meaning([...thread.parts, ...thread.chases, ...thread.answers].join(" "));
+  return STARTS_A_QUESTION.test(text) && own.length >= OWN_POINT_WORDS && !own.some((w) => said.has(w)) ? "" : "chase";
 }
 
 /** The reply says what one of the last answers already said. */
