@@ -13,6 +13,9 @@ const NEW_TOPIC = /\b(?:moving on|let me ask|next question|something else|anothe
 const STARTS_A_QUESTION = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:what|how|why|when|where|which|who|can|could|would|do|did|does|have|has|are|is|tell|explain|describe|give|write|implement|design|compare|define|list|name|walk|you are|you have|you were)\b/i;
 /* "Imagine our payments service gets slow every evening. ... How do you find it?": a scene of its own (engine.py _SETS_A_SCENE). */
 const SETS_A_SCENE = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next|please)\b[\s,.]*)*(?:imagine|assume|let'?s say|say (?:you|we|your|our))\b(?:\s+that)?([^.?!]*)/i;
+/* "Our payment service gets very slow every evening. How would you find the reason?": told first, then asked (engine.py _TELLS_FIRST). */
+const TELLS_FIRST = /^\s*(?:(?:okay|ok|yeah|yes|right|so|hmm|good|fine|great|alright|now|next)\b[\s,.]*)*((?:we|our|my|i|the|an?|one|two|your)\b[^.?!]*)[.!]\s+(?=\S)/i;
+const TOLD_WORDS = 4;                  // ... with this much in what is told: "The last one. Why?" is no scene
 /* Something was asked, not only told: "Our payments service gets very slow every evening." is the start of a question (engine.py _asks). */
 const ASKS = /\?|\b(?:what|how|why|(?:can|could|would|will|do|did|have|are|were) you|tell|explain|describe|walk me)\b/i;
 const TELLS_YOU = /^[^\p{L}\p{N}_]*(?:(?:okay|ok|yeah|yes|right|so|good|fine|great|alright|now|next)\b[^\p{L}\p{N}_]*)*you (?:are|have|were)\b/iu;
@@ -35,12 +38,18 @@ export function clearlyNew(question, thread) {
   const text = question.trim();
   if (NEW_TOPIC.test(text)) return true;
   if (!thread.parts.some(asks)) return false;      // "Our payments service gets slow." (a pause) "How would you find the reason?"
-  const scene = text.match(SETS_A_SCENE);
-  if (!(scene || STARTS_A_QUESTION.test(text)) || POINTS_BACK.test((scene ? scene[1] : text.split(ADD_ON)[0]).replace(OWN_THAT, "$1$2"))) return false;
+  let scene = text.match(SETS_A_SCENE);
+  let told = scene || STARTS_A_QUESTION.test(text) ? null : text.match(TELLS_FIRST);
+  if (told && !(!asks(told[1]) && asks(text.slice(told[0].length)) && meaning(told[1]).size >= TOLD_WORDS)) told = null;
+  scene ||= told;
+  const opening = (scene ? scene[1] : text.split(ADD_ON)[0]).replace(OWN_THAT, "$1$2");
+  let back = opening.match(POINTS_BACK);
+  if (back && told && meaning(opening.slice(0, back.index)).size > OWN_POINT_WORDS) back = null;      // "six people and two of them": its own people
+  if (!(scene || STARTS_A_QUESTION.test(text)) || back) return false;
   const mine = meaning(text), about = FRAME_OPENING.test(text);
   const both = shared(mine, meaning(thread.parts.join(" "))).filter((w) => !FRAME_WORDS.has(w) && !(about && w === "about")
     && !((w === "difference" || w === "between") && /difference between/i.test(text)));
-  return !both.length || (both.length === 1 && mine.size >= NEW_OWN_WORDS);
+  return !both.length || (both.length === 1 && mine.size >= NEW_OWN_WORDS && !told);
 }
 
 /** "chase", "pushback" or "reask" of the thread's question; "" for a new question. */
