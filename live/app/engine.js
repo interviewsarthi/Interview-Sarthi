@@ -98,9 +98,17 @@ export function firstSentence(said, least, ended = false) {
   for (const end of ends) {
     const head = said.slice(0, end).trimEnd();
     if (head.includes("```")) return "";
-    if (words(head) >= least && /[.?!।]["”'’)*\]]*$/.test(head) && !NO_END.test(head) && head.split("**").length % 2 && head.split("[[").length === head.split("]]").length) return head;
+    if (words(head) >= least && /[.?!।]["”'’)*\]]*$/.test(head) && !NO_END.test(head)) return marksClosed(head);
   }
   return "";
+}
+
+/* A mark opened in the first sentence and not closed there: the bold goes, a [[ ]] ends with the sentence it is for
+ * (text_writes.py _marks_closed). */
+function marksClosed(head) {
+  if (head.split("[[").length > head.split("]]").length && /\[\[(?:\*\*)?\p{L}[^[\]`\n]*$/u.test(head)) head += "]]";
+  if (head.split("**").length % 2 === 0) head = head.replace(/(^|[\s(["'\u2018\u201c])\*\*(?=\S)(?![^]*\*\*)/, "$1");
+  return head;
 }
 
 /* What the text model wrote to go on from `base`, ready to stand after it; "" = nothing (yet), or "DONE". */
