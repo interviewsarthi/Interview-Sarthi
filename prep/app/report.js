@@ -98,7 +98,7 @@ export async function generateReport({ apiKey, cv, jd, language, transcript, met
   const lines = transcript.map((u, i) => `[${i + 1}] ${u.who === "interviewer" ? "INTERVIEWER" : "CANDIDATE"}: ${u.text}${u.interrupted ? " [cut off]" : ""}`);
   const user = [
     `Mock interview length: ${minutes} minutes. ${jd ? "The role:\n" + jd + "\n" : ""}`,
-    `CANDIDATE CV:\n${cv || "(none)"}`,
+    `CANDIDATE CV (today is ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}; a job "to present" runs until today):\n${cv || "(none)"}`,
     `DELIVERY METRICS (measured from the microphone):\n${describeMetrics(metrics).join("\n")}`,
     `TRANSCRIPT:\n${lines.join("\n")}`,
     ...(assessmentPlan ? [

@@ -120,7 +120,11 @@ async function send(item) {
   try {
     await post("/mock/history/save", { item });
     unqueue(item.id);
-    if (item.kind === "interview") addToCache(item.summary);
+    if (item.kind === "interview") {
+      addToCache(item.summary);
+      const last = mem.get(K.last, null);          // marked: the list above forgets after CACHE_DAYS, and then it was offered for import again
+      if (last && importId(last) === item.id) mem.set(K.last, { ...last, in_account: true });
+    }
     emit(item.id, "saved");
     changed();
     return "saved";
@@ -329,13 +333,15 @@ export function exportText(items) {
 
 // ---------------------------------------------------------------- reports saved before history
 
+const importId = (record) => record.id || `iv-l-${String(record.at).replace(/[^0-9TZ]/g, "")}`;
+
 /* The full report this browser still holds, if it is not in the account yet. Older reports kept only a score
  * and cannot be rebuilt. A demo report counts once the pass has unlocked it. */
 export function importable() {
   const last = mem.get(K.last, null);
-  if (!last || !last.report || last.locked) return [];
+  if (!last || !last.report || last.locked || last.in_account) return [];
   const ids = new Set((cached().items || []).map((s) => s.id));
-  const record = last.id ? last : { ...last, id: `iv-l-${String(last.at).replace(/[^0-9TZ]/g, "")}` };
+  const record = { ...last, id: importId(last) };
   return ids.has(record.id) ? [] : [record];
 }
 

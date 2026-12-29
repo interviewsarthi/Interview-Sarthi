@@ -12,12 +12,12 @@
  */
 
 import { AudioIO } from "./audio.js?v=20261008-bluetooth";
-import { GeminiLive } from "./live.js?v=20261229-long";
-import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261022-hour";
-import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261022-hour";
+import { GeminiLive } from "./live.js?v=20261229-person";
+import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261229-person";
+import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261229-person";
 import { readDocFile, tidy, guessName } from "./cv.js";
 import { computeMetrics } from "./metrics.js";
-import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261229-wait";
+import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261229-person";
 import { interviewProgress } from "./assessment.js";
 import { assessmentText } from "./assessment-view.js?v=20260923-jd-plan";
 import { reportHtml, wireReport } from "./report-view.js?v=20261001-site";
@@ -38,7 +38,7 @@ import { fillFrom, readProfile, saveFromPrep, saveKey } from "./mysarthi.js?v=20
 import { carryFocus, reportChanges, summarize, trackKey } from "./progress.js";
 import { coachingBrief } from "./coaching.js?v=20261001-faststart";
 import { refreshAnalyses } from "./insights.js?v=20261012-models38";
-import { REDRILL_SECONDS, buildRedrillInstructions, compareAnswers, redrillItem, redrillNotes, redrillProgress, redrillSource } from "./redrill.js?v=20261022-hour";
+import { REDRILL_SECONDS, buildRedrillInstructions, compareAnswers, redrillItem, redrillNotes, redrillProgress, redrillSource } from "./redrill.js?v=20261229-person";
 
 const $ = (id) => document.getElementById(id);
 // Technical output is available only when support explicitly requests this URL.
@@ -73,7 +73,7 @@ const LOW_FREE_SECONDS = 5 * 60;      // when the pass offer appears during a fr
 
 const S = { cv: "", jd: "", practiceFocus: "role", targetRole: "", targetLevel: "", name: "", language: "English", minutes: 12, voice: "Kore", key: "", hash: "", ent: null, plan: "m" };
 // This build, in the diagnostics timelines and Help reports: compare problems before and after a release by it.
-const RELEASE = "20261229-long";
+const RELEASE = "20261229-person";
 let lastScreen = "s-cv";
 let assessmentPlan = null, planPending = null, startController = null;
 let audio = null, live = null, timer = null, startedAt = 0, plannedSeconds = 0, ending = false;

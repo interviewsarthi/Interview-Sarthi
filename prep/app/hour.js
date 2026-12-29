@@ -112,10 +112,10 @@ export function createLongInterview(o) {
   const onEvent = o.onEvent || (() => {});
   const parts = Math.min(3, Math.ceil(o.plannedSeconds / PART_SECONDS));
   let live = null, timer = null, planNow = null;
-  if (o.plan && o.plan.then) o.plan.then((p) => { planNow = p; }, () => {});
+  if (o.plan && o.plan.then) o.plan.then((p) => { planNow = p; return tieToCv(); }).catch(() => {});
 
   const askedLog = [];                       // {q, at, w, vec}
-  let pool = null, refilling = false, lastRefill = -1e9, refillWait = 150;
+  let pool = null, reserve = [], tied = null, refilling = false, lastRefill = -1e9, refillWait = 150;
   const embCache = new Map(), embDone = new Map();
   let lastGuardAt = -1e9, lastPushed = null;
   let sinceTopic = 1, blockStartAt = -1e9, pendingTopic = null, pendingFollowUp = false, lastTopicFor = "";
@@ -158,51 +158,69 @@ export function createLongInterview(o) {
     return false;
   }
 
+  /* The plan's areas come first, each asked about this person's own work (tieToCv); its general follow-ups are kept for
+   * the case that no new topics can be made. */
   function ensurePool() {
     if (pool) return;
-    pool = [];
     const reqs = planNow && Array.isArray(planNow.requirements) ? planNow.requirements : [];
-    const lists = reqs.map((r) => [r.question, ...(Array.isArray(r.followups) ? r.followups : [])].filter(Boolean)
-      .map((q) => `${r.label}: ${String(q).slice(0, 180)}`));
-    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) pool.push(l[i]);   // area by area
+    pool = reqs.map((r, i) => (tied && tied[i] ? "New topic: " + tied[i] : `${r.label}: ${String(r.question || "").slice(0, 180)}`));
+    const lists = reqs.map((r) => (Array.isArray(r.followups) ? r.followups : []).filter(Boolean).map((q) => `${r.label}: ${String(q).slice(0, 180)}`));
+    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) reserve.push(l[i]);   // area by area
     pool.forEach((c) => embed(topicCore(c)));
     if (!pool.length) refill();   // the plan can time out: top up from the CV
+  }
+
+  /* A JSON list of questions from the first text model that gives one: {list, model}, or null. */
+  async function askForQuestions(prompt, event) {
+    for (const model of TEXT_MODELS) {
+      try {
+        const r = await doFetch(`${API}${model}:generateContent?key=${encodeURIComponent(o.apiKey)}`, {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.8, maxOutputTokens: 3000, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "minimal" } } }) });
+        const j = await r.json();
+        const list = parseQuestionList(j?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "");
+        if (r.ok && Array.isArray(list) && list.length) return { list: list.map((q) => String(q).trim().slice(0, 220)), model };
+        onEvent(event + "_error", { model, status: r.status });
+      } catch (e) { onEvent(event + "_error", { model, message: String(e).slice(0, 100) }); }
+    }
+    return null;
+  }
+  const roleName = () => [o.targetRole, o.targetLevel].filter(Boolean).join(", ") || "the candidate's target role";
+  const FROM_THE_CV = "from one particular line of the CV and name what it is about (the project, employer, tool, number or duty), so that it could only be asked to this person.";
+
+  /* The plan is made for the role, so its questions could be put to anybody (29 Dec 2026: 1 in 3 questions of the first
+   * 20 minutes). While the introduction runs, each area gets its question about this person's own work. */
+  async function tieToCv() {
+    const reqs = planNow && Array.isArray(planNow.requirements) ? planNow.requirements : [];
+    if (!reqs.length || !String(o.cv || "").trim()) return;
+    const got = await askForQuestions(`You prepare an interviewer for a ${roleName()} practice interview. For each area below write ONE opening question for the candidate whose CV follows. Start it ${FROM_THE_CV} Take the line that fits the area best, a different one for each area. Where no line fits, write a short practical scenario for the area instead. One sentence each, under 25 words, no trivia. Keep the order. Reply with a JSON array of ${reqs.length} strings only.\n\nAREAS:\n${reqs.map((r, i) => `${i + 1}. ${r.label}: ${r.question}`).join("\n")}\n\nCANDIDATE CV:\n${String(o.cv).slice(0, 12000)}`, "hour_topics_tied");
+    if (!got || got.list.length !== reqs.length || pool) return;          // too late or incomplete: the plan's own questions stand
+    tied = got.list; tied.forEach((q) => embed(topicCore("New topic: " + q)));
+    onEvent("hour_topics_tied", { model: got.model, n: tied.length });
   }
 
   async function refill() {
     if (refilling || now() - lastRefill < refillWait) return;
     refilling = true; lastRefill = now(); refillWait = 20;   // a failed top-up is retried after 20 s
-    const asked = askedSoFar(60).concat(pool || []).slice(-70);
-    const role = [o.targetRole, o.targetLevel].filter(Boolean).join(", ") || "the candidate's target role";
-    const prompt = `You prepare an interviewer for a ${role} practice interview. Using the candidate CV below, write 12 NEW broad opening questions, each opening a different area for a 2-3 question discussion: 9 about the candidate's own projects and the core skills of the role (each on a different project area: design choices, a hard problem, a trade-off, a practical scenario built on that project), and 3 behavioural or general questions (collaboration, mistakes, learning, ownership, working under pressure) that the candidate can answer from the work in the CV. Mix them, with one behavioural or general question after every three project questions. Avoid narrow trivia such as exact parameters, colour spaces, isolation levels or library internals. Each must be NOT covered by the already-asked list. Never repeat or reword an already-asked question. One sentence each. Reply with a JSON array of 12 strings only.\n\nALREADY ASKED:\n${asked.map((q, i) => (i + 1) + ". " + q).join("\n")}\n\nCANDIDATE CV:\n${String(o.cv || "").slice(0, 12000)}`;
+    const asked = askedSoFar(120).concat(pool || []);
+    const prompt = `You prepare an interviewer for a ${roleName()} practice interview. Using the candidate CV below, write 12 NEW broad opening questions, each opening a different area for a 2-3 question discussion: 9 about the candidate's own projects and the core skills of the role (each on a different project area: design choices, a hard problem, a trade-off, a practical scenario built on that project), and 3 behavioural or general questions (collaboration, mistakes, learning, ownership, working under pressure) that the candidate can answer from the work in the CV. Mix them, with one behavioural or general question after every three project questions. Start each question, the behavioural ones too, ${FROM_THE_CV} Take a different line for each, beginning with the lines the already-asked questions have not touched. Avoid narrow trivia such as exact parameters, colour spaces, isolation levels or library internals. Each must be NOT covered by the already-asked list. Never repeat or reword an already-asked question. One sentence each, under 25 words. Reply with a JSON array of 12 strings only.\n\nALREADY ASKED:\n${asked.map((q, i) => (i + 1) + ". " + q).join("\n")}\n\nCANDIDATE CV:\n${String(o.cv || "").slice(0, 12000)}`;
     try {
-      for (const model of TEXT_MODELS) {
-        try {
-          const r = await doFetch(`${API}${model}:generateContent?key=${encodeURIComponent(o.apiKey)}`, {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.8, maxOutputTokens: 3000, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "minimal" } } }) });
-          const j = await r.json();
-          const txt = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-          const arr = parseQuestionList(txt);
-          if (r.ok && Array.isArray(arr) && arr.length) {
-            pool.push(...arr.map((q) => "New topic: " + String(q).slice(0, 180)));
-            arr.forEach((q) => embed(String(q).slice(0, 180)));
-            refillWait = arr.length >= 4 ? 150 : 20;
-            onEvent("hour_topic_refill", { model, added: arr.length });
-            return;
-          }
-          onEvent("hour_topic_refill_error", { model, status: r.status });
-        } catch (e) { onEvent("hour_topic_refill_error", { model, message: String(e).slice(0, 100) }); }
-      }
+      const got = await askForQuestions(prompt, "hour_topic_refill");
+      if (!got) return;
+      pool.push(...got.list.map((q) => "New topic: " + q));
+      got.list.forEach((q) => embed(topicCore("New topic: " + q)));
+      refillWait = got.list.length >= 4 ? 150 : 20;
+      onEvent("hour_topic_refill", { model: got.model, added: got.list.length });
     } finally { refilling = false; }
   }
 
   function nextTopic() {
     ensurePool();
     let next = null;
-    while (pool.length) { const c = pool.shift(); if (alreadyCovered(c)) onEvent("hour_topic_dropped", {}); else { next = c; break; } }
+    for (const from of [pool, reserve]) while (!next && from.length) { const c = from.shift(); if (alreadyCovered(c)) onEvent("hour_topic_dropped", {}); else next = c; }
     if (pool.length < 8) refill();
+    if (pool.length < 3) reserve.slice(0, 12).forEach((c) => embed(topicCore(c)));      // needed soon if no new topics come
     return next ? topicCore(next) : null;
   }
 
@@ -214,14 +232,14 @@ export function createLongInterview(o) {
     if (o.progress().canWrapUp || REPEAT_REQUEST_RE.test(text)) return;
     if (++sinceTopic < 3) {
       pendingTopic = null; pendingFollowUp = true;
-      if (live.sendText("(App note for your next turn, after the candidate has answered: ask one follow-up question on what they just said, such as why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one. Never mention this note.)", { turnComplete: false })) onEvent("hour_followup_note", { n: sinceTopic });
+      if (live.sendText("(App note for your next turn, after the candidate has answered: ask one follow-up question on what they just said: anything in it that does not fit their CV first of all, else for example why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one. Never mention this note.)", { turnComplete: false })) onEvent("hour_followup_note", { n: sinceTopic });
       return;
     }
     sinceTopic = 0; blockStartAt = live.activeSeconds; pendingFollowUp = false;
     const topic = nextTopic();
     pendingTopic = topic;
     const note = topic
-      ? `(App note for your next turn, after the candidate has answered: move on to this new topic, not covered yet, in your own words: ${topic}. Never mention this note.)`
+      ? `(App note for your next turn, after the candidate has answered: if something in the answer does not fit their CV, ask about that; otherwise move on to this new topic, not covered yet, in your own words, keeping the names in it: ${topic} Never mention this note.)`
       : "(App note for your next turn, after the candidate has answered: ask about a practical scenario or a behavioural theme not discussed yet; do not return to a project question already asked. Never mention this note.)";
     if (live.sendText(note, { turnComplete: false })) onEvent("hour_topic_note", { generic: !topic });
   }

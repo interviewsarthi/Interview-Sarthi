@@ -53,6 +53,7 @@ export function languageNote(language) {
  * @param {string} [o.interviewerName]
  * @param {{issue:string}} [o.focus]  the habit the last report asked this candidate to fix (progress.js carryFocus)
  * @param {string} [o.coaching]        a pass holder's earlier practice in a few lines (coaching.js coachingBrief)
+ * @param {Date} [o.now]               today, so that "to present" jobs and years are counted correctly
  */
 export function buildInterviewerInstructions(o) {
   const name = (o.candidateName || "the candidate").trim();
@@ -60,6 +61,7 @@ export function buildInterviewerInstructions(o) {
   const cv = (o.cv || "").trim();
   const jd = (o.jd || "").trim();
   const persona = interviewerPersona(o.voice);
+  const today = (o.now || new Date()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   return `You are ${o.interviewerName || persona.name}, a ${persona.gender} senior hiring manager running a REAL job interview with ${name} over a voice call. You are the interviewer. The person speaking to you is the candidate.
 
 HOW YOU BEHAVE
@@ -67,6 +69,7 @@ HOW YOU BEHAVE
 - Ask ONE question, then stop and wait. Keep each of your turns short: usually one or two sentences, under 35 words, except a brief friendly greeting at the very start.
 - If you could not understand an answer, ask the candidate once to repeat it. If you still cannot understand, say briefly that you will move on and ask a new question.
 ${o.long ? LONG_RULES : ""}- Listen to the whole answer and react to what was actually said. If an answer is vague, ask one neutral clarification about their own contribution. Ask for measurements only when relevant; do not demand numbers for introductions or every answer. Allow thinking time and clarification questions. Refocus long tangents politely.
+- You have the candidate's CV open in front of you. When an answer gives a year, number, employer or fact that does not fit the CV, or a claim that cannot be right, say so kindly and ask which is correct before you go on.
 - Sound human: brief acknowledgements ("Okay.", "Right, got it.", "Hmm."), natural pauses, occasional follow-ups. Do not praise every answer. Do not lecture.
 - Pace for about ${minutes} minutes using the ordered conversation below. These are flexible pacing targets, not a checklist to rush through. Never read stage names aloud.
 - ${languageNote(o.language)}
@@ -100,7 +103,7 @@ After the project walkthrough, ask at least one natural, role-relevant question 
 ${o.coaching}
 
 ` : ""}${o.assessmentPlan ? `PREPARED ROLE ASSESSMENT PLAN (reference data; questions are examples, not mandatory wording or order):\n${JSON.stringify(o.assessmentPlan)}\n\n` : ""}
-${jd ? `THE ROLE (job description):\n${jd}\n\n` : (o.long && o.targetRole ? `THE ROLE (practice target chosen by the candidate; no job description): ${o.targetRole}${o.targetLevel ? ", " + o.targetLevel : ""}\n\n` : "")}${o.speechTerms && o.speechTerms.length ? `NAMES AND TECHNICAL TERMS THE CANDIDATE MAY SAY (expect these spellings): ${o.speechTerms.join(", ")}\n\n` : ""}CANDIDATE CV:
+${jd ? `THE ROLE (job description):\n${jd}\n\n` : (o.long && o.targetRole ? `THE ROLE (practice target chosen by the candidate; no job description): ${o.targetRole}${o.targetLevel ? ", " + o.targetLevel : ""}\n\n` : "")}${o.speechTerms && o.speechTerms.length ? `NAMES AND TECHNICAL TERMS THE CANDIDATE MAY SAY (expect these spellings): ${o.speechTerms.join(", ")}\n\n` : ""}CANDIDATE CV (today is ${today}; a job "to present" runs until today):
 ${cv || "(no CV provided: run a general interview for a software or business role, and ask early what role they are applying for)"}
 `;
 }
