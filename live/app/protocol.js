@@ -4,7 +4,7 @@ const WRAPPING = /^(?!```)[`"' ]+/;      // in front only, as in the Windows app
 const JUNK = /<[^<>]{0,40}>|\{[^{}]{0,40}\}/g;
 const ONLY_MARKS = /^(?:\s*(?:<[^<>]{0,40}>|\{[^{}]{0,40}\}))+\s*(?:[<{][^<>{}]{0,40})?$/;   // "<no speech>{pause}" and nothing else yet: not an answer
 const HAS_LETTERS = /[A-Za-zऀ-ॿ]/;
-const MADE_UP = /^\s*\[\s*made[\s-]*up(?:\s+(?:example|story))?\s*\]\s*:?\s*/i;
+export const MADE_UP = /^\s*\[\s*made[\s-]*up(?:\s+(?:example|story))?\s*\]\s*:?\s*/i;
 const CLAIM = /\[\[(?=[^\[\]`\n]*?\w\s+\w)([^\[\]`\n]+?)\]\]/g;
 const FENCE = /```([a-zA-Z0-9_+#-]*)\n?([\s\S]*?)```/;
 const TRAILING_CHECKIN = new RegExp(
@@ -163,6 +163,7 @@ export function partialView(visible) {
   let madeUp = false;
   const m = t.match(MADE_UP);
   if (m) { madeUp = true; t = t.slice(m[0].length); }
+  else if (/^\s*\[[^\]]{0,15}$/.test(t)) t = "";          // the label is still coming
   const claims = [...t.matchAll(CLAIM)].map((c) => c[1].trim());
   t = plainSigns(t.replace(CLAIM, "$1").replace(/\[\[|\]\]/g, ""));
   return { text: t, madeUp, claims };

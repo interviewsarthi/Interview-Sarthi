@@ -1,7 +1,7 @@
 /* Live Sarthi on the phone: the listening engine. */
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
-import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo } from "./protocol.js?v=20261226-models";
+import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, MADE_UP } from "./protocol.js?v=20261229-line";
 import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
@@ -106,11 +106,16 @@ export function firstSentence(said, least, ended = false) {
 /* What the text model wrote to go on from `base`, ready to stand after it; "" = nothing (yet), or "DONE". */
 function restAfter(base, raw) {
   let rest = stripAnswerPrefix(String(raw || "").replace(/^\s+/, ""));
+  if (rest !== null) rest = rest.replace(MADE_UP, "");
+  if (rest && /^\[[^\]]{0,15}$/.test(rest)) return "";         // the marker is still coming
   if (rest === null || /^\W*D(O(N(E)?)?)?\W*$/i.test(rest.trim())) return "";   // "DONE" (or its start): nothing to add
   if (base) rest = dropReopening(dropOpening(dropRepeat(base, dropOpening(rest))));
   if (/[.!?।]["')*\]]*$/.test(base)) { rest = rest.replace(/^[.…\s]+/, ""); rest = rest.charAt(0).toUpperCase() + rest.slice(1); }
   return rest;
 }
+
+/* `base` and the rest of the answer. Its [made-up] is for the whole answer: it goes to the very start, where the card looks for it. */
+const joined = (base, rest, raw) => (MADE_UP.test(stripAnswerPrefix(String(raw || "").replace(/^\s+/, "")) || "") && !MADE_UP.test(base) ? "[made-up] " : "") + (base ? base + " " + rest : rest);
 
 export class PhoneLive {
   /**
@@ -657,7 +662,7 @@ export class PhoneLive {
         clearTimeout(w.timer); w.firstAt = now(); this.writeRest = this.writeLates = 0;
         this._event("writer_first", { ms: Math.round((w.firstAt - t0) * 1000) });
       }
-      card.text = opening ? opening + " " + text : text; put();
+      card.text = opening ? joined(opening, text, raw) : text; put();
     });
     if (!mine()) return;
     if (!w.firstAt && opening && !error && /^\W*DONE\W*$/i.test(all.trim())) return voice("done");
@@ -728,10 +733,10 @@ export class PhoneLive {
   }
 
   async _continue(card) {
-    const put = (rest) => {
+    const put = (rest, raw) => {
       if (card.dropped) return;
       if (card.whole && !card.shown) { card.shown = true; this._show(card); this._dealtWith(card, true); }
-      card.text = base ? base + " " + rest : rest;
+      card.text = joined(base, rest, raw);
     };
     const base = card.text.trimEnd();
     const fresh = card.whole && !base;           // nothing is on the screen yet: the whole answer is written here
@@ -743,7 +748,7 @@ export class PhoneLive {
     const tidy = (raw) => restAfter(base, raw);
     let got = false;
     // streamed: the words are added below as they are written, nothing above them moves
-    const { raw } = await this._streamed(body, card.ac = new AbortController(), (all) => { const rest = tidy(all); if (rest) { put(rest); got = true; this._render(); } });
+    const { raw } = await this._streamed(body, card.ac = new AbortController(), (all) => { const rest = tidy(all); if (rest) { put(rest, all); got = true; this._render(); } });
     if (card.dropped) return;        // the voice model answered after all
     if (fresh && /^\W*NO_ANSWER/i.test(raw)) { this._event("backup_no_answer", {}); return this._dealtWith(card, false); }   // nothing was asked: no card
     if (got || /^\W*DONE\W*$/i.test(raw.trim())) {
@@ -761,7 +766,7 @@ export class PhoneLive {
       this._event("continued", { words: 0, done: true });
       if (fresh) return this._dealtWith(card, false);   // not a question after all: no card
     } else if (rest) {
-      put(rest);
+      put(rest, r.text);
       this._event("continued", { words: words(rest) });
       this._context(READ_NOW + card.text);
     } else if (r.error === "network" && await this._lineIsBack(card)) {

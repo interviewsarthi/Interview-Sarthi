@@ -4,7 +4,7 @@ import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.j
 import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261226-models";
 import { Mic } from "./mic.js?v=20261123-follow";
 import { PhoneLive } from "./engine.js?v=20261229-line";
-import { answerHtml, partialView, esc } from "./protocol.js?v=20261226-models";
+import { answerHtml, partialView, esc } from "./protocol.js?v=20261229-line";
 import { hear, norm } from "./follow.js?v=20261123-jump";
 import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261224-demo";
 import { readFragment, openParcel, setupPatch, listWords } from "./handoff.js?v=20261203-handoff";
