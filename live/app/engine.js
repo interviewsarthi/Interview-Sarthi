@@ -482,7 +482,11 @@ export class PhoneLive {
 
   /* An answer to nothing anyone said: the last answer goes on after a pause, or it was only noise (as on the PC). */
   _unasked(turn) {
-    if (turn.reading) { this._event("repeat_dropped", { heard_words: words(turn.question) }); this._candidateSaid(turn.question); return true; }
+    if (turn.reading) {
+      this._event("repeat_dropped", { heard_words: words(turn.question) }); this._candidateSaid(turn.question);
+      const h = this.heard.trim(); this.heard = h.startsWith(turn.question) ? h.slice(turn.question.length).trim() : "";      // the next question does not begin with these words
+      return true;
+    }
     if (turn.question || !turn.raw) return false;
     const more = parseAnswer(turn.raw), last = this.cards[0];
     if (more && more.answer && last && !last.photo && !last.byText && last.state === "done" && last.endedAt && now() - last.endedAt <= CONTINUE_S) {
