@@ -2,7 +2,7 @@
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
 import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo } from "./protocol.js?v=20261226-models";
-import { PIECES_MAX, asks, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
+import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
@@ -758,6 +758,10 @@ export class PhoneLive {
       return;
     }
     const spoke = !th || this.candidateAt === null || this.candidateAt > th.since;       // a candidate never heard yet: their silence says nothing
+    if (th && !spoke && saidAgain(card.question, th)) {      // asked once more to a silent candidate: its own card has answered it
+      th.since = card.heardAt; th.answers.push(answer);
+      return this._event("followup_same", {});
+    }
     if (th && !spoke && th.parts.length < PIECES_MAX && !clearlyNew(card.question, th)) {
       th.parts.push(card.question); th.since = card.heardAt; th.answers.push(answer);
       return this._askWritten("whole", th.parts.join(" "), { parts: th.parts });
