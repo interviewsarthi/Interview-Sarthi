@@ -12,6 +12,21 @@ export function splitMadeUp(text) {
   const rest = String(text || "").replace(MADE_UP, (_, open, close) => { found = true; return open.length > 2 && close.length < 3 ? "[[" : close.length > 2 && open.length < 3 ? "]] " : ""; });
   return found ? [true, rest.trimStart().replace(/^[*_]*ANSWER\s*[:\uff1a][*_]*\s*/i, "")] : [false, String(text || "")];
 }
+/** Does the answer tell of something that happened? The text model also marked 8 of 151 answers as made up that told no event, and the card
+ *  said so over plain advice. Without a past tense the mark goes; in doubt it stays. English answers only (answer_protocol.py tells_of_the_past). */
+const PAST = new RegExp("(?=(?<![\\w'’])([a-z][a-z'’]*)\\s+(?:(?:just|also|then|really|actually|once|even|never|finally|only|quickly|both|all|almost|nearly|always|usually)\\s+){0,2}" +
+  "(?:(?:did|could|was|were|had)n['’]t|was|were|had|did|went|saw|took|made|got|wrote|ran|found|broke|lost|kept|came|told|said|knew|thought|brought|bought|built|sent|spent|left|met|sat|stood|" +
+  "fell|felt|held|gave|grew|led|began|chose|caught|taught|dealt|drove|meant|paid|slept|woke|threw|stuck|sold|spoke|hung|bit|blew|froze|won|fought|heard|quit|became|understood|forgot|drew|rose|shook|swept|wore|(?!need|feed|speed|seed|indeed|hundred)[a-z]{2,}ed)\\b)", "gi");
+const NO_DOER = new Set("what is are am be been being gets get getting have has having would will can could should might may must to if a an the and or of for with by not when every each your our their its his her my any some no more most well too than as very fully in on at from into".split(" "));
+const ONLY_IF = /\b(?:if|unless|imagine|suppose|until|once)(?:\s+[\w'’]+){0,3}\s*$/i;
+const HAVE_DONE = /\b(?:I|we)(?:['’]ve|\s+have)\s+(?!to\b|got\b|no\b|an?\b|the\b|any\b|some\b)\w|\bI\s+(?:set|put|cut|hit)\b/i;
+export function tellsOfThePast(text) {
+  const t = text.replace(/\[\[|\]\]|\*\*|```[\s\S]*?```|`[^`]*`/g, "");
+  return HAVE_DONE.test(t) || [...t.matchAll(PAST)].some((m) => {
+    const doer = m[1].toLowerCase().replace(/’/g, "'");
+    return !NO_DOER.has(doer) && !/(?:n't|'(?:ve|d|s|ll|re))$/.test(doer) && !ONLY_IF.test(t.slice(Math.max(0, m.index - 40), m.index));
+  });
+}
 /** More letters of another script than Latin or Devanagari (Greek and the signs of a formula do not count), as in the Windows app. */
 export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f\u1e00-\u1eff\u2100-\u214f\uff00-\uff5e\u{1d400}-\u{1d7ff}])\p{L}/gu) || []).length
   > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
