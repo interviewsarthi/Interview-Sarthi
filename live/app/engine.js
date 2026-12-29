@@ -149,7 +149,7 @@ export class PhoneLive {
     this.backlog = []; this.lastServer = 0; this.lastVoiced = 0; this.lastOutput = 0; this.connectedAt = 0;
     this.attemptAt = null; this.goAway = false; this.failures = 0; this.modelSwitches = 0; this.timers = []; this.kept = [];
     this.trouble = []; this.refusedSince = null; this.homeFails = 0; this.homeAt = null; this.wentHomeAt = null; this.goHome = false;
-    this.reconnecting = false; this.beatTimer = null; this.writeRest = 0; this.writeAgainAt = 0; this.writeLates = 0;
+    this.reconnecting = false; this.beatTimer = null; this.writeRest = 0; this.writeAgainAt = 0; this.writeLimitUntil = 0; this.writeLates = 0;
     this.lastHeard = 0; this.backup = null; this.unheardSince = null;
     this.sent = []; this.lastSaid = 0; this.backlogMost = BACKLOG_BLOCKS;     // sent, backlog, kept: { t, loud, msg }; lastSaid: when Google last said anything
     this.resends = 0; this.heardSince = 0;
@@ -518,7 +518,7 @@ export class PhoneLive {
     turn.wentOn = this.heard.length > turn.holding.heard;        // the interviewer said more: the whole question is answered in writing (gemini_realtime_live.py _text_writes)
     turn.draft = turn.draft || turn.card.text;
     turn.raw = /^\s*\p{Ll}/u.test(piece) ? start.trimEnd() + " " : "";       // it carries its cut sentence on: the sentence keeps its start
-    turn.holding = null; turn.startedAt = t; turn.written = turn.kept = turn.goesOn = false; turn.spokenOver = 0; turn.late = !this._writes();
+    turn.holding = null; turn.startedAt = t; turn.written = turn.kept = turn.goesOn = false; turn.spokenOver = 0; turn.late = !this._writes(turn.wentOn);
     turn.question = turn.card.question = this.heard.trim();
     this._event("answer_resumed", {});
   }
@@ -639,7 +639,9 @@ export class PhoneLive {
   }
 
   // ── the text model writes the answer (rule write_s) ──────────────────────────────────────────────────────────────
-  _writes() { return this.rules.write_s > 0 && now() >= this.writeAgainAt; }
+  /* wentOn: also while the first text model rests at its limit. Alone the voice model answers only the second half of 2 in 7 questions
+   * asked in two halves (Windows check, 29 Dec 2026), so for these the server asks the next text model (engine.py _realtime_write). */
+  _writes(wentOn = false) { return this.rules.write_s > 0 && (now() >= this.writeAgainAt || (wentOn && now() < this.writeLimitUntil)); }
 
   /* Rule open_words: fast and like a person (owner, 29 Dec 2026; text_writes.py OpenFirst). The voice model's first sentence stands on the
    * card as it comes; the text model writes the rest while it is read. Nothing in time: the voice model's own words go on. */
@@ -675,13 +677,13 @@ export class PhoneLive {
     w.timer = setTimeout(() => voice("late"), opening ? Math.max(OPEN_LEAST_S, Math.min(OPEN_MOST_S, words(opening) / READ_WORDS_S)) * 1000
       : Math.max(500, (this.rules.write_s - (t0 - turn.startedAt)) * 1000));
     const s = this.setupOf();
-    const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: opening ? "continue" : "complete", first: true,
+    const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: opening ? "continue" : "complete", first: true, paused: Boolean(turn.wentOn),
       question: card.question, partial: opening, earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
     const { raw: all, error } = await this._streamed(body, ac, (raw) => {
       const text = mine() && (opening ? restAfter(opening, raw) : stripAnswerPrefix(raw.replace(/^\s+/, "")));
       if (!text) return;
       if (!w.firstAt) {
-        clearTimeout(w.timer); w.firstAt = now(); this.writeRest = this.writeLates = 0;
+        clearTimeout(w.timer); w.firstAt = now(); this.writeLates = 0; if (!turn.wentOn) this.writeRest = 0;
         this._event("writer_first", { ms: Math.round((w.firstAt - t0) * 1000) });
       }
       card.text = opening ? joined(opening, text, raw) : text; put();
@@ -734,7 +736,7 @@ export class PhoneLive {
 
   _writeRests(error) {
     if (error !== "gemini_quota") return;
-    this.writeRest = Math.min(this.writeRest * 2 || WRITE_REST_S, WRITE_REST_MOST_S); this.writeAgainAt = now() + this.writeRest;
+    this.writeRest = Math.min(this.writeRest * 2 || WRITE_REST_S, WRITE_REST_MOST_S); this.writeAgainAt = this.writeLimitUntil = now() + this.writeRest;
   }
 
   /* The interviewer goes on: this answer is written again when the whole question is there. What can be read already stays. */
