@@ -26,6 +26,7 @@ const RESENDS_MOST = 2, WORDS_LAG_S = 3;
 const ENDS_OPEN = /\b(?:an?|the|between|of|and|or|to|for|with|in|on|from|by|as|is|are|your|if|about)[^\p{L}\p{N}]*$/iu;
 const TROUBLE_WINDOW_S = 300;
 const RAPID_CLOSE_S = 5, RAPID_WAIT_MOST_S = 15, REFUSED_S = 90;       // a line closed this soon was refused: 2, 4, 8, 15 s until the next try
+const LINE_BACK_S = 60, LINE_LOOK_S = 1;      // an answer that failed because the internet was away: asked for again until then, looked for this often
 const HOME_MOST_S = 120, HOME_SLOW_S = 60, HOME_FLAP_S = 120, HOME_TRY_S = 6;
 const EARLY_CUT_S = 2.5, EARLY_CUT_WORDS = 25;      // cut this soon after it began: a start on half the question (as on the PC)
 const HOLD_SILENCE_S = 3, HOLD_MAX_S = 10;
@@ -720,11 +721,25 @@ export class PhoneLive {
       put(rest);
       this._event("continued", { words: words(rest) });
       this._context(READ_NOW + card.text);
+    } else if (r.error === "network" && await this._lineIsBack(card)) {
+      return this._continue(card);
     } else {
       this._event("continue_failed", { reason: r.error || "", whole: !!card.whole });
       if (fresh) return this._dealtWith(card, false);
     }
     this._finish(card);
+  }
+
+  /* No internet: the rest of this answer is asked for again when the voice line is back (engine.py _line_is_back; Windows check,
+   * 29 Dec 2026: 30 s without Wi-Fi and the answer stayed cut). False: too late, or the interviewer is at another question. */
+  async _lineIsBack(card) {
+    const newest = this.cards[0]; card.away ||= now();
+    while (now() - card.away < LINE_BACK_S) {
+      await sleep(LINE_LOOK_S * 1000);
+      if (this.stopped || card.dropped || this.cards[0] !== newest) return false;
+      if (this.connected) { this._event("answer_asked_again", { after_s: Math.round(now() - card.away) }); return true; }
+    }
+    return false;
   }
 
   _finish(card) {
