@@ -9,7 +9,7 @@ const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.gener
 const MODELS = ["gemini-3.8-live", "gemini-3.1-flash-live-preview"];   // until the server sends its own list at the start
 /* When the app moves from one model to the next: the server's numbers, the same as in the Windows app (models.js RULES).
  * These are used until the server has answered. */
-const RULES = { backup_s: 3, cut_s: 5, mute_s: 8, switch_after: 2, home_s: 15, write_s: 0 };
+const RULES = { backup_s: 3, cut_s: 5, mute_s: 8, switch_after: 2, home_s: 15, write_s: 0, open_words: 0 };
 const SETTLE_S = 3;
 const DEAF_S = 25;
 const UNHEARD_S = 10;       // someone has been speaking this long and Google has sent nothing at all
@@ -42,6 +42,7 @@ const READ_S = 1, KEPT_MOST_S = 18;
  * voice model's own words are shown when the text has none after write_s. At its limit it is left alone for a while. */
 const READ_NOW = "CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: ";
 const WRITE_REST_S = 60, WRITE_REST_MOST_S = 600, WRITE_ASKS = 3;
+const OPEN_LEAST_S = 2.5, OPEN_MOST_S = 7, READ_WORDS_S = 3;       // the first sentence is read aloud at 3 words a second at most: the rest has that long
 const WRITE_LATES = 3, WRITE_LATE_REST_S = 180;      // this many in a row came too late: left alone this long, then one try (text_writes.py)
 const VOICED = 0.006;
 const MAX_CARDS = 12;
@@ -86,6 +87,30 @@ export function dropReopening(rest) {
   return rest.replace(REOPENING, "$1").replace(REOPEN, (all, end, next) => end + (all.split("**").length % 2 ? "" : "**") + next.toUpperCase());   // bold stays in pairs
 }
 const words = (s) => String(s || "").trim().split(/\s+/).filter(Boolean).length;
+
+/* The first sentence of at least `least` words once it is whole, "" until then and in an answer that is code (text_writes.py
+ * first_sentence). ended: nothing more comes, so a full stop at the very end counts too. */
+const SENTENCE_ENDS = /[.?!।]["”'’)*\]]*(?=\s+["“'‘(*[]*[A-Z0-9\u0900-\u097f])/g;
+const NO_END = /(?:\.\.|(?:^|[\s(])(?:(?:[A-Za-z]\.)+|\d+\.|e\.g\.|i\.e\.|etc\.|vs\.|approx\.|Dr\.|Mrs?\.|Ms\.|St\.|No\.))$/;
+export function firstSentence(said, least, ended = false) {
+  const ends = [...said.matchAll(SENTENCE_ENDS)].map((m) => m.index + m[0].length);
+  if (ended) ends.push(said.trimEnd().length);
+  for (const end of ends) {
+    const head = said.slice(0, end).trimEnd();
+    if (head.includes("```")) return "";
+    if (words(head) >= least && /[.?!।]["”'’)*\]]*$/.test(head) && !NO_END.test(head) && head.split("**").length % 2 && head.split("[[").length === head.split("]]").length) return head;
+  }
+  return "";
+}
+
+/* What the text model wrote to go on from `base`, ready to stand after it; "" = nothing (yet), or "DONE". */
+function restAfter(base, raw) {
+  let rest = stripAnswerPrefix(String(raw || "").replace(/^\s+/, ""));
+  if (rest === null || /^\W*D(O(N(E)?)?)?\W*$/i.test(rest.trim())) return "";   // "DONE" (or its start): nothing to add
+  if (base) rest = dropReopening(dropOpening(dropRepeat(base, dropOpening(rest))));
+  if (/[.!?।]["')*\]]*$/.test(base)) { rest = rest.replace(/^[.…\s]+/, ""); rest = rest.charAt(0).toUpperCase() + rest.slice(1); }
+  return rest;
+}
 
 export class PhoneLive {
   /**
@@ -432,7 +457,7 @@ export class PhoneLive {
       this._event("answer_start", { heard_words: words(turn.question) });
     }
     if (!turn.writer && !turn.late) this._write(turn);
-    const say = (text) => { if (turn.writer) turn.writer.said = text; else { turn.card.text = text; this._render(); } };
+    const say = (text) => { if (turn.writer) { turn.writer.said = text; this._opens(turn); } else { turn.card.text = text; this._render(); } };
     say(visible);
     if (words(visible) > RUNAWAY_WORDS) {      // it goes round in circles: what is there is enough
       say((visible.match(/^[\s\S]*[.!?।]["')*\]]*(?=\s|$)/) || [visible])[0]); turn.written = true;
@@ -475,6 +500,7 @@ export class PhoneLive {
 
   _resumed(turn, piece, t) {
     const start = turn.raw;
+    turn.wentOn = this.heard.length > turn.holding.heard;        // the interviewer said more: the whole question is answered in writing (gemini_realtime_live.py _text_writes)
     turn.draft = turn.draft || turn.card.text;
     turn.raw = /^\s*\p{Ll}/u.test(piece) ? start.trimEnd() + " " : "";       // it carries its cut sentence on: the sentence keeps its start
     turn.holding = null; turn.startedAt = t; turn.written = turn.kept = turn.goesOn = false; turn.spokenOver = 0; turn.late = !this._writes();
@@ -529,7 +555,7 @@ export class PhoneLive {
   _closeAnswerTurn(how, turn = this.turn) {
     if (!turn || turn.closed) return;
     turn.closed = true; turn.holding = null;
-    if (turn.writer) { turn.writer.ended = how; return; }      // the text model is still writing: _write ends the card
+    if (turn.writer) { turn.writer.ended = how; this._opens(turn, true); return; }      // the text model is still writing: _write ends the card
     const card = turn.card;
     if (!card) { if (!turn.no) this._unasked(turn); return; }
     // The text model finishes what stopped in mid-sentence, and what was cut off before the voice model had written it all.
@@ -588,10 +614,24 @@ export class PhoneLive {
   // ── the text model writes the answer (rule write_s) ──────────────────────────────────────────────────────────────
   _writes() { return this.rules.write_s > 0 && now() >= this.writeAgainAt; }
 
+  /* Rule open_words: fast and like a person (owner, 29 Dec 2026; text_writes.py OpenFirst). The voice model's first sentence stands on the
+   * card as it comes; the text model writes the rest while it is read. Nothing in time: the voice model's own words go on. */
+  _opens(turn, ended = false) {
+    const w = turn.writer, card = turn.card;
+    if (!w.opens) return;
+    const opening = firstSentence(w.said, this.rules.open_words, ended);
+    if (!opening && ended) return w.voice("short");           // too short to go on from, or code: the voice model's answer as it is
+    card.text = opening || w.said; card.whole = false; card.shown = w.shown = true;
+    if (!card.hidden && !this.cards.includes(card)) this._show(card);
+    this._render();
+    if (opening) { this._event("writer_opening", { words: words(opening) }); this._write(turn, opening); }
+  }
+
   /* The voice model has begun to answer: something was asked. */
-  async _write(turn) {
-    const card = turn.card, ac = new AbortController(), t0 = now();
-    const w = turn.writer = { said: "", ended: "", firstAt: 0, asks: ((turn.writer && turn.writer.asks) || 0) + 1, ac };
+  async _write(turn, opening = "") {
+    const card = turn.card, ac = new AbortController(), t0 = now(), was = turn.writer || {};
+    const w = turn.writer = { said: opening ? was.said : "", ended: opening ? was.ended : "", firstAt: 0, asks: (was.asks || 0) + (opening ? 0 : 1), ac,
+      opens: !opening && this.rules.open_words > 0 && !turn.wentOn, shown: Boolean(opening) };
     const mine = () => turn.writer === w;
     const put = () => { card.whole = false; card.shown = true; if (!card.hidden && !this.cards.includes(card)) this._show(card); this._render(); };
     const voice = (why) => {                      // the voice model's own answer, as without the rule
@@ -603,20 +643,24 @@ export class PhoneLive {
       card.text = w.said; put();
       if (w.ended) { turn.closed = false; this._closeAnswerTurn(w.ended, turn); }
     };
-    w.timer = setTimeout(() => voice("late"), Math.max(500, (this.rules.write_s - (t0 - turn.startedAt)) * 1000));
+    w.voice = voice;
+    if (w.opens) return;                       // asked when its first sentence is whole
+    w.timer = setTimeout(() => voice("late"), opening ? Math.max(OPEN_LEAST_S, Math.min(OPEN_MOST_S, words(opening) / READ_WORDS_S)) * 1000
+      : Math.max(500, (this.rules.write_s - (t0 - turn.startedAt)) * 1000));
     const s = this.setupOf();
-    const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: "complete", first: true,
-      question: card.question, partial: "", earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
-    const { error } = await this._streamed(body, ac, (raw) => {
-      const text = mine() && stripAnswerPrefix(raw.replace(/^\s+/, ""));
+    const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: opening ? "continue" : "complete", first: true,
+      question: card.question, partial: opening, earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
+    const { raw: all, error } = await this._streamed(body, ac, (raw) => {
+      const text = mine() && (opening ? restAfter(opening, raw) : stripAnswerPrefix(raw.replace(/^\s+/, "")));
       if (!text) return;
       if (!w.firstAt) {
         clearTimeout(w.timer); w.firstAt = now(); this.writeRest = this.writeLates = 0;
         this._event("writer_first", { ms: Math.round((w.firstAt - t0) * 1000) });
       }
-      card.text = text; put();
+      card.text = opening ? opening + " " + text : text; put();
     });
     if (!mine()) return;
+    if (!w.firstAt && opening && !error && /^\W*DONE\W*$/i.test(all.trim())) return voice("done");
     if (!w.firstAt) {
       this._writeRests(error);
       return voice("failed");
@@ -670,7 +714,7 @@ export class PhoneLive {
   _stopWriting(turn) {
     const w = turn.writer, card = turn.card;
     turn.writer = null; w.ac.abort(); clearTimeout(w.timer);
-    if (!w.firstAt) { card.text = ""; card.whole = true; }      // never shown: if nothing more comes, the text model writes all of it
+    if (!w.firstAt && !w.shown) { card.text = ""; card.whole = true; }      // never shown: if nothing more comes, the text model writes all of it
   }
 
   /* The last words of a question can arrive after the voice model has begun to answer: the text model is told them too. */
@@ -680,7 +724,7 @@ export class PhoneLive {
     turn.question = turn.card.question = this.heard.trim();
     w.ac.abort(); clearTimeout(w.timer);
     const said = w.said;
-    this._write(turn); turn.writer.said = said;
+    this._write(turn); turn.writer.said = said; this._opens(turn);
   }
 
   async _continue(card) {
@@ -696,17 +740,7 @@ export class PhoneLive {
     const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: fresh ? "complete" : "continue",
       question: card.question || "(the interviewer's last question)", partial: card.text, earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
     if (fresh && card.heardAt === undefined) body.heard_only = true;      // the server's model may say NO_ANSWER: these can be the candidate's own words
-    const sentenceEnd = /[.!?।]["')*\]]*$/.test(base);
-    const tidy = (raw) => {
-      let rest = String(raw || "").replace(/^\s+/, "");
-      const v = stripAnswerPrefix(rest);
-      if (v === null) return "";
-      rest = v;
-      if (/^\W*D(O(N(E)?)?)?\W*$/i.test(rest.trim())) return "";   // "DONE" (or its start): nothing to add
-      if (base) rest = dropReopening(dropOpening(dropRepeat(base, dropOpening(rest))));
-      if (sentenceEnd) { rest = rest.replace(/^[.…\s]+/, ""); rest = rest.charAt(0).toUpperCase() + rest.slice(1); }
-      return rest;
-    };
+    const tidy = (raw) => restAfter(base, raw);
     let got = false;
     // streamed: the words are added below as they are written, nothing above them moves
     const { raw } = await this._streamed(body, card.ac = new AbortController(), (all) => { const rest = tidy(all); if (rest) { put(rest); got = true; this._render(); } });
