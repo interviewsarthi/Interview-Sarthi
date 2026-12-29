@@ -4,7 +4,10 @@ const WRAPPING = /^(?!```)[`"' ]+/;      // in front only, as in the Windows app
 const JUNK = /<[^<>]{0,40}>|\{[^{}]{0,40}\}/g;
 const ONLY_MARKS = /^(?:\s*(?:<[^<>]{0,40}>|\{[^{}]{0,40}\}))+\s*(?:[<{][^<>{}]{0,40})?$/;   // "<no speech>{pause}" and nothing else yet: not an answer
 const HAS_LETTERS = /[A-Za-zऀ-ॿ]/;
-export const MADE_UP = /^\s*\[\s*made[\s-]*up(?:\s+(?:example|story))?\s*\]\s*:?\s*/i;
+export const MADE_UP = /^\s*\[\s*made[\s-]*up(?:\s+(?:example|story))?\s*\]\s*:?\s*(?:[*_]*ANSWER\s*[:\uff1a][*_]*\s*)?/i;   // "[made-up] ANSWER: One of our ..."
+/** More letters of another script than Latin or Devanagari (Greek and the signs of a formula do not count), as in the Windows app. */
+export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f\u1e00-\u1eff\u2100-\u214f\uff00-\uff5e\u{1d400}-\u{1d7ff}])\p{L}/gu) || []).length
+  > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
 const CLAIM = /\[\[(?=[^\[\]`\n]*?\w\s+\w)([^\[\]`\n]+?)\]\]/g;
 const FENCE = /```([a-zA-Z0-9_+#-]*)\n?([\s\S]*?)```/;
 const TRAILING_CHECKIN = new RegExp(

@@ -1,7 +1,7 @@
 /* Live Sarthi on the phone: the listening engine. */
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
-import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, MADE_UP } from "./protocol.js?v=20261229-line";
+import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, MADE_UP, otherScript } from "./protocol.js?v=20261229-line";
 import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
@@ -114,8 +114,9 @@ function marksClosed(head) {
 /* What the text model wrote to go on from `base`, ready to stand after it; "" = nothing (yet), or "DONE". */
 function restAfter(base, raw) {
   let rest = stripAnswerPrefix(String(raw || "").replace(/^\s+/, ""));
-  if (rest !== null) rest = rest.replace(MADE_UP, "");
-  if (rest && /^\[[^\]]{0,15}$/.test(rest)) return "";         // the marker is still coming
+  const marked = rest !== null && MADE_UP.test(rest);
+  if (marked) rest = rest.replace(MADE_UP, "");
+  if (rest && (/^\[[^\]]{0,15}$/.test(rest) || (marked && "ANSWER:".startsWith(rest.trim().toUpperCase())))) return "";     // the marker, or the label after it, is still coming
   if (rest === null || /^\W*D(O(N(E)?)?)?\W*$/i.test(rest.trim())) return "";   // "DONE" (or its start): nothing to add
   if (base) rest = dropReopening(dropOpening(dropRepeat(base, dropOpening(rest))));
   if (/[.!?।]["')*\]]*$/.test(base)) { rest = rest.replace(/^[.…\s]+/, ""); rest = rest.charAt(0).toUpperCase() + rest.slice(1); }
@@ -451,6 +452,7 @@ export class PhoneLive {
       turn.no = true; this._event("no_answer", {});
       return turn.kind ? undefined : this._notAnswered(this.heard.trim());
     }
+    if (!turn.writer && this.setupOf().language !== "auto" && otherScript(visible)) return this._notReadable(turn);
     if (!turn.card) {
       if (!turn.kind) {
         turn.question = this.heard.trim();
@@ -540,6 +542,18 @@ export class PhoneLive {
 
   /* The voice model let these words pass: the candidate's own, or small talk. The phone hears both people in one microphone,
    * and 2 of 13 real questions were taken for the candidate's (27 Dec 2026): a clear question is looked at once more. */
+  /* 1 of 1,014 answers was in Chinese although the question was in English (Windows check, 29 Dec 2026). Nobody can read it aloud:
+   * it is not shown, and the text model answers at once. */
+  _notReadable(turn) {
+    const question = turn.kind ? turn.question : this.heard.trim();
+    if (!question) return;                     // nothing was heard yet
+    turn.no = turn.closed = true;              // the rest of it is not shown either
+    this._event("other_script", { heard_words: words(question) });
+    const card = turn.card || { id: Math.random().toString(36).slice(2), question, started: Date.now(), shown: false, heardAt: this.lastHeard };
+    if (turn.card) card.shown = true;
+    this._continue(Object.assign(card, { text: "", state: "continuing", whole: true }));
+  }
+
   _notAnswered(text) {
     this._candidateSaid(text);
     if (!/\?["')\s]*$/.test(text) || words(text) < 5 || this._readingAloud(text)) return;
