@@ -42,6 +42,7 @@ const READ_S = 1, KEPT_MOST_S = 18;
  * voice model's own words are shown when the text has none after write_s. At its limit it is left alone for a while. */
 const READ_NOW = "CONTEXT ONLY, no reply: the candidate's full answer to the last question, which they are saying aloud now: ";
 const WRITE_REST_S = 60, WRITE_REST_MOST_S = 600, WRITE_ASKS = 3;
+const WRITE_LATES = 3, WRITE_LATE_REST_S = 180;      // this many in a row came too late: left alone this long, then one try (text_writes.py)
 const VOICED = 0.006;
 const MAX_CARDS = 12;
 const MEMORY_MAX = 60;
@@ -109,7 +110,7 @@ export class PhoneLive {
     this.backlog = []; this.lastServer = 0; this.lastVoiced = 0; this.lastOutput = 0; this.connectedAt = 0;
     this.attemptAt = null; this.goAway = false; this.failures = 0; this.modelSwitches = 0; this.timers = []; this.kept = [];
     this.trouble = []; this.refusedSince = null; this.homeFails = 0; this.homeAt = null; this.wentHomeAt = null; this.goHome = false;
-    this.reconnecting = false; this.beatTimer = null; this.writeRest = 0; this.writeAgainAt = 0;
+    this.reconnecting = false; this.beatTimer = null; this.writeRest = 0; this.writeAgainAt = 0; this.writeLates = 0;
     this.lastHeard = 0; this.backup = null; this.unheardSince = null;
     this.sent = []; this.lastSaid = 0; this.backlogMost = BACKLOG_BLOCKS;     // sent, backlog, kept: { t, loud, msg }; lastSaid: when Google last said anything
     this.resends = 0; this.heardSince = 0;
@@ -597,6 +598,7 @@ export class PhoneLive {
       if (!mine() || w.firstAt) return;
       if (why === "late" && /interrupted|repair/.test(w.ended)) return;       // that one was cut off: this text is the sooner one
       ac.abort(); clearTimeout(w.timer); turn.writer = null; turn.late = true;
+      if (why === "late") this._writeLate();
       this._event("writer_lost", { why, ms: Math.round((now() - t0) * 1000) });
       card.text = w.said; put();
       if (w.ended) { turn.closed = false; this._closeAnswerTurn(w.ended, turn); }
@@ -609,7 +611,7 @@ export class PhoneLive {
       const text = mine() && stripAnswerPrefix(raw.replace(/^\s+/, ""));
       if (!text) return;
       if (!w.firstAt) {
-        clearTimeout(w.timer); w.firstAt = now(); this.writeRest = 0;
+        clearTimeout(w.timer); w.firstAt = now(); this.writeRest = this.writeLates = 0;
         this._event("writer_first", { ms: Math.round((w.firstAt - t0) * 1000) });
       }
       card.text = text; put();
@@ -633,13 +635,13 @@ export class PhoneLive {
   async _writeFollowup(kind, shown, body) {
     const card = { id: Math.random().toString(36).slice(2), question: shown, text: "", started: Date.now(), state: "streaming", kind, heardAt: now(), hidden: kind !== "whole" };
     const ac = new AbortController(), heard = this.lastHeard; let on = false, gone = false;
-    const timer = setTimeout(() => ac.abort(), this.rules.write_s * 2000);
+    const timer = setTimeout(() => { this._writeLate(); ac.abort(); }, this.rules.write_s * 2000);
     const { error } = await this._streamed({ ...promptBody(this.setupOf()), session_id: this.session.id, session_token: this.session.token, kind: "complete", first: true,
       question: shown, written: { what: kind, ...body }, context: this.lines.slice(-12) }, ac, (raw) => {
       const text = stripAnswerPrefix(raw.replace(/^\s+/, ""));
       if (!text || gone) return;
       if (!on && this.lastHeard !== heard) { gone = true; return ac.abort(); }
-      if (!on) { on = true; clearTimeout(timer); if (!card.hidden) this._show(card); }
+      if (!on) { on = true; clearTimeout(timer); this.writeLates = 0; if (!card.hidden) this._show(card); }
       card.text = text; this._render();
     });
     clearTimeout(timer);
@@ -650,6 +652,13 @@ export class PhoneLive {
     if (looksCutShort(card.text)) this._continue(card);
     else { this._context(READ_NOW + card.text); this._finish(card); }
     return true;
+  }
+
+  /* A written answer that comes too late is a request for nothing, and the free allowance is small. */
+  _writeLate() {
+    if (++this.writeLates < WRITE_LATES) return;
+    this.writeAgainAt = Math.max(this.writeAgainAt, now() + WRITE_LATE_REST_S);
+    this._event("writer_rest", { lates: this.writeLates });
   }
 
   _writeRests(error) {
