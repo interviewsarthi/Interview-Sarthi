@@ -2,7 +2,7 @@
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
 import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo } from "./protocol.js?v=20261226-models";
-import { PIECES_MAX, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
+import { PIECES_MAX, asks, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
@@ -446,7 +446,8 @@ export class PhoneLive {
     if (!turn.card) { if (turn.no) turn.closed = true; else this.turn = null; return; }       // nothing of it was shown: the question still waits
     if (turn.card.hidden && !turn.written) { turn.closed = true; this._event("written_dropped", { why: "interrupted" }); return; }
     if (turn.written || turn.kind) return this._closeAnswerTurn(turn.written ? "complete" : "interrupted");
-    if (t - turn.startedAt < EARLY_CUT_S && words(ownWords(turn)) < EARLY_CUT_WORDS) {
+    // Words that ask nothing yet ("Our payment service gets very slow every evening."): however much the model has written, a start on half the question.
+    if (t - turn.startedAt < EARLY_CUT_S && (words(ownWords(turn)) < EARLY_CUT_WORDS || !asks(turn.question))) {
       // The interviewer paused in mid-question and went on: this start stays on the card until the answer to the whole
       // question writes over it, as on the PC.
       turn.holding = { at: t, heard: this.heard.length };

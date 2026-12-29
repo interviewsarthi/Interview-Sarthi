@@ -19,7 +19,7 @@ const TOLD_WORDS = 4;                  // ... with this much in what is told: "T
 /* Something was asked, not only told: "Our payments service gets very slow every evening." is the start of a question (engine.py _asks). */
 const ASKS = /\?|\b(?:what|how|why|(?:can|could|would|will|do|did|have|are|were) you|tell|explain|describe|walk me)\b/i;
 const TELLS_YOU = /^[^\p{L}\p{N}_]*(?:(?:okay|ok|yeah|yes|right|so|good|fine|great|alright|now|next)\b[^\p{L}\p{N}_]*)*you (?:are|have|were)\b/iu;
-const asks = (text) => ASKS.test(text) || (STARTS_A_QUESTION.test(text) && !TELLS_YOU.test(text));
+export const asks = (text) => ASKS.test(text) || (STARTS_A_QUESTION.test(text) && !TELLS_YOU.test(text));
 const POINTS_BACK = /\b(?:it|that|this|these|those|them|there|then|same|also|instead)\b/i;
 /* "a function that checks ...": this "that" belongs to its own sentence, not to the last question (engine.py _OWN_THAT). */
 const OWN_THAT = /\b(an?|any|some|one)((?:\s+\w+){1,4})\s+that(?=\s+(?:\w+s|can|could|will|would|are|have|had|did|you|we)\b)/gi;
