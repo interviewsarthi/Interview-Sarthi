@@ -568,6 +568,16 @@ function followPaint(scroll) {
 }
 for (const ev of ["touchstart", "wheel"]) window.addEventListener(ev, () => { F.manualAt = Date.now(); }, { passive: true });
 
+/* The heard question, in Latin letters when Hindi or Hinglish was heard: "व्हाट इज द डिफरेंस" reads "what is the difference", as in
+ * the Windows app. The word list is loaded with the first such question; until then, and without it, it is shown as heard. */
+let latin = null;
+function questionText(c) {
+  const q = c.question || "";
+  if (!/[\u0900-\u097f]/.test(q)) return q;
+  if (!latin) { latin = (t) => t; import("./roman.js?v=20261229-line").then((m) => { latin = m.toLatin; renderCards(S.cards || []); }).catch(() => {}); }
+  return latin(q);
+}
+
 let shownId = null;
 function renderCards(cards) {
   S.cards = cards;
@@ -578,7 +588,7 @@ function renderCards(cards) {
   if (!c) { $("cards").innerHTML = ""; shownId = null; followReset(null); scrollHint(); return; }
   const streaming = c.state === "streaming" || c.state === "continuing";
   const { words, madeUp, claims } = viewOf(c);
-  let body = `<p class="q">${esc(c.question ? c.question.slice(-220) : "")}</p>`;
+  let body = `<p class="q">${esc(questionText(c).slice(-220))}</p>`;
   if (madeUp) body += `<span class="tag">Made-up example</span>`;
   body += `<p class="answer${streaming ? " cursor" : ""}">${wordsHtml(words, claims)}</p>`;
   if (c.code) body += `<pre>${esc(c.code)}</pre>` + (c.codeExplain ? `<p class="explain">${esc(c.codeExplain)}</p>` : "")
@@ -606,7 +616,7 @@ $("cards").addEventListener("click", (e) => {
 });
 $("scroll-hint").onclick = () => window.scrollBy({ top: window.innerHeight * 0.7, behavior: "smooth" });
 function earlierHtml(list) {
-  return list.map((c) => { const { words } = viewOf(c); return `<button class="sheet-item" data-id="${c.id}"><small>${esc((c.question || "").slice(-120))}</small>${esc(String(words || "").replace(/\*\*/g, "").slice(0, 140))}…</button>`; }).join("");
+  return list.map((c) => { const { words } = viewOf(c); return `<button class="sheet-item" data-id="${c.id}"><small>${esc(questionText(c).slice(-120))}</small>${esc(String(words || "").replace(/\*\*/g, "").slice(0, 140))}…</button>`; }).join("");
 }
 $("earlier-btn").onclick = () => {
   $("earlier-list").innerHTML = `<h3>Earlier answers</h3>${earlierHtml((S.cards || []).slice(1))}<button class="btn" data-close>Close</button>`;
