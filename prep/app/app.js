@@ -17,7 +17,7 @@ import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.
 import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261022-hour";
 import { readDocFile, tidy, guessName } from "./cv.js";
 import { computeMetrics } from "./metrics.js";
-import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261012-models38";
+import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261229-wait";
 import { interviewProgress } from "./assessment.js";
 import { assessmentText } from "./assessment-view.js?v=20260923-jd-plan";
 import { reportHtml, wireReport } from "./report-view.js?v=20261001-site";
@@ -1254,6 +1254,12 @@ const PENDING_REPORT_HOURS = 24;      // older than this the answers are stale, 
 const DEMO_REPORT_MINUTES = 55;       // the licence server stops answering a demo's report an hour after its start
 let reportBusyWake = null;            // ends the current wait early: true = try now, false = stop trying
 
+/** When a free Google key can be used again: midnight in California, in this person's own time. */
+function allowanceBack(now = new Date()) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
+  return new Date(now.getTime() + (24 * 60 - h * 60 - m) * 60000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
 function rememberPendingReport(job) { store.set("ps_pending_report", JSON.stringify(job)); return job; }
 function makeReportJob(turns, elapsed, usage, purchase = false) {
   return { at: new Date().toISOString(), turns, elapsed, usage, metrics: computeMetrics(turns, voiceLog),
@@ -1345,11 +1351,13 @@ async function writeReport(turns, elapsed, usage, pending = null) {
     void flushDiagnostics();
     track("mock_fail_report", { demo: !!job.demo, message: String(err && err.message || "").slice(0, 90), busy: !!err.busy });
     waitWheel.stop(); $("report-wait").style.display = "none";
-    if (!err.busy && !err.network) forgetPendingReport();       // waiting would not change this answer
+    if (!err.busy && !err.network && !err.daily) forgetPendingReport();       // waiting would not change this answer
     const reason = err.busy ? "Google's servers are busy: their side, not your microphone or this app."
-      : err.network ? "Google could not be reached from your connection." : escapeHtml(err.message);
-    const keep = err.busy || err.network ? ` It will also be written by itself the next time you open Prep Sarthi on this device${job.demo && !S.key ? " within the hour" : ""}.` : "";
-    $("report").innerHTML = `<div class="card"><h2 style="font-size:28px">${err.busy ? "Google is busy right now" : "The report could not be written"}</h2><p class="muted">${reason}</p><p class="muted">Your answers are kept. Try again now, or download your transcript below.${keep}</p><div class="actions"><button class="pill" id="report-retry">Write my report again</button></div><p class="muted support-hook-row"><button type="button" class="linkink support-hook" data-support="prep_report" data-support-from="report_failed">Report this problem</button></p></div>`;
+      : err.network ? "Google could not be reached from your connection."
+      : err.daily ? (job.demo && !S.key ? "The free allowance for reports is used up right now. This is on our side, not your microphone."
+        : `Today's free allowance of your Google key is used up. It starts again at ${allowanceBack()}, your time.`) : escapeHtml(err.message);
+    const keep = err.busy || err.network || err.daily ? ` It will also be written by itself the next time you open Prep Sarthi on this device${job.demo && !S.key ? " within the hour" : ""}.` : "";
+    $("report").innerHTML = `<div class="card"><h2 style="font-size:28px">${err.busy ? "Google is busy right now" : err.daily ? "Your report has to wait" : "The report could not be written"}</h2><p class="muted">${reason}</p><p class="muted">Your answers are kept. Try again now, or download your transcript below.${keep}</p><div class="actions"><button class="pill" id="report-retry">Write my report again</button></div><p class="muted support-hook-row"><button type="button" class="linkink support-hook" data-support="prep_report" data-support-from="report_failed">Report this problem</button></p></div>`;
     // The same interview again, not a new one: both Hyderabad demos that lost their report on 30 Sep were redone in full.
     // The waiting card keeps a hidden button with the same id, so look inside this card only.
     $("report").querySelector("#report-retry").onclick = () => { track("mock_report_retry", { demo: !!job.demo }); void whileWriting(() => writeReport(turns, elapsed, usage, job)); };
