@@ -4,7 +4,14 @@ const WRAPPING = /^(?!```)[`"' ]+/;      // in front only, as in the Windows app
 const JUNK = /<[^<>]{0,40}>|\{[^{}]{0,40}\}/g;
 const ONLY_MARKS = /^(?:\s*(?:<[^<>]{0,40}>|\{[^{}]{0,40}\}))+\s*(?:[<{][^<>{}]{0,40})?$/;   // "<no speech>{pause}" and nothing else yet: not an answer
 const HAS_LETTERS = /[A-Za-zऀ-ॿ]/;
-export const MADE_UP = /^\s*\[\s*made[\s-]*up(?:\s+(?:example|story))?\s*\]\s*:?\s*(?:[*_]*ANSWER\s*[:\uff1a][*_]*\s*)?/i;   // "[made-up] ANSWER: One of our ..."
+const MADE_UP = /(\[+)\s*made[\s-]*up(?:\s+(?:example|story))?\s*(\]+)\s*:?\s*/gi;
+/** [the model marked this as made up, the text without the mark], as in the Windows app (answer_protocol.py split_made_up). Asked for at
+ *  the start, it also came as "[made-up] ANSWER: One of our ..." and "[[[made-up]]] We'd check ...". A [[ ]] around the words beside it stays. */
+export function splitMadeUp(text) {
+  let found = false;
+  const rest = String(text || "").replace(MADE_UP, (_, open, close) => { found = true; return open.length > 2 && close.length < 3 ? "[[" : close.length > 2 && open.length < 3 ? "]] " : ""; });
+  return found ? [true, rest.trimStart().replace(/^[*_]*ANSWER\s*[:\uff1a][*_]*\s*/i, "")] : [false, String(text || "")];
+}
 /** More letters of another script than Latin or Devanagari (Greek and the signs of a formula do not count), as in the Windows app. */
 export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f\u1e00-\u1eff\u2100-\u214f\uff00-\uff5e\u{1d400}-\u{1d7ff}])\p{L}/gu) || []).length
   > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
@@ -69,9 +76,8 @@ export function parseAnswer(text) {
   if (!cleaned || probe.startsWith("NO_ANSWER") || probe.startsWith("NO ANSWER")) return null;
   if (probe.startsWith("ANSWER:")) cleaned = cleaned.slice(7).trim().replace(/^[`"' ]+/, "");
   if (!HAS_LETTERS.test(cleaned.replace(JUNK, ""))) return null;
-  let madeUp = false;
-  const m = cleaned.match(MADE_UP);
-  if (m) { madeUp = true; cleaned = cleaned.slice(m[0].length); }
+  let madeUp;
+  [madeUp, cleaned] = splitMadeUp(cleaned);
   let code = "", codeTag = "";
   const fence = cleaned.match(FENCE);
   if (fence) {
@@ -162,11 +168,8 @@ export function answerHtml(text, claims = []) {
 
 /** Streaming view of a partial answer, before parseAnswer can run on the whole. */
 export function partialView(visible) {
-  let t = String(visible || "");
-  let madeUp = false;
-  const m = t.match(MADE_UP);
-  if (m) { madeUp = true; t = t.slice(m[0].length); }
-  else if (/^\s*\[[^\]]{0,15}$/.test(t)) t = "";          // the label is still coming
+  let [madeUp, t] = splitMadeUp(visible);
+  if (!madeUp && /^\s*\[[^\]]{0,15}$/.test(t)) t = "";          // the label is still coming
   const claims = [...t.matchAll(CLAIM)].map((c) => c[1].trim());
   t = plainSigns(t.replace(CLAIM, "$1").replace(/\[\[|\]\]/g, ""));
   return { text: t, madeUp, claims };

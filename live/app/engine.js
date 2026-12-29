@@ -1,7 +1,7 @@
 /* Live Sarthi on the phone: the listening engine. */
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
-import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, MADE_UP, otherScript } from "./protocol.js?v=20261229-line";
+import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, splitMadeUp, otherScript } from "./protocol.js?v=20261229-line";
 import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
@@ -114,9 +114,9 @@ function marksClosed(head) {
 /* What the text model wrote to go on from `base`, ready to stand after it; "" = nothing (yet), or "DONE". */
 function restAfter(base, raw) {
   let rest = stripAnswerPrefix(String(raw || "").replace(/^\s+/, ""));
-  const marked = rest !== null && MADE_UP.test(rest);
-  if (marked) rest = rest.replace(MADE_UP, "");
-  if (rest && (/^\[[^\]]{0,15}$/.test(rest) || (marked && "ANSWER:".startsWith(rest.trim().toUpperCase())))) return "";     // the marker, or the label after it, is still coming
+  let marked = false;
+  if (rest !== null) [marked, rest] = splitMadeUp(rest);
+  if (rest && (/^\[[^\]]{0,15}$/.test(rest) || (marked && "ANSWER:".startsWith(rest.replace(/[[\] ]/g, "").toUpperCase())))) return "";     // the marker, or the label after it, is still coming
   if (rest === null || /^\W*D(O(N(E)?)?)?\W*$/i.test(rest.trim())) return "";   // "DONE" (or its start): nothing to add
   if (base) rest = dropReopening(dropOpening(dropRepeat(base, dropOpening(rest))));
   if (/[.!?।]["')*\]]*$/.test(base)) { rest = rest.replace(/^[.…\s]+/, ""); rest = rest.charAt(0).toUpperCase() + rest.slice(1); }
@@ -124,7 +124,7 @@ function restAfter(base, raw) {
 }
 
 /* `base` and the rest of the answer. Its [made-up] is for the whole answer: it goes to the very start, where the card looks for it. */
-const joined = (base, rest, raw) => (MADE_UP.test(stripAnswerPrefix(String(raw || "").replace(/^\s+/, "")) || "") && !MADE_UP.test(base) ? "[made-up] " : "") + (base ? base + " " + rest : rest);
+const joined = (base, rest, raw) => (splitMadeUp(stripAnswerPrefix(String(raw || "").replace(/^\s+/, "")))[0] && !splitMadeUp(base)[0] ? "[made-up] " : "") + (base ? base + " " + rest : rest);
 
 export class PhoneLive {
   /**
