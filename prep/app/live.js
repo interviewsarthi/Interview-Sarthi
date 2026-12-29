@@ -195,6 +195,7 @@ export class GeminiLive {
     this._holdMost = HOLD_MOST_S;
     this._takenBack = false;        // ... and was taken back: the done signal that follows belongs to it
     this._pushed = false;           // PUSH_S: once for each answer
+    this._herEnd = 0;               // when she was last heard: a push needs an answer after it, not only quiet
     this._wordlessAt = null;        // when her reply without a word was over (GO_ON_NOTE)
     this._askedAt = 0;              // the last note that asked for a reply
   }
@@ -210,7 +211,7 @@ export class GeminiLive {
     this._activeSince = null;
   }
 
-  setPlaying(playing) { this._playing = playing; }
+  setPlaying(playing) { if (this._playing && !playing) this._herEnd = this._now(); this._playing = playing; }
 
   start() {
     if (this._watchdog) return;
@@ -451,7 +452,8 @@ export class GeminiLive {
       return;
     }
     if (this._held) this._holdOver(t);
-    if (this._replyPendingAt !== null && !this._pushed && !this._modelSpeaking && !this._playing && !this._audioEnded && this._lastTalk > 0 && t - Math.max(this._lastVoiced, this._askedAt) >= PUSH_S) {
+    if (this._replyPendingAt !== null && !this._pushed && !this._modelSpeaking && !this._playing && !this._audioEnded
+        && this._lastTalk > Math.max(this._herEnd, this._lastOutput) && t - Math.max(this._lastVoiced, this._askedAt) >= PUSH_S) {
       this._pushed = true;
       if (this._sendJson({ realtimeInput: { audioStreamEnd: true } })) this._event("reply_pushed", { quiet_s: Math.round((t - this._lastVoiced) * 10) / 10 });
     }
@@ -698,6 +700,7 @@ export class GeminiLive {
   _replyDone(t) {
     this._settledAt = null;
     this._modelSpeaking = this._replying = false;
+    this._herEnd = t;
     this._trimUnspoken(); const u = this.transcript.close("interviewer");
     if (u && this.onTranscript) this.onTranscript(u, true);
     const c = this.transcript.close("candidate");
@@ -710,7 +713,7 @@ export class GeminiLive {
   /* The turn is over without Google's done signal: a finished sentence, then ANSWER_SETTLE_SECONDS of quiet. */
   _settle(t) {
     this._modelSpeaking = this._replying = false;
-    this._settledAt = t;
+    this._settledAt = this._herEnd = t;
     this._trimUnspoken(); const u = this.transcript.close("interviewer");
     if (u && this.onTranscript) this.onTranscript(u, true);
     this._event("turn_settled", { quiet_s: Math.round((t - this._lastOutput) * 10) / 10 });
