@@ -17,7 +17,7 @@ export function splitMadeUp(text) {
 const PAST = new RegExp("(?=(?<![\\w'’])([a-z][a-z'’]*)\\s+(?:(?:just|also|then|really|actually|once|even|never|finally|only|quickly|both|all|almost|nearly|always|usually)\\s+){0,2}" +
   "(?:(?:did|could|was|were|had)n['’]t|was|were|had|did|went|saw|took|made|got|wrote|ran|found|broke|lost|kept|came|told|said|knew|thought|brought|bought|built|sent|spent|left|met|sat|stood|" +
   "fell|felt|held|gave|grew|led|began|chose|caught|taught|dealt|drove|meant|paid|slept|woke|threw|stuck|sold|spoke|hung|bit|blew|froze|won|fought|heard|quit|became|understood|forgot|drew|rose|shook|swept|wore|(?!need|feed|speed|seed|indeed|hundred)[a-z]{2,}ed)\\b)", "gi");
-const NO_DOER = new Set("what is are am be been being gets get getting have has having would will can could should might may must to if a an the and or of for with by not when every each your our their its his her my any some no more most well too than as very fully in on at from into".split(" "));
+const NO_DOER = new Set("what feel feels stay stays look looks seem seems is are am be been being gets get getting have has having would will can could should might may must to if a an the and or of for with by not when every each your our their its his her my any some no more most well too than as very fully in on at from into".split(" "));
 const ONLY_IF = /\b(?:if|unless|imagine|suppose|until|once)(?:\s+[\w'’]+){0,3}\s*$/i;
 const HAVE_DONE = /\b(?:I|we)(?:['’]ve|\s+have)\s+(?!to\b|got\b|no\b|an?\b|the\b|any\b|some\b)\w|\bI\s+(?:set|put|cut|hit)\b/i;
 export function tellsOfThePast(text) {
