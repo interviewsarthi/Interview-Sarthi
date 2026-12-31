@@ -12,6 +12,7 @@ const MODELS = ["gemini-3.8-live", "gemini-3.1-flash-live-preview"];   // until 
 const RULES = { backup_s: 3, cut_s: 5, mute_s: 8, switch_after: 2, home_s: 15, write_s: 0, open_words: 0 };
 const SETTLE_S = 3;
 const DEAF_S = 25;
+const DEAD_LINE_S = 4;      // a line that opened and gave not one message although someone spoke (gemini_realtime_live.py)
 const UNHEARD_S = 10;       // someone has been speaking this long and Google has sent nothing at all
 const SETUP_S = 12;
 const BACKLOG_BLOCKS = 100;
@@ -58,7 +59,7 @@ const now = () => performance.now() / 1000;
  * ("... to measure performance objectively. To measure performance objectively."): said once is enough. "" = wait, so far
  * the second half only repeats. */
 export function dropRepeat(base, rest) {
-  const plain = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+  const plain = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "").replace(/^(?:uh+|um+|uhm|erm|hmm+)$/, "");
   const ended = /[.!?।]["')*\]]*$/.test(base.trimEnd());      // in mid-sentence one word said twice is enough ("a sorted **sorted** set")
   const had = base.split(/\s+/).map(plain).filter(Boolean).slice(-25), parts = rest.match(/\S+\s*/g) || [], said = parts.map(plain);
   for (let k = had.length; k >= 1; k--) {
@@ -347,6 +348,8 @@ export class PhoneLive {
       return;
     }
     const turn = this.turn, R = this.rules;
+    if (this.lineSilent && this.resends < RESENDS_MOST && t - Math.max(this.lastVoiced, this.connectedAt) >= DEAD_LINE_S
+        && this.sent.filter((b) => b.loud).length >= RESEND_LOUD) { this.lineSilent = false; this._trouble(); return this._repair("dead_line"); }
     if (this.homeAt !== null && t >= this.homeAt) this._tryHome();
     if (turn && turn.holding) {
       // No more words came: the interviewer had finished, so the cut was real. Or more came and the model says nothing to them.
@@ -385,7 +388,7 @@ export class PhoneLive {
   // ── what Google sends ────────────────────────────────────────────────────────────────────────────────────────
   _handle(m) {
     const t = now();
-    this.lastServer = t; this.unheardSince = null;
+    this.lastServer = t; this.unheardSince = null; this.lineSilent = m.setupComplete !== undefined;
     if (m.setupComplete !== undefined) {
       this.connected = true; this.attemptAt = null; this.connectedAt = t;
       this.onStatus("live");

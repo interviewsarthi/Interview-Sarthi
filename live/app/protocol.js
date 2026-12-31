@@ -34,6 +34,8 @@ export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f
   > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
 // Spaces inside the marks go outside, one each: "ran out of heap [[ space ]] it" (answer_protocol.py _INNER_SPACE)
 const INNER_SPACE = /(?:(?<=\p{L} )|(?<=^))\[\[ +(\p{L}[^\[\]`\n]*?) *\]\]|\[\[(\p{L}[^\[\]`\n]*?) +\]\]/gu;
+// One mark without its partner: "data[[ using", "you know.]] Producers" (answer_protocol.py _LOOSE_END, _LOOSE_START)
+const looseMarks = (s) => s.replace(/^([^[\]]*(?:\p{L}{2}|\p{L}[.,!?\u2026]))\]\](?=\s|$)/u, "$1").replace(/(?<=\p{L}{2})\[\[ +(?=\p{L}[^[\]`\n]*(?:\n|$))/gu, " ");
 const innerSpaces = (s) => s.replace(INNER_SPACE, (m, a, b, at) => `[[${a || b}]]${/^(?:[\s.,;:!?)]|$)/.test(s.slice(at + m.length)) ? "" : " "}`);
 const CLAIM = /\[\[(?=[^\[\]`\n]*?\w\s+\w)([^\[\]`\n]+?)\]\]/g;
 const FENCE = /```([a-zA-Z0-9_+#-]*)\n?([\s\S]*?)```/;
@@ -106,7 +108,7 @@ export function parseAnswer(text) {
   }
   const claims = [];
   for (const c of cleaned.matchAll(CLAIM)) if (c[1].trim()) claims.push(c[1].trim());
-  cleaned = innerSpaces(cleaned).replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").replace(OPEN_CLAIM, "").trim(); cleaned = plainSigns(cleaned).replace(TRAILING_CHECKIN, "").trimEnd();
+  cleaned = innerSpaces(looseMarks(cleaned)).replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").replace(OPEN_CLAIM, "").trim(); cleaned = plainSigns(cleaned).replace(TRAILING_CHECKIN, "").trimEnd();
   if (!cleaned && !code) return null;
   return { answer: cleaned, madeUp, claims, code, codeTag };
 }
