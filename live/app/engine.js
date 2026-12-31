@@ -675,7 +675,7 @@ export class PhoneLive {
     w.voice = voice;
     if (w.opens) return;                       // asked when its first sentence is whole
     w.timer = setTimeout(() => voice("late"), opening ? Math.max(OPEN_LEAST_S, Math.min(OPEN_MOST_S, words(opening) / READ_WORDS_S)) * 1000
-      : Math.max(500, (this.rules.write_s - (t0 - turn.startedAt)) * 1000));
+      : Math.max(500, (this.rules.write_s * (turn.wentOn ? 2 : 1) - (t0 - turn.startedAt)) * 1000));      // a pause inside it: twice the time (engine.py _realtime_write)
     const s = this.setupOf();
     const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: opening ? "continue" : "complete", first: true, paused: Boolean(turn.wentOn),
       question: card.question, partial: opening, earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };

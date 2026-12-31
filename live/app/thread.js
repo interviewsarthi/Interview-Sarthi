@@ -93,6 +93,9 @@ function standsAlone(text, thread) {
   return !both.length || (both.length === 1 && mine.size >= NEW_OWN_WORDS && !told);
 }
 
+/* "Tell me about a time you had a disagreement with a teammate. And how you handled it.": a story of its own (engine.py _OWN_STORY). */
+const OWN_STORY = /\b(?:a|another|one) (?:time|situation|moment|day|case|project|conflict|challenge|mistake|problem)\b|\ban (?:example|instance|occasion|incident)\b/i;
+
 /** "chase", "pushback" or "reask" of the thread's question; "" for a new question. */
 export function followupKind(question, thread) {
   if (thread.chases.length >= FOLLOWUPS_MAX || NEW_TOPIC.test(question)) return "";
@@ -105,7 +108,8 @@ export function followupKind(question, thread) {
   if (!back) return "";
   // "Tell me about a time you had a disagreement with a teammate, and how you handled it.": the "it" is in the question itself
   const own = [...meaning(text.slice(0, back.index))].filter((w) => !FRAME_WORDS.has(w) && w !== "about");
-  const said = meaning([...thread.parts, ...thread.chases, ...thread.answers].join(" "));
+  const answers = OWN_STORY.test(text.slice(0, back.index)) ? [] : thread.answers;
+  const said = meaning([...thread.parts, ...thread.chases, ...answers].join(" "));
   return STARTS_A_QUESTION.test(text) && own.length >= OWN_POINT_WORDS && !own.some((w) => said.has(w)) && !OF_THAT.test(text.slice(0, back.index)) ? "" : "chase";
 }
 
