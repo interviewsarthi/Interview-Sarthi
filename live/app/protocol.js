@@ -39,7 +39,8 @@ export const withoutQuestionBack = (answer, question) => (answer.includes("```")
 /** One word of another script in an English answer ("latency metrics [Arabic word] the batch window") cannot be read aloud: it goes. In quotes
  * or brackets, or in an answer about a language, it stays (answer_language.py without_strays). */
 const OTHER = "(?:(?![\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u1eff\\u2100-\\u214f\\uff00-\\uff5e\\u{1d400}-\\u{1d7ff}])\\p{L})";
-const A_STRAY = new RegExp(OTHER, "u"), STRAY = new RegExp(`(?<=[A-Za-z0-9,.;:!?])[ \\t]+${OTHER}+(?:[ \\t]+${OTHER}+)?(?=[\\s,.;:!?]|$)`, "gu");
+const WORD = OTHER + "[^\\s\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u2bff\\u3000-\\u303f\\uff00-\\uff5e]*";      // with its vowel signs and tone marks
+const A_STRAY = new RegExp(OTHER, "u"), STRAY = new RegExp(`(?<=[A-Za-z0-9,.;:!?])[ \\t]*${WORD}(?:,?[ \\t]+${WORD}){0,2}(?=[\\s,.;:!?]|$)`, "gu");
 const NAMES_A_LANGUAGE = /\b(?:arabic|urdu|persian|farsi|hebrew|chinese|mandarin|cantonese|japanese|korean|russian|ukrainian|thai|bengali|bangla|tamil|telugu|kannada|malayalam|gujarati|punjabi|marathi|odia|assamese|nepali|sinhala|burmese|khmer|lao|georgian|armenian|amharic|translat\w*|alphabet|script|unicode|character)\b/i;
 export function withoutStrays(text, language, question = "") {
   if (language === "auto" || !A_STRAY.test(text || "") || NAMES_A_LANGUAGE.test(`${question} ${text}`)) return text;
