@@ -35,7 +35,8 @@ const EMBED_MODEL = "gemini-embedding-2";
 const TOPIC_MEANING = 0.78;      // a suggested topic this close to any asked question is dropped
 const REPEAT_MEANING = 0.86;     // an asked question this close to one asked 3+ minutes earlier is withdrawn
 const REPEAT_GAP_S = 180;
-/* The second follow-up on a topic: one angle after the other, from a random one on. */
+/* The second follow-up on a topic: one angle after the other, from a random one on,
+ * each at most once in an interview (an hour has about 35; with 12 angles the same sentence came back three times). */
 const ANGLES = [
   "what was hardest in it, and what they did about that",
   "how they knew that it worked: the number, the check or the reaction that showed it",
@@ -49,6 +50,30 @@ const ANGLES = [
   "how they would explain it to somebody who does not know the field",
   "what they checked first, and what that told them",
   "what they learned from it that they used again later",
+  "what it cost in money or time, and how they kept that down",
+  "which number in it surprised them, and why",
+  "what they assumed at the start that turned out to be wrong",
+  "who had the last word on it, and how they won that person over",
+  "what they did in the very first week of it",
+  "which tool or method they chose for it, and what spoke against that one",
+  "how they tested it before it went to everybody",
+  "what happens to it now that they are not looking after it",
+  "how a new colleague would learn to run it",
+  "which part of it they would hand to somebody else, and which they would never hand over",
+  "what they left out on purpose",
+  "which warning sign they watch, and what they do when it shows",
+  "what the people who use it complained about",
+  "how they kept to the deadline, or what made it late",
+  "what information was missing, and how they went on without it",
+  "how they noticed the problem in the first place",
+  "what a competitor or another team does better there",
+  "which rule, standard or safety point limited them",
+  "what they wrote down about it, and for whom",
+  "which decision in it was the most expensive to undo",
+  "how they split the work into steps, and why in that order",
+  "what they told their manager when it was not going well",
+  "what would break first if the volume grew ten times",
+  "which small detail made the biggest difference",
 ];
 /* The standard words of such questions say nothing about their topic: "What would you do differently today?" about two
  * projects is not a repeat (31 Dec 2026: three wrong "we covered that" in 23 minutes). */
@@ -151,7 +176,7 @@ export function createLongInterview(o) {
   const embCache = new Map(), embDone = new Map();
   let lastGuardAt = -1e9, lastPushed = null;
   let sinceTopic = 0, blockStartAt = -1e9, lastTopicFor = "";
-  let direction = "", angle = Math.floor(Math.random() * ANGLES.length);             // what her next question is about: also the end of the clock note and of a part's note
+  let direction = "", angle = Math.floor(Math.random() * ANGLES.length), anglesUsed = 0;             // what her next question is about: also the end of the clock note and of a part's note
   let partNow = 1, partDue = null;
   const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
 
@@ -266,7 +291,7 @@ export function createLongInterview(o) {
     if (++sinceTopic < 3) {
       direction = sinceTopic === 1
         ? "ask one follow-up question on what they just said: anything in it that does not fit their CV first of all, else for example why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one."
-        : `if something in the answer does not fit their CV, ask about that; otherwise ask one more question about the same thing, naming it: ${ANGLES[angle++ % ANGLES.length]}. If they have told you that already, ask about the vaguest point of their answer. Stay on this topic; do not start a new one.`;
+        : `if something in the answer does not fit their CV, ask about that; otherwise ask one more question about the same thing, with its name in the question, in your own words: ${nextAngle()}. If they have told you that already, ask about the vaguest point of their answer. Stay on this topic; do not start a new one.`;
       if (sendDirection()) onEvent("hour_followup_note", { n: sinceTopic });
       return;
     }
@@ -277,6 +302,8 @@ export function createLongInterview(o) {
       : "ask about a practical scenario or a behavioural theme not discussed yet; do not return to a project question already asked.";
     if (sendDirection()) onEvent("hour_topic_note", { generic: !topic });
   }
+  const nextAngle = () => (anglesUsed++ < ANGLES.length ? ANGLES[angle++ % ANGLES.length]
+    : "a detail of it that you have not asked about yet, in a kind of question you have not used yet");
   const sendDirection = () => live.sendText(`(App note for your next turn, after the candidate has answered: ${direction} Never mention this note.)`, { turnComplete: false });
 
   function sendGuardNote(item, hit, how) {
