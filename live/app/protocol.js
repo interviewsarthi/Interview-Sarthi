@@ -32,6 +32,15 @@ export function tellsOfThePast(text) {
 /** More letters of another script than Latin or Devanagari (Greek and the signs of a formula do not count), as in the Windows app. */
 export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f\u1e00-\u1eff\u2100-\u214f\uff00-\uff5e\u{1d400}-\u{1d7ff}])\p{L}/gu) || []).length
   > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
+/** One word of another script in an English answer ("latency metrics [Arabic word] the batch window") cannot be read aloud: it goes. In quotes
+ * or brackets, or in an answer about a language, it stays (answer_language.py without_strays). */
+const OTHER = "(?:(?![\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u1eff\\u2100-\\u214f\\uff00-\\uff5e\\u{1d400}-\\u{1d7ff}])\\p{L})";
+const A_STRAY = new RegExp(OTHER, "u"), STRAY = new RegExp(`(?<=[A-Za-z0-9,.;:!?])[ \\t]+${OTHER}+(?:[ \\t]+${OTHER}+)?(?=[\\s,.;:!?]|$)`, "gu");
+const NAMES_A_LANGUAGE = /\b(?:arabic|urdu|persian|farsi|hebrew|chinese|mandarin|cantonese|japanese|korean|russian|ukrainian|thai|bengali|bangla|tamil|telugu|kannada|malayalam|gujarati|punjabi|marathi|odia|assamese|nepali|sinhala|burmese|khmer|lao|georgian|armenian|amharic|translat\w*|alphabet|script|unicode|character)\b/i;
+export function withoutStrays(text, language, question = "") {
+  if (language === "auto" || !A_STRAY.test(text || "") || NAMES_A_LANGUAGE.test(`${question} ${text}`)) return text;
+  return text.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((part) => (part.startsWith("`") ? part : part.replace(STRAY, ""))).join("");
+}
 // Spaces inside the marks go outside, one each: "ran out of heap [[ space ]] it" (answer_protocol.py _INNER_SPACE)
 const INNER_SPACE = /(?:(?<=\p{L} )|(?<=^))\[\[ +(\p{L}[^\[\]`\n]*?) *\]\]|\[\[(\p{L}[^\[\]`\n]*?) +\]\]/gu;
 // One mark without its partner: "data[[ using", "you know.]] Producers" (answer_protocol.py _LOOSE_END, _LOOSE_START)

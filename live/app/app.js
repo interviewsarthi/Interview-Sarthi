@@ -4,7 +4,7 @@ import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.j
 import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261226-models";
 import { Mic } from "./mic.js?v=20261123-follow";
 import { PhoneLive } from "./engine.js?v=20261229-line";
-import { answerHtml, partialView, tellsOfThePast, esc } from "./protocol.js?v=20261229-line";
+import { answerHtml, partialView, tellsOfThePast, esc, withoutStrays } from "./protocol.js?v=20261229-line";
 import { hear, norm } from "./follow.js?v=20261123-jump";
 import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261224-demo";
 import { readFragment, openParcel, setupPatch, listWords } from "./handoff.js?v=20261203-handoff";
@@ -502,9 +502,9 @@ $("stop-yes").onclick = async () => { closeSheets(); await stopAll(); ended("sto
 const LANG_LABEL = { cpp: "C++", javascript: "JS", sql: "SQL", python: "Python", java: "Java" };
 function viewOf(c) {
   const v = c.view || partialView(c.text);
-  const words = c.view ? c.view.answer : v.text, s = loadSetup();
+  const s = loadSetup(), clean = (t) => withoutStrays(t, s.language, c.question), words = clean(c.view ? c.view.answer : v.text);
   const madeUp = (c.view || v).madeUp && (s.language !== "en" || !String(s.cv || "").trim() || tellsOfThePast(words));      // engine.py _may_be_made_up
-  return { words, madeUp, claims: c.view ? c.view.claims : v.claims };
+  return { words, madeUp, claims: ((c.view ? c.view.claims : v.claims) || []).map(clean) };
 }
 
 /* The answer as word spans (data-i = word number), so the words already said can be greyed out. **bold** stays bold;

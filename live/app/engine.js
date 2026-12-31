@@ -25,7 +25,7 @@ const RESEND_S = 25, RESEND_LOUD = 10;
  * before its first words; nobody answers half a question (the PC's test, 29 Dec 2026). */
 const RESENDS_MOST = 2, WORDS_LAG_S = 3;
 const REAL_QUESTION = /^\W*(?:(?:okay|ok|yeah|yes|right|so|well|and|but|then|now|hmm|good|fine|great|alright|sorry)\b[\s,.]*)*(?:what|how|why|which|when|where|who|tell me|walk me|explain|describe|have you|would you(?! (?:like|mind|please|repeat|say that))|(?:can|could|will) you (?:please |also |just )?(?:explain|describe|tell|walk|share|talk|name|write))\b|\b(?:what|how|why|which|when|where|who)\b[^.?!]{0,40}?\b(?:would|do|did|have|are|were|can|could|will|should) you\b/i;      // begins like an interview question, no "Does that make sense?" (gemini_realtime_live.py)
-const SMALL_TALK = /\b(?:how are you(?: (?:doing|feeling|today))*\W*$|how do you do\W*$|how (?:was|is) your (?:day|morning|evening|weekend|journey|trip)\b|what time is it|what (?:did you say|was that)\W*$|(?:hear|see) (?:me|my|us)\b|how is the (?:sound|audio|connection)\b)/i;
+const SMALL_TALK = /\b(?:how are you(?: (?:doing|feeling|today))*\W*$|how do you do\W*$|how (?:was|is) your (?:day|morning|evening|weekend|journey|trip)\b|what time is it|what (?:did you say|was that)\W*$|(?:hear|see) (?:me|my|us)\b|(?:share|sharing) (?:your|the|my) (?:screen|video)\b|how is the (?:sound|audio|connection)\b)/i;
 const PASSED_JOIN_S = 8;       // words let pass, then a question within this: they belong together when the first stopped in mid-sentence
 const ENDS_OPEN = /\b(?:an?|the|between|of|and|or|to|for|with|in|on|from|by|as|is|are|your|if|about)[^\p{L}\p{N}]*$/iu;
 const TROUBLE_WINDOW_S = 300;
