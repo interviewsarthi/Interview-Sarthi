@@ -35,7 +35,7 @@ export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f
 // Spaces inside the marks go outside, one each: "ran out of heap [[ space ]] it" (answer_protocol.py _INNER_SPACE)
 const INNER_SPACE = /(?:(?<=\p{L} )|(?<=^))\[\[ +(\p{L}[^\[\]`\n]*?) *\]\]|\[\[(\p{L}[^\[\]`\n]*?) +\]\]/gu;
 // One mark without its partner: "data[[ using", "you know.]] Producers" (answer_protocol.py _LOOSE_END, _LOOSE_START)
-const looseMarks = (s) => s.replace(/^([^[\]]*(?:\p{L}{2}|\p{L}[.,!?\u2026]))\]\](?=\s|$)/u, "$1").replace(/(?<=\p{L}{2})\[\[ +(?=\p{L}[^[\]`\n]*(?:\n|$))/gu, " ");
+const looseMarks = (s) => s.replace(/\s*\[\[(?=[,.;:!?](?:\s|$))/g, "").replace(/(^|\s)\[\[\s*(`[^`\n]*`)\s*\]\]/g, "$1$2").replace(/(^|\s)\[\[\s*(?=`)/g, "$1").replace(/^([^[\]]*(?:\p{L}{2}|\p{L}[.,!?\u2026]))\]\](?=\s|$)/u, "$1").replace(/(?<=\p{L}{2})\[\[ +(?=\p{L}[^[\]`\n]*(?:\n|$))/gu, " ");
 const innerSpaces = (s) => s.replace(INNER_SPACE, (m, a, b, at) => `[[${a || b}]]${/^(?:[\s.,;:!?)]|$)/.test(s.slice(at + m.length)) ? "" : " "}`);
 const CLAIM = /\[\[(?=[^\[\]`\n]*?\w\s+\w)([^\[\]`\n]+?)\]\]/g;
 const FENCE = /```([a-zA-Z0-9_+#-]*)\n?([\s\S]*?)```/;
