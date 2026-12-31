@@ -23,6 +23,8 @@ const RESEND_S = 25, RESEND_LOUD = 10;
  * had only written down the start of the question ("What is difference between a"), the whole of it goes out, from this long
  * before its first words; nobody answers half a question (the PC's test, 29 Dec 2026). */
 const RESENDS_MOST = 2, WORDS_LAG_S = 3;
+const ON_THE_LINE = /\b(?:(?:hear|see) (?:me|my|us|the)|audible|visible|how are you|how do you do|are you (?:there|ready|with me))\b/i;      // about the call (gemini_realtime_live.py)
+const PASSED_JOIN_S = 8;       // words let pass, then a question within this: they belong together when the first stopped in mid-sentence
 const ENDS_OPEN = /\b(?:an?|the|between|of|and|or|to|for|with|in|on|from|by|as|is|are|your|if|about)[^\p{L}\p{N}]*$/iu;
 const TROUBLE_WINDOW_S = 300;
 const RAPID_CLOSE_S = 5, RAPID_WAIT_MOST_S = 15, REFUSED_S = 90;       // a line closed this soon was refused: 2, 4, 8, 15 s until the next try
@@ -555,9 +557,14 @@ export class PhoneLive {
   }
 
   _notAnswered(text) {
+    // "We have a team of six people and one of" (cut there), then "What would you do?": one question (Windows check, 31 Dec 2026)
+    const p = this.passed, half = p && now() - p.at <= PASSED_JOIN_S && words(p.text) >= 5 && !/[.?!\u2026\u0964]["'\u201d\u2019)\s]*$/.test(p.text) ? p.text + " " : "";
+    this.passed = { text, at: now() };
     this._candidateSaid(text);
-    if (!/\?["')\s]*$/.test(text) || words(text) < 5 || this._readingAloud(text)) return;
-    const card = { id: Math.random().toString(36).slice(2), question: text, text: "", started: Date.now(), state: "continuing", whole: true, shown: false };
+    if (!/\?["')\s]*$/.test(text) || words(half + text) < 5 || this._readingAloud(text)) return;
+    const card = { id: Math.random().toString(36).slice(2), question: half + text, text: "", started: Date.now(), state: "continuing", whole: true, shown: false };
+    // Such a half and then a question to "you" is the interviewer's: the server's model may not say NO_ANSWER (it did 2 times in 3)
+    if (half && /\b(?:how|why|what|which|when|where|who|would|could)\b.*\byour?\b/i.test(text) && !ON_THE_LINE.test(text)) card.heardAt = now();
     this._event("question_checked", { heard_words: words(text) });
     this._continue(card);
   }

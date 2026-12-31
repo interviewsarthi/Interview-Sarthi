@@ -32,6 +32,9 @@ export function tellsOfThePast(text) {
 /** More letters of another script than Latin or Devanagari (Greek and the signs of a formula do not count), as in the Windows app. */
 export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f\u1e00-\u1eff\u2100-\u214f\uff00-\uff5e\u{1d400}-\u{1d7ff}])\p{L}/gu) || []).length
   > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
+// Spaces inside the marks go outside, one each: "ran out of heap [[ space ]] it" (answer_protocol.py _INNER_SPACE)
+const INNER_SPACE = /(?:(?<=\p{L} )|(?<=^))\[\[ +(\p{L}[^\[\]`\n]*?) *\]\]|\[\[(\p{L}[^\[\]`\n]*?) +\]\]/gu;
+const innerSpaces = (s) => s.replace(INNER_SPACE, (m, a, b, at) => `[[${a || b}]]${/^(?:[\s.,;:!?)]|$)/.test(s.slice(at + m.length)) ? "" : " "}`);
 const CLAIM = /\[\[(?=[^\[\]`\n]*?\w\s+\w)([^\[\]`\n]+?)\]\]/g;
 const FENCE = /```([a-zA-Z0-9_+#-]*)\n?([\s\S]*?)```/;
 const TRAILING_CHECKIN = new RegExp(
@@ -103,7 +106,7 @@ export function parseAnswer(text) {
   }
   const claims = [];
   for (const c of cleaned.matchAll(CLAIM)) if (c[1].trim()) claims.push(c[1].trim());
-  cleaned = cleaned.replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").replace(OPEN_CLAIM, "").trim(); cleaned = plainSigns(cleaned).replace(TRAILING_CHECKIN, "").trimEnd();
+  cleaned = innerSpaces(cleaned).replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").replace(OPEN_CLAIM, "").trim(); cleaned = plainSigns(cleaned).replace(TRAILING_CHECKIN, "").trimEnd();
   if (!cleaned && !code) return null;
   return { answer: cleaned, madeUp, claims, code, codeTag };
 }
@@ -188,6 +191,6 @@ export function partialView(visible) {
   let [madeUp, t] = splitMadeUp(visible);
   if (!madeUp && /^\s*\[[^\]]{0,15}$/.test(t)) t = "";          // the label is still coming
   const claims = [...t.matchAll(CLAIM)].map((c) => c[1].trim());
-  t = plainSigns(t.replace(CLAIM, "$1").replace(/\[\[|\]\]/g, ""));
+  t = plainSigns(innerSpaces(t).replace(CLAIM, "$1").replace(/\[\[|\]\]/g, ""));
   return { text: t, madeUp, claims };
 }
