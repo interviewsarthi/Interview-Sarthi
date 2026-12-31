@@ -245,3 +245,11 @@ body.interview #app { max-width: 900px; padding-top: max(8px, env(safe-area-inse
 .demo-strip { margin: 0; padding: 8px 12px; font-size: 13.5px; line-height: 1.4; color: var(--ink); background: rgba(124,92,255,.14); border-radius: 10px; }
 .end-how { text-align: center; line-height: 1.5; }
 .end-how b { color: var(--ink); }
+/* The demo's first step: ask the phone yourself. The list for the real interview comes after the button. */
+.try-alone { padding: 16px; border-radius: 16px; background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.45); text-align: left; }
+.try-alone[hidden], .real-title[hidden], .try-say[hidden] { display: none; }
+.try-alone > b { font-size: 18px; color: var(--ink); }
+.try-alone p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.5; color: var(--ink); }
+.real-title { margin: 8px 0 -4px; font-weight: 700; color: var(--ink); }
+#s-ready.is-demo .real-title, #s-ready.is-demo .checks { order: 1; }
+.waiting .try-say { padding: 12px 14px; border-radius: 14px; background: rgba(124,92,255,.14); color: var(--ink); font-size: 16px; line-height: 1.45; }

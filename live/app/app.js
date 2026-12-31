@@ -92,6 +92,16 @@ $("lic-next").onclick = () => {
   showGemini();
 };
 
+/* The free trial button of the website opens #try on a phone: straight into the demo, without the start page.
+ * Inside another app's browser the start page stays: it says to open Chrome or Safari, where the microphone works. */
+function tryFromLink() {
+  if (location.hash !== "#try") return false;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) { /* old browser */ }
+  if (!$("inapp").hidden) return false;
+  track("liveweb_try_link");
+  return true;
+}
+
 /* A link with the pass key in it (#pass=IS-...) sets the pass on this phone. The part after # never reaches a server. */
 function passFromLink() {
   const m = /(?:^#|&)pass=([A-Za-z0-9-]+)/.exec(location.hash || "");
@@ -384,6 +394,9 @@ function showReady() {
     $("acct-cv").textContent = s.cv ? "Resume: " + (s.cvName || "added") : "";
     $("acct-style").textContent = "Answers: " + styleWords(s);
   }
+  $("s-ready").classList.toggle("is-demo", demo);   // the demo: what to try first, the real interview's list below it
+  $("try-alone").hidden = !demo;
+  $("real-title").hidden = !demo;
   $("demo-cv").hidden = !demo;
   if (demo) {
     $("demo-cv-text").textContent = s.sample ? "Resume for the demo: our sample (Asha Rao). The answers will be hers." : `Resume for the demo: yours${s.cvName ? " (" + s.cvName + ")" : ""}.`;
@@ -422,6 +435,7 @@ $("start").onclick = async () => {
   notice("start-notice", "");
   S.demoEnding = false;
   $("demo-strip").hidden = !(r.kind === "demo" && s.sample);
+  $("try-say").hidden = r.kind !== "demo";
   S.logTimer = setInterval(() => flushLog(S.live), 30000);
   renderCards([]);
   show("s-live");
@@ -823,8 +837,10 @@ addEventListener("hashchange", () => {
 // ── first screen ─────────────────────────────────────────────────────────────────────────────────────────────────
 async function firstScreen() {
   const fromLink = passFromLink();   // first: a pass link ends the demo and clears its sample resume
+  const fromTry = tryFromLink();
   const s = loadSetup();
-  if (!loggedIn()) return setupComplete(s) ? showReady() : fromLink ? route() : show("s-start");
+  if (!loggedIn() && fromTry && !setupComplete(s) && !s.licenseKey) return $("go-demo").onclick();
+  if (!loggedIn()) return setupComplete(s) ? showReady() : fromLink || fromTry ? route() : show("s-start");
   // logged in: show what this phone has at once, then bring the account up to date (time left, things saved elsewhere)
   if (setupComplete(s)) showReady(); else { show("s-start"); $("acct-who").hidden = false; $("acct-who").textContent = "Loading your account…"; }
   const at = shows;

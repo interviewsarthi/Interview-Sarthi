@@ -27,12 +27,13 @@
  * download_click, is how to judge whether this gate earns its keep.
  *
  * Phones and tablets: Live Sarthi also runs in the phone's browser, so there
- * the download buttons become "Try free on this phone" and open /phone/. A
+ * the download buttons become "Try free on this phone" and start the free trial
+ * in the phone's browser at once (/live/app/#try). A
  * small "Have a Windows PC? Send me the link" line under the first button
  * keeps the sheet above. Inline text links keep the sheet. Buttons marked
  * .phone-alt (a second "use on your phone" button) hide on phones, where the
  * main button already says it. Extra event:
- *   phone_try_click     a phone visitor tapped through to /phone/ { placement }
+ *   phone_try_click     a phone visitor started the phone trial { placement }
  * thanks.html and the screen-sharing article keep the Windows-first sheet.
  */
 (function () {
@@ -45,6 +46,7 @@
 
   var onThanks = /\/thanks\.html$/.test(location.pathname);
   var PHONE_PAGE = "/phone/";
+  var PHONE_TRIAL = "/live/app/#try";
   function isPhone() {
     var uad = navigator.userAgentData;
     if (uad && (uad.mobile || /^(Android|iOS)$/i.test(uad.platform || ""))) return true;
@@ -259,7 +261,7 @@
           ev.preventDefault();
           if (toPhone) {
             report("phone_try_click", { placement: placement(a) });
-            location.href = PHONE_PAGE;
+            location.href = PHONE_TRIAL;
           } else {
             openSheet(a);
           }

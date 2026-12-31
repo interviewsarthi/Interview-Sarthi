@@ -1,5 +1,5 @@
 // Use the Windows Store directly on Windows; offer a link for the PC on other devices.
-// On phones and tablets the Live Sarthi buttons open the phone version (/phone/) instead,
+// On phones and tablets the Live Sarthi buttons start the free trial in the phone's browser instead,
 // with a small "Have a Windows PC?" line that keeps the link box. Buttons marked .phone-alt
 // (a second "use on your phone" button) hide on phones, where the main button already says it.
 (() => {
@@ -60,7 +60,7 @@
       event.preventDefault();
       if (toPhone) {
         report('phone_try_click', { placement: inHeader ? 'nav' : (button.closest('section') ? 'section' : 'page') });
-        location.href = '/phone/';
+        location.href = '/live/app/#try';
       } else {
         modal.showModal();
       }
