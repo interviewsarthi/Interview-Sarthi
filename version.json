@@ -5,8 +5,8 @@
   "url": "https://interviewsarthi.com/#download",
   "products": {
     "pack": {
-      "title": "Job Hunt Pack · Apply + Prep + Live · ₹399 for 30 days",
-      "detail": "₹99 + ₹99 + ₹299 = ₹497 separately. Save ₹98 with one key. Already have the pack? Use the same key in all three apps."
+      "title": "Job Hunt Pack · Apply + Prep + Live · ₹499 for 30 days",
+      "detail": "₹99 + ₹99 + ₹399 = ₹597 separately. Save ₹98 with one key. Already have the pack? Use the same key in all three apps."
     },
     "prep": {
       "prices": [
@@ -138,13 +138,13 @@
       "in": [
         {
           "title": "2-Day Pass",
-          "price": "₹149",
+          "price": "₹199",
           "detail": "Unlimited interviews for 2 days on 1 device. The 2 days start when you enter the key.",
           "url": "https://license.interviewsarthi.com/buy?plan=2d"
         },
         {
           "title": "1-Month Pass",
-          "price": "₹299",
+          "price": "₹399",
           "badge": "Best value",
           "detail": "Unlimited interviews for a month (30 days) on 2 devices, like a laptop and a home PC.",
           "url": "https://license.interviewsarthi.com/buy?plan=30d"
@@ -234,7 +234,7 @@
         "After the meeting: a short recap, the client's open questions as to-dos, and a follow-up message you can send.",
         "Before the meeting: what they may ask and what to say, from your project."
       ],
-      "note": "On the Microsoft Store now. Captions and recaps are free; live answers Rs 299 for 30 days ($29.99 outside India).",
+      "note": "On the Microsoft Store now. Captions and recaps are free; live answers Rs 399 for 30 days ($29.99 outside India).",
       "button": {
         "text": "Get it from the Microsoft Store",
         "store_id": "9NCZPS7XMDR1"
@@ -275,7 +275,7 @@
             "title": "captions and recaps"
           },
           {
-            "price": "₹299",
+            "price": "₹399",
             "title": "30 days of live answers"
           }
         ],
