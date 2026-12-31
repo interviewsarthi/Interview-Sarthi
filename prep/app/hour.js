@@ -12,6 +12,11 @@
  * - the hour runs as three 20-minute parts, each a fresh session started silently right after a question, on the main
  *   voice model, with the part's focus, the last few turns and the whole list of questions already asked.
  *
+ * She always has one direction for her next question, and it is the last thing she reads (31 Dec 2026, 15 repeats among
+ * 1,826 questions of three nights: 13 were asked again after a part switch, when she remembers nothing, and 8 came right
+ * after a clock note, which had covered the topic note): the clock note and the part's note end with that direction, and
+ * the second follow-up is one certain angle, not "another follow-up", where she took an old topic.
+ *
  * Notes are sent the moment the interviewer's turn ends: sent 0.2 s later (after the meaning check) they made the
  * voice model ask its question a second time (11 times in one hour).
  */
@@ -30,6 +35,26 @@ const EMBED_MODEL = "gemini-embedding-2";
 const TOPIC_MEANING = 0.78;      // a suggested topic this close to any asked question is dropped
 const REPEAT_MEANING = 0.86;     // an asked question this close to one asked 3+ minutes earlier is withdrawn
 const REPEAT_GAP_S = 180;
+/* The second follow-up on a topic: one angle after the other, from a random one on. */
+const ANGLES = [
+  "what was hardest in it, and what they did about that",
+  "how they knew that it worked: the number, the check or the reaction that showed it",
+  "which other way they considered, and why they did not take it",
+  "what they would do differently today, and why",
+  "who disagreed or was affected by it, and how they dealt with that",
+  "what would change with half the time or twice the size",
+  "what exactly was their own part, and what others did",
+  "what nearly went wrong, and what they had ready for that",
+  "what they had to give up to get this result",
+  "how they would explain it to somebody who does not know the field",
+  "what they checked first, and what that told them",
+  "what they learned from it that they used again later",
+];
+/* The standard words of such questions say nothing about their topic: "What would you do differently today?" about two
+ * projects is not a repeat (31 Dec 2026: three wrong "we covered that" in 23 minutes). */
+const FRAME = ("looking back anything differently different today half twice size changed change changes approach hardest hard knew worked considered " +
+  "consider decided decide nearly wrong ready give gave learned later first checked explain somebody someone field part result results time first main challenge " +
+  "challenges faced face ensure ensured handle handled manage managed specific specifically particular exactly").split(" ");
 const GUARD_REARM_S = 25;
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 
@@ -38,6 +63,13 @@ export const REPEAT_REQUEST_RE = /didn'?t (quite |really )?(catch|hear|understan
 const STOPWORDS = new Set(("about after again also answer asked been before between both could describe detail does from have how into " +
   "just like made make more most other over regarding said should some specific such than that their them then there these they this " +
   "those through tell under using walk well were what when where which while with would your yours project projects topic").split(" "));
+
+const FRAME_SET = new Set(FRAME);
+/* What a question is about: its content words without the standard ones. */
+function subjectWords(s) {
+  return new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
+    .filter((w) => w.length >= 4 && !STOPWORDS.has(w) && !FRAME_SET.has(w)).map((w) => w.replace(/(ing|ed|es|s)$/, "")));
+}
 
 function contentWords(s) {
   return new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
@@ -118,7 +150,8 @@ export function createLongInterview(o) {
   let pool = null, reserve = [], tied = null, refilling = false, lastRefill = -1e9, refillWait = 150;
   const embCache = new Map(), embDone = new Map();
   let lastGuardAt = -1e9, lastPushed = null;
-  let sinceTopic = 1, blockStartAt = -1e9, pendingTopic = null, pendingFollowUp = false, lastTopicFor = "";
+  let sinceTopic = 0, blockStartAt = -1e9, lastTopicFor = "";
+  let direction = "", angle = Math.floor(Math.random() * ANGLES.length);             // what her next question is about: also the end of the clock note and of a part's note
   let partNow = 1, partDue = null;
   const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
 
@@ -231,31 +264,39 @@ export function createLongInterview(o) {
     lastTopicFor = text;
     if (o.progress().canWrapUp || REPEAT_REQUEST_RE.test(text)) return;
     if (++sinceTopic < 3) {
-      pendingTopic = null; pendingFollowUp = true;
-      if (live.sendText("(App note for your next turn, after the candidate has answered: ask one follow-up question on what they just said: anything in it that does not fit their CV first of all, else for example why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one. Never mention this note.)", { turnComplete: false })) onEvent("hour_followup_note", { n: sinceTopic });
+      direction = sinceTopic === 1
+        ? "ask one follow-up question on what they just said: anything in it that does not fit their CV first of all, else for example why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one."
+        : `if something in the answer does not fit their CV, ask about that; otherwise ask one more question about the same thing, naming it: ${ANGLES[angle++ % ANGLES.length]}. If they have told you that already, ask about the vaguest point of their answer. Stay on this topic; do not start a new one.`;
+      if (sendDirection()) onEvent("hour_followup_note", { n: sinceTopic });
       return;
     }
-    sinceTopic = 0; blockStartAt = live.activeSeconds; pendingFollowUp = false;
+    sinceTopic = 0; blockStartAt = live.activeSeconds;
     const topic = nextTopic();
-    pendingTopic = topic;
-    const note = topic
-      ? `(App note for your next turn, after the candidate has answered: if something in the answer does not fit their CV, ask about that; otherwise move on to this new topic, not covered yet, in your own words, keeping the names in it: ${topic} Never mention this note.)`
-      : "(App note for your next turn, after the candidate has answered: ask about a practical scenario or a behavioural theme not discussed yet; do not return to a project question already asked. Never mention this note.)";
-    if (live.sendText(note, { turnComplete: false })) onEvent("hour_topic_note", { generic: !topic });
+    direction = topic
+      ? `if something in the answer does not fit their CV, ask about that; otherwise move on to this new topic, not covered yet, in your own words, keeping the names in it: ${topic}`
+      : "ask about a practical scenario or a behavioural theme not discussed yet; do not return to a project question already asked.";
+    if (sendDirection()) onEvent("hour_topic_note", { generic: !topic });
   }
+  const sendDirection = () => live.sendText(`(App note for your next turn, after the candidate has answered: ${direction} Never mention this note.)`, { turnComplete: false });
 
   function sendGuardNote(item, hit, how) {
     lastGuardAt = item.at;
-    sinceTopic = 0; blockStartAt = live.activeSeconds; pendingFollowUp = false;   // its replacement is a new topic
+    sinceTopic = 0; blockStartAt = live.activeSeconds;   // its replacement is a new topic
     const mins = Math.max(1, Math.round((item.at - hit.at) / 60));
     const topic = nextTopic() || "a practical scenario from the candidate's CV";
-    pendingTopic = topic;
+    direction = `ask one new question, for example about: ${topic}`;
     const answering = live._now() - live._lastVoiced < 1.5;
     const note = answering
       ? `(App note: you asked that question about ${mins} minutes ago and the candidate answered it then. After this reply, do not return to it: acknowledge briefly and ask a new question, for example about: ${topic}. Never mention this note.)`
       : `(App note: you asked that question about ${mins} minutes ago and the candidate already answered it. Say briefly that you will move on, for example "Actually, we covered that. Let me ask something else.", then ask one new question, for example about: ${topic}. Never mention this note.)`;
     if (live.sendText(note, { turnComplete: !answering })) { onEvent("hour_repeat_withdrawn", { how, mins, answering }); return true; }
     return false;
+  }
+
+  /* At least three subject words in common, and half of the shorter question's. */
+  function sameSubject(a, b) {
+    const x = subjectWords(a), y = subjectWords(b), n = overlap(x, y);
+    return n >= Math.min(3, x.size, y.size) && n / Math.max(1, Math.min(x.size, y.size)) >= 0.5;
   }
 
   /* An asked question that repeats one from 3+ minutes ago, by words (now) or by meaning (a moment later). */
@@ -267,7 +308,7 @@ export function createLongInterview(o) {
     if (w.size >= 3 && !/\b(repeat|clarify|say that again|still there|hear me)\b/i.test(q)) for (const a of askedLog) {
       if (at - a.at < REPEAT_GAP_S || a.at >= blockStartAt) continue;   // follow-ups on the current topic are fine
       const n = overlap(w, a.w);
-      if (n >= 5 && n / Math.min(w.size, a.w.size) >= 0.6) { hit = a; break; }
+      if (n >= 5 && n / Math.min(w.size, a.w.size) >= 0.6 && sameSubject(q, a.q)) { hit = a; break; }
     }
     const item = { q, at, w, vec: null };
     askedLog.push(item); lastPushed = item;
@@ -287,7 +328,7 @@ export function createLongInterview(o) {
       if (a === item || !a.vec || item.at - a.at < REPEAT_GAP_S || a.at >= blockStartAt) continue;
       const s = cosine(v, a.vec); if (s > bs) { bs = s; best = a; }
     }
-    if (!best || bs < REPEAT_MEANING || item.at - lastGuardAt < GUARD_REARM_S) return false;
+    if (!best || bs < REPEAT_MEANING || !sameSubject(item.q, best.q) || item.at - lastGuardAt < GUARD_REARM_S) return false;
     return sendGuardNote(item, best, "meaning");
   }
 
@@ -311,9 +352,7 @@ export function createLongInterview(o) {
     if (p && p.n !== partNow && !partDue) partDue = p;
     if (!partDue || !live.quietAfterQuestion()) return;
     const due = partDue; partDue = null; partNow = due.n;
-    const carry = pendingTopic
-      ? ` For your next question, after the answer: if the answer left an important gap, ask one short follow-up about it; otherwise ask, in your own words, about this topic not covered yet: ${pendingTopic}.`
-      : pendingFollowUp ? " For your next question, after the answer: ask one follow-up on what the candidate just said, on the same topic." : "";
+    const carry = direction ? ` For your next question, after the answer: ${direction}` : "";
     const note = `(Part ${due.n} of ${due.of} of this interview starts now in a fresh session. Your last question is in the turns above and the candidate is about to answer it: do not speak now, do not greet or recap. Listen to the answer, then continue with this part's focus.${carry})`;
     if (live.refreshForPart(note)) onEvent("hour_part", { part: due.n, of: due.of, active: Math.round(live.activeSeconds) });
   }
@@ -325,7 +364,7 @@ export function createLongInterview(o) {
     progress(p, args) {
       if (!p || p.canWrapUp) return p;
       const out = { ...p, long: true };
-      if (args && args.forNote) out.already_asked = askedSoFar().slice(-12).map((q) => q.slice(0, 110));
+      if (args && args.forNote) { out.already_asked = askedSoFar().slice(-12).map((q) => q.slice(0, 110)); out.next = direction; }
       return out;
     },
     /* Call with every finished interviewer turn. */
