@@ -32,7 +32,7 @@ export function tellsOfThePast(text) {
 /** More letters of another script than Latin or Devanagari (Greek and the signs of a formula do not count), as in the Windows app. */
 export const otherScript = (text) => (text.match(/(?![\u0000-\u03ff\u0900-\u097f\u1e00-\u1eff\u2100-\u214f\uff00-\uff5e\u{1d400}-\u{1d7ff}])\p{L}/gu) || []).length
   > (text.match(/[A-Za-z\u0900-\u097f]/g) || []).length;
-const ASKED_BACK = /(?<=[.!?])[*\]]*\s+\**(?![^?]*\b(?:repeat|again|hear|heard|mean|meant|rephrase|clarify)\b)(?=[^.!?\n"]*\b(?:you|your|this role|the role|this position)\b)(?:(?:so|and|but|by the way|out of curiosity),?\s+)?(?:are you|do you|does (?:that|this)|did you|have you|is there|is (?:that|this)|what|which|how|when|where|who|could you|can you|would you)\b[^.!?\n"]*\?\**\s*$/i;
+const ASKED_BACK = /(?<=[.!?])[*\]]*\s+\**(?![^?]*\b(?:repeat|again|hear|heard|mean|meant|rephrase|clarify)\b)(?=[^.!?\n"]*\b(?:you|your|this role|the role|this position|(?:the|this) (?:\w+ ){0,3}team)\b)(?:(?:so|and|but|uh|um|by the way|out of curiosity),?\s+){0,2}(?:are you|are there|do you|does (?:that|this)|did you|have you|is there|is (?:that|this)|what|which|how|when|where|who|could you|can you|would you)\b[^.!?\n"]*\?\**\s*$/i;
 const MAY_ASK = /\bquestions?\b|\bask\b|\b(?:like|want|wish) to know\b|\bclarif|\bsawaal|\bsawal|\bpoochh?n/i;
 /** The candidate does not end an answer by asking the interviewer something, unless invited to (answer_protocol.py without_question_back). */
 export const withoutQuestionBack = (answer, question) => (answer.includes("```") || MAY_ASK.test(question || "") ? answer : answer.replace(ASKED_BACK, "").trimEnd());
