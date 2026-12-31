@@ -1,0 +1,36 @@
+BPO MOCK CALL | SECOND ATTEMPT WITHOUT A SCRIPT
+Voice process practice. Fictional calls only. Use one sheet per call.
+Keep real names, order numbers, payment details and passwords out.
+Choose a caller and an agent. The caller or a listener can score.
+
+1. CALLER'S BRIEF | Fold back before starting
+Pick one case and change one fact without telling the agent.
+[ ] Part of a desk missing       [ ] Extra packing charge
+Detail to change __________________________________________________
+Pretend card colour for the identity check ________________________
+Action allowed ____________________________________________________
+Decision for another team _________________________________________
+Tell the agent the colour to expect and what they may offer.
+Match the record to the new fact. Interrupt once. Accept or refuse a hold. Give the agent a
+delivery slot or an update time when they check the record.
+
+-------------------------------------------------------------------
+2. AGENT'S NOTES | Fill in while listening
+What happened? ____________________________________________________
+Number or detail to confirm _______________________________________
+Action agreed _____________________________________________________
+Team responsible __________________________________________________
+Reference _________________________________________________________
+Next update or delivery ___________________________________________
+
+3. LISTENER'S SCORE | One point per tick
+Listening     [ ] Exact part or fee    [ ] Used a detail given   /2
+Verification  [ ] Asked for colour     [ ] Waited for a match    /2
+Hold          [ ] Reason and length    [ ] Respected choice      /2
+Resolution    [ ] Action within limits [ ] Named team, left decision open      /2
+Recap         [ ] Reference and time   [ ] Gave a fallback step  /2
+
+First try ____ /10     Second try ____ /10
+One skill to repeat _______________________________________________
+Words that changed the agent's reply ______________________________
+One sentence to say again _________________________________________

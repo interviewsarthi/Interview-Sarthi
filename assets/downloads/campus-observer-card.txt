@@ -1,0 +1,29 @@
+Campus placement practice · Fictional visitor desk
+Observer card
+Use a fresh sheet per candidate. Enter 1 for each action heard and 0 if it was missing after a fair chance. If a prompt or clue was skipped, mark a dash and repeat that part before totalling.
+
+Candidate ______  Observer ______  Turn ______
+Keep time from the start of this turn. At 05 remind the interviewer to give the clue. Write down the candidate’s words before discussing a score.
+
+00–03 · Introduction
+[  ] Named an action they took.    [  ] Connected it to the visitor desk.
+Quote ________________________________________________________   ____ / 2
+
+03–07 · Unfamiliar problem
+[  ] Named a specific check before choosing.    [  ] Used the new clue in a reply to the visitor.
+First check ____________________________________________________
+Reply after clue ________________________________________________   ____ / 2
+
+07–10 · Availability
+[  ] Gave a date or a clear condition.    [  ] Asked a practical joining question.
+Date or condition __________________  Question ____________________   ____ / 2
+
+10–12 · Debrief and rotate
+Original total ____ / 6. Leave it blank if a prompt was missed. Award nothing extra for accent, confidence, marks, fluency or agreeing to start early.
+60 seconds · Quote one action worth keeping and ask for one change.
+Keep __________________________  Try _____________________________
+30 seconds · Listen to the retry. Keep the original score and note what changed.
+New line _______________________________________________________
+30 seconds · Pass the role cards and give the completed sheet to the candidate.
+
+Order for a group of three · C observes A, then A observes B, then B observes C. If two people observe, compare the words you both heard before agreeing a mark. Use the marks for practice only.

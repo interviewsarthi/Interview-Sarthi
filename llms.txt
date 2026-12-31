@@ -77,6 +77,9 @@ Product and guide pages contain readable HTML. Interactive app features require 
 - [Is Live Sarthi legit?](https://interviewsarthi.com/guides/is-live-sarthi-legit.html): how to check without trusting us — 30 free minutes with no card, Microsoft Store install, one-time passes that never auto-renew, UPI, 7-day money-back on a first pass.
 - [How can I practise for a job interview alone?](https://interviewsarthi.com/guides/practise-interview-alone.html): habits that work alone, and a voice mock interview from your own CV.
 - [How do I prepare for an interview from the job description?](https://interviewsarthi.com/guides/prepare-interview-job-description.html): turn requirements into questions and practise out loud.
+- [Sample resumes for a mock interview](https://interviewsarthi.com/prep/sample-resume-for-mock-interview.html): download three fictional CVs and practise five questions for each role.
+- [Final-year project mock interview](https://interviewsarthi.com/prep/final-year-project-mock-interview.html): explain your part in a team project in two minutes and answer five follow-up questions.
+- [Campus placement mock interview](https://interviewsarthi.com/prep/campus-placement-mock-interview.html): print three role cards and take turns interviewing classmates and scoring their answers.
 - [TCS interview questions for freshers](https://interviewsarthi.com/guides/tcs-interview-questions-freshers.html)
 - [Infosys interview questions for freshers](https://interviewsarthi.com/guides/infosys-interview-questions-freshers.html)
 - [Wipro interview questions for freshers](https://interviewsarthi.com/guides/wipro-interview-questions-freshers.html)
@@ -87,11 +90,16 @@ Product and guide pages contain readable HTML. Interactive app features require 
 - [Self introduction in English and Hinglish](https://interviewsarthi.com/guides/self-introduction-interview-hinglish.html)
 - [Why should we hire you?](https://interviewsarthi.com/guides/why-should-we-hire-you.html)
 - [Salary expectation answer](https://interviewsarthi.com/guides/salary-expectation-answer.html)
+- [Reply to HR about current and expected CTC](https://interviewsarthi.com/guides/hr-email-current-expected-ctc-notice-period.html): edit and copy an email with your pay details, notice period and earliest joining date.
 - [Strengths and weaknesses](https://interviewsarthi.com/guides/strengths-and-weaknesses-interview.html)
 - [Reason for job change](https://interviewsarthi.com/guides/reason-for-job-change.html)
 - [Explaining a career gap](https://interviewsarthi.com/guides/career-gap-explanation-interview.html)
 - [First job interview guide for freshers](https://interviewsarthi.com/guides/first-job-interview-guide-freshers.html)
+- [Interview tomorrow? A plan for freshers](https://interviewsarthi.com/prep/interview-tomorrow-freshers.html): rehearse seven questions as part of a printable 30-minute plan or use the ten-minute version.
+- [Walk-in interviews for freshers](https://interviewsarthi.com/guides/walk-in-interview-freshers.html): check what to carry, practise asking where to register and give a 20-second introduction.
 - [Hinglish interview answers](https://interviewsarthi.com/guides/hinglish-interview-answers.html)
+- [Hinglish mock interview](https://interviewsarthi.com/prep/hinglish-mock-interview.html): give a project answer in Hindi or Hinglish, switch to English for the follow-up and check your figures.
+- [BPO voice process mock calls](https://interviewsarthi.com/prep/bpo-voice-process-mock-call.html): handle an incomplete delivery and a double charge in English, score each call and use the Hindi notes to try again.
 - [Rules on using AI in interviews](https://interviewsarthi.com/guides/ai-in-interviews-rules.html)
 
 ## Interviewing abroad (for Indians applying to jobs in other countries)
