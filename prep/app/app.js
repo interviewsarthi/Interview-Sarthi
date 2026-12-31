@@ -123,6 +123,8 @@ function show(id) {
 }
 function notice(id, text, cls = "") {
   const el = $(id); el.textContent = text || ""; el.className = "notice " + cls;
+  // Shown out of sight on a phone (below the call card), people pressed Start again and again (Dec 2026).
+  if (cls === "bad" && text && el.getClientRects().length) { el.tabIndex = -1; el.focus({ preventScroll: true }); el.scrollIntoView({ block: "center" }); }
   // A problem on screen can be reported right where it shows; support-view.js styles the button.
   if (cls === "bad" && text && NOTICE_HOOKS[id]) el.append(" ", supportHook(NOTICE_HOOKS[id], id));
 }
