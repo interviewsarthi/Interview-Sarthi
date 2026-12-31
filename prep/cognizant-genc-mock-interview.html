@@ -52,7 +52,7 @@
       "headline": "Cognizant GenC mock interview practice from your CV | Prep Sarthi",
       "description": "Practise for Cognizant GenC with a voice AI mock interview based on your CV and job description. Get weak-answer feedback. Free 7-minute demo.",
       "datePublished": "2026-09-21",
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-31",
       "image": "https://interviewsarthi.com/assets/og-prep.png",
       "author": {
         "@type": "Organization",
@@ -96,6 +96,54 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "A student says the hostel complaint form is broken. What would you ask first?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would ask what they tried to do and what they saw after pressing Submit. In our hostel project one student could open the form but could not choose a room. I asked whether the block name was visible. It was blank, so the form had no rooms to show. I helped the student select the block first. Later I added a message next to the room list explaining that step.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How did you decide which complaint to show next?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“We agreed with the warden that ordinary requests should appear in the order they arrived. I used a queue, which means the first request added is the first one taken out. To check it, I entered a broken chair, a leaking tap and a torn curtain. When I assigned the chair repair to a volunteer, the tap came up next. We kept urgent reports on a separate list for the warden.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you find complaints that nobody has taken up?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“In our database each complaint has a number, a status and a field for the person handling it. We store a missing value, called NULL, there until someone accepts the work. I would use the SQL condition IS NULL on that field and keep only open complaints. I would check the result with an open request, an assigned request and a cancelled request. Only the open request without a person assigned should appear.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you explain a delay to a student waiting for help?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would first look up the complaint number. If the electrician had accepted the request but had given no visit time, I would say, ‘Your request is with the electrician. I do not have a visit time yet. I will ask the hostel office and update you after lunch.’ I would write down that promise and contact the student after lunch even if I was still waiting for a reply.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What went wrong the first time you showed your project?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I had filled the demo with complaints from my own block. When a friend from another block signed in, he could see those complaints too. We stopped the demo and used made-up examples to check each account. I had filtered by block on the first screen but missed the search results. I corrected the search and asked my friend to try both screens again before our next review.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Would a service desk role suit you if you enjoy coding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“Yes. I liked writing the hostel form, but the most useful part for me was sitting with students who could not finish a request. I learnt to ask them to show me the last step that worked. Sometimes I could explain what to do next. Other times I had to write down the steps for my teammate. I would like a first job where I can get better at both parts.”"
+          }
+        },
         {
           "@type": "Question",
           "name": "Does this reproduce the Cognizant GenC interview?",
@@ -178,26 +226,55 @@
 
 <article>
   <p class="crumb"><a href="../">Home</a> &rsaquo; <a href="./">Prep Sarthi</a> &rsaquo; Cognizant GenC practice</p>
-  <p class="meta">Reviewed 21 September 2026</p>
+  <p class="meta">Reviewed 31 December 2026</p>
   <h1>Practise the Cognizant GenC interview out loud</h1>
-  <p class="lede">Practise explaining your own projects and answering follow-up questions before your Cognizant GenC interview. Add your CV (a list of your education, skills and work) and the actual job description, then speak your answers out loud and review the feedback.</p>
+  <p class="lede">Use the free 7-minute Prep Sarthi demo on a phone or computer browser to rehearse a Cognizant GenC interview. For a service desk opening, rehearse what you would ask a caller before suggesting a fix. Choose one problem from your CV (a list of your education, skills and work) that you can explain to a user and a programmer.</p>
 
   <div class="note"><p style="margin:0"><b>Independent practice, based on your CV.</b> Prep Sarthi is not affiliated with Cognizant GenC. It creates practice questions from your CV and role; it does not reproduce an official interview or predict the questions you will be asked.</p></div>
-<h2>Check your actual interview invitation</h2>
-<p>Cognizant describes GenC hiring as application, screening, role-dependent assessments, interviews and results. The employer explicitly says the process can vary by role. Its current GenC page also states there are no service bonds. <a href="https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program/" rel="noopener">Cognizant GenC program</a>.</p>
-<p>Use the invitation for timing, language, location, permitted tools and documents. This practice page does not guarantee a round count, salary, pass mark or selection result.</p>
+<h2>How Generation Cognizant (GenC) hiring works</h2>
+<p class="sources">The <a href="https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program/" rel="noopener">Cognizant GenC programme</a> (checked on 30 December 2026) lists these steps. The process depends on the role. Its current GenC page also states there are no service bonds.</p>
+<ol>
+  <li><b>Apply</b> through your college or an opening on the GenC page. You need a resume and academic certificates. For off-campus hiring, check the degree and batch for that opening.</li>
+  <li><b>Screening.</b> If there is a match, the recruiter contacts the placement officer or uses your registered email.</li>
+  <li><b>Assessments.</b> Your role may call for communication, aptitude or technical tasks, or a combination.</li>
+  <li><b>Interviews.</b> Candidates who clear the assessments meet the hiring team online or in person.</li>
+  <li><b>Result.</b> The placement officer receives campus results. Off-campus applicants hear directly.</li>
+</ol>
+<p>The <a href="https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program/" rel="noopener">GenC off-campus listing</a> (checked on 30 December 2026) describes Service Desk roles for 2024, 2025 and 2026 graduates with a full-time, three-year undergraduate degree. These details apply to that opening. Cognizant does not give a common order for programming and human resources (HR) interviews on this page. Check your registration email for the exact role and any language requirements.</p>
 <h2>What to practise</h2>
 <div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your invitation</b></td><td>Confirm the role and assessment instructions. Do not assume every candidate takes identical tests.</td></tr><tr><td><b>Technical preparation</b></td><td>Explain your project decisions and practise the language, coding and database skills in the posting.</td></tr><tr><td><b>Communication and HR</b></td><td>Answer clearly about your contribution, availability and location preferences.</td></tr></tbody></table></div>
-<h3>Explain your project beyond its summary</h3><p>Say what problem you worked on, what you personally built, why you chose that approach and what you would change. Be ready to support any numbers on your CV.</p>
-<h3>Practise a follow-up without starting again</h3><p>If asked for more detail, add a decision, example or test result. Repeating the opening answer does not fill the gap. Use the feedback report to choose one weak answer for your next practice session.</p>
+<h3>Get ready for an online conversation</h3>
+<p>Check that each certificate opens and that its course name matches your application. On your laptop, record yourself saying a complaint number and play it back. If the digits blur together, move away from the fan and test the microphone again.</p>
+<h2>Technical questions for a support role</h2>
+<p>We wrote these typical questions for this kind of round using a hostel complaint system. Replace the details with your project. For a different GenC role, pick a task from that posting. SQL is a language for working with data in tables.</p>
+<h3>A student says the hostel complaint form is broken. What would you ask first?</h3>
+<p>“I would ask what they tried to do and what they saw after pressing Submit. In our hostel project one student could open the form but could not choose a room. I asked whether the block name was visible. It was blank, so the form had no rooms to show. I helped the student select the block first. Later I added a message next to the room list explaining that step.”</p>
+<p><b>Why they ask</b> — A precise question helps separate a missing step from a software fault. <b>Common mistake</b> — Asking the user to reinstall something before hearing the problem.</p>
+<h3>How did you decide which complaint to show next?</h3>
+<p>“We agreed with the warden that ordinary requests should appear in the order they arrived. I used a queue, which means the first request added is the first one taken out. To check it, I entered a broken chair, a leaking tap and a torn curtain. When I assigned the chair repair to a volunteer, the tap came up next. We kept urgent reports on a separate list for the warden.”</p>
+<p><b>Why they ask</b> — The example links a data structure to a rule users understand. <b>Common mistake</b> — Saying “first in, first out” without showing what leaves the queue.</p>
+<h3>How would you find complaints that nobody has taken up?</h3>
+<p>“In our database each complaint has a number, a status and a field for the person handling it. We store a missing value, called NULL, there until someone accepts the work. I would use the SQL condition IS NULL on that field and keep only open complaints. I would check the result with an open request, an assigned request and a cancelled request. Only the open request without a person assigned should appear.”</p>
+<p><b>Why they ask</b> — This tests whether your query matches the actual work left to do. <b>Common mistake</b> — Counting cancelled requests just because nobody is assigned.</p>
+<h2>Communication and HR practice for GenC</h2>
+<h3>How would you explain a delay to a student waiting for help?</h3>
+<p>“I would first look up the complaint number. If the electrician had accepted the request but had given no visit time, I would say, ‘Your request is with the electrician. I do not have a visit time yet. I will ask the hostel office and update you after lunch.’ I would write down that promise and contact the student after lunch even if I was still waiting for a reply.”</p>
+<p><b>Why they ask</b> — An update should give the listener a clear next step. <b>Common mistake</b> — Promising a repair time that someone else controls.</p>
+<h3>What went wrong the first time you showed your project?</h3>
+<p>“I had filled the demo with complaints from my own block. When a friend from another block signed in, he could see those complaints too. We stopped the demo and used made-up examples to check each account. I had filtered by block on the first screen but missed the search results. I corrected the search and asked my friend to try both screens again before our next review.”</p>
+<p><b>Why they ask</b> — You have to own the error and show how you checked the correction. <b>Common mistake</b> — Blaming the person who tried a different account.</p>
+<h3>Would a service desk role suit you if you enjoy coding?</h3>
+<p>“Yes. I liked writing the hostel form, but the most useful part for me was sitting with students who could not finish a request. I learnt to ask them to show me the last step that worked. Sometimes I could explain what to do next. Other times I had to write down the steps for my teammate. I would like a first job where I can get better at both parts.”</p>
+<p><b>Why they ask</b> — The answer shows whether you have thought about helping users directly. <b>Common mistake</b> — Talking only about how soon you want to move into development.</p>
+<h3>With one or two years of support experience</h3>
+<p>For the delay question, explain how you kept a promise across shifts. For example, “I noted the next update time in the ticket, asked the next shift to confirm they had taken it and told the caller who would be in touch.” Leave out customer details.</p>
 <h2>A 20-minute practice plan for GenC</h2>
-<p>Use your free demo to find one or two answers that need work. This is a suggested practice plan, not an estimate of the employer’s interview duration.</p>
+<p>Try six minutes to pick a real failure and check your facts, seven for the free demo and seven to review and repeat the part that was hard to follow.</p>
   <ol>
-    <li>Upload the CV that carries your final-year project. If the project is thin on the page, the interview will be thin too.</li>
-    <li>Add the job description if you have the GenC posting. The questions narrow to the role.</li>
+    <li>Upload the CV that carries your final-year project. Add the job description if you have the GenC posting.</li>
     <li>When you are asked about the project, go past the summary before you stop. Say the decision you made and why the alternative was worse.</li>
-    <li>Have one real failure ready. Not a disaster, just something that did not work the first time and what you did about it.</li>
-    <li>Read the answer scores and suggested improvements. Choose one weak answer to practise again; the AI score is practice feedback, not a prediction of a hiring track.</li>
+    <li>Read the answer scores and suggested improvements. Choose one weak answer and say it again without reading.</li>
+    <li>Read the database example in the <a href="../guides/cognizant-interview-questions-freshers.html">Cognizant GenC fresher guide</a>. Adapt the example to find hostel blocks with several open complaints. Explain the result to a warden first, then describe the query to a developer.</li>
   </ol>
 
   <div class="ex-brief ex-prep"><a href="/prep/"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v3 M9 21h6"/></svg>Prep Sarthi</span></a><p>A mock interview that feels like a real interview.</p><small>An interviewer asks questions aloud about your CV and the job. It follows up on your answers and gives you scores and tips.</small></div>
@@ -212,15 +289,15 @@
 <h3>What should I upload?</h3><p>Use the CV you plan to submit and the actual job description, if available. Check that your project details and dates are accurate before starting.</p>
 <h3>What should I do with the feedback?</h3><p>Review the weak answers, check suggested facts against your own experience and practise those answers again. AI feedback can be wrong and is not an employer score.</p>
 <h3>Can I practise for Cognizant GenC for free?</h3><p>Yes. Your first Prep Sarthi mock is a free 7-minute demo with your full scored report, with nothing to set up. A paid pass is ₹99 for 30 days of unlimited mock interviews.</p>
-<h2>Official source and scope</h2><p class="sources">Official page checked 24 September 2026: <a href="https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program/" rel="noopener">Cognizant GenC program</a>. The preparation advice and example questions are our own. Confirm the requirements in your current invitation; hiring processes can change between roles and drives.</p>
+<h2>Official source and scope</h2><p class="sources"><a href="https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program/" rel="noopener">Cognizant’s GenC hiring steps and FAQs</a> (checked on 30 December 2026) also explain how to check your application status on the GenC candidate platform. Ask your placement officer about a campus application or use the support portal linked there.</p>
 <h2>Keep reading</h2>
   <ul>
     <li><a href="mock-interview-from-resume.html">How to practise a mock interview from your resume</a>, with real setup and feedback screenshots</li>
-    <li><a href="../guides/cognizant-interview-questions-freshers.html">Cognizant GenC interview questions for freshers</a>, if you want the questions and answers rather than the practice</li>
+    <li><a href="../guides/cognizant-interview-questions-freshers.html">Cognizant GenC interview questions for freshers</a>, with a worked database query and follow-ups</li>
     <li><a href="./">How Prep Sarthi works</a>, and what the report card measures</li>
     <li><a href="ai-mock-interview-price-india.html">What AI mock interviews cost in India</a>, with price sources and verification limits</li>
     <li><a href="../guides/">All interview guides</a>: company rounds, self introduction, salary expectations</li>
-    <li><a href="../apply/">ApplySarthi</a>, if you are still looking for the interview</li>
+    <li><a href="../apply/">Apply Sarthi</a>, if you are still looking for the interview</li>
   </ul>
 </article>
 

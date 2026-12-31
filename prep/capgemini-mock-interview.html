@@ -52,7 +52,7 @@
       "headline": "Capgemini mock interview practice from your CV | Prep Sarthi",
       "description": "Practise for Capgemini with a voice AI mock interview based on your CV and job description. Get weak-answer feedback. Free 7-minute demo.",
       "datePublished": "2026-09-21",
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-31",
       "image": "https://interviewsarthi.com/assets/og-prep.png",
       "author": {
         "@type": "Organization",
@@ -96,6 +96,54 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What part of the lab booking system did you build?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I built the part that shows which computers are free for a lab period. My classmate made the booking form. I took the room and period from that form, found all the computers in that room and removed the ones already booked for that period. I checked the result against a timetable I had made on paper. That is how I noticed we were also hiding computers booked for the next period.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you find computers with no booking in SQL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would start with the computers table because I want to include machines that have never been booked. I would use a left join, which keeps each computer even if it has no matching booking for the date and period. Then I would keep rows where the booking ID is missing. If a machine is booked only tomorrow, the join should find no match for today. I would expect that machine to appear in today’s free list.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you test a change to the booking rule?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“Suppose the lab now allows a student to book two consecutive periods. I would try the first period on its own and then add the next one. I would also try two periods with a gap. Before deciding whether that last case should pass, I would ask the lab assistant if separate bookings are allowed. Finally, I would check that the second booking cannot take a computer already given to someone else.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How did you settle a disagreement with a teammate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“My teammate wanted one long list of every lab booking. I wanted a separate page for each room. We asked the lab assistant to find a free computer for a student who had arrived late. She first asked which lab the student was in. We kept one list and added a room filter at the top. My teammate could reuse his page and the assistant could narrow the list straight away.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What did you do when you were about to miss a deadline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“The night before our review, the weekly timetable still showed old bookings after a cancellation. I told the group we could show the daily view correctly but could not rely on the weekly one yet. We agreed to leave that screen out of the demo and tell our guide why. I fixed the refresh problem the next day and asked the teammate who found it to repeat the cancellation.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which skill would you like to develop in your first job?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I want to learn how to review someone else’s code properly. On our project I could tell when a screen showed the wrong bookings, but I found it hard to spot the cause just by reading the changes. I started writing down one example before each review and tracing it through the code. I would like to see how an experienced developer checks a change and explains a concern to the author.”"
+          }
+        },
         {
           "@type": "Question",
           "name": "Does this reproduce the Capgemini interview?",
@@ -178,26 +226,56 @@
 
 <article>
   <p class="crumb"><a href="../">Home</a> &rsaquo; <a href="./">Prep Sarthi</a> &rsaquo; Capgemini practice</p>
-  <p class="meta">Reviewed 21 September 2026</p>
+  <p class="meta">Reviewed 31 December 2026</p>
   <h1>Practise the Capgemini interview out loud</h1>
-  <p class="lede">Practise explaining your own projects and answering follow-up questions before your Capgemini interview. Add your CV (a list of your education, skills and work) and the actual job description, then speak your answers out loud and review the feedback.</p>
+  <p class="lede">Practise explaining your own projects before your Capgemini interview with a free 7-minute Prep Sarthi mock in a phone or computer browser. Add your CV (a list of your education, skills and work) and the actual job description, then speak your answers out loud and review the feedback. Try the lab booking follow-up below when a classmate asks how you checked your work.</p>
 
   <div class="note"><p style="margin:0"><b>Independent practice, based on your CV.</b> Prep Sarthi is not affiliated with Capgemini. It creates practice questions from your CV and role; it does not reproduce an official interview or predict the questions you will be asked.</p></div>
-<h2>Check your actual interview invitation</h2>
-<p>Capgemini’s India recruitment page describes screening, possible technical and language assessments, and interviews that vary by position. Your invitation determines the assessment components; a game round or a particular coding language is not universal. <a href="https://www.capgemini.com/in-en/careers/join-capgemini/recruitment-process/" rel="noopener">Capgemini India recruitment process</a>.</p>
-<p>Use the invitation for timing, language, location, permitted tools and documents. This practice page does not guarantee a round count, salary, pass mark or selection result.</p>
+<h2>Capgemini’s placement steps for freshers</h2>
+<p class="sources"><a href="https://www.capgemini.com/in-en/careers/join-capgemini/recruitment-process/" rel="noopener">Capgemini India’s recruitment page</a> (checked on 30 December 2026) gives this typical order in its fresher placement answer.</p>
+<ol>
+  <li>Take an online aptitude test covering reasoning, language and numerical skills.</li>
+  <li>Work through a coding or technical assessment on programming and problem solving.</li>
+  <li>Join a group discussion if the role includes one. The focus is on analysing a topic, communicating and working together.</li>
+  <li>Apply your subject knowledge in a technical interview.</li>
+  <li>Discuss behaviour, goals and fit in a human resources (HR) interview. Successful candidates receive an offer.</li>
+</ol>
+<p>Capgemini’s general process also describes reviewing applications, matching skills to vacancies, an initial HR screening and possible language tests. Check your registration email to see which apply to you. Use the invitation for timing, language, location, permitted tools and documents.</p>
 <h2>What to practise</h2>
-<div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your assessment</b></td><td>Check the invitation for format, supported languages and equipment requirements. Use any official practice task provided.</td></tr><tr><td><b>Technical preparation</b></td><td>Explain your project, OOP examples, SQL queries and the skills in your CV and job description.</td></tr><tr><td><b>Behavioural preparation</b></td><td>Prepare a real example of teamwork, a difficult deadline and a mistake you corrected.</td></tr></tbody></table></div>
-<h3>Explain your project beyond its summary</h3><p>Say what problem you worked on, what you personally built, why you chose that approach and what you would change. Be ready to support any numbers on your CV.</p>
-<h3>Practise a follow-up without starting again</h3><p>If asked for more detail, add a decision, example or test result. Repeating the opening answer does not fill the gap. Use the feedback report to choose one weak answer for your next practice session.</p>
+<div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your assessment</b></td><td>Check the invitation for format, supported languages and equipment requirements. Use any official practice task provided. If you need to explain a solution, practise describing each step as you work.</td></tr><tr><td><b>Technical preparation</b></td><td>Explain your project. Connect an example of object-oriented programming or a database query in SQL to a skill in the job description.</td></tr><tr><td><b>Behavioural preparation</b></td><td>Pick a missed deadline or a mistake you corrected. Say who needed to know and what you told them.</td></tr></tbody></table></div>
+<h3>Before a video interview</h3>
+<p>Keep the CV you submitted and the meeting invite handy. Try describing one screen of your project to a friend on a laptop call. If they cannot hear the start of each sentence, check the selected microphone and repeat the call.</p>
+<h2>Technical practice with a college lab project</h2>
+<p>These are our own typical questions for this kind of round. Use your own work in place of the lab example. Say what problem you worked on, what you personally built, why you chose that approach and what you would change. Be ready to support any numbers on your CV.</p>
+<h3>What part of the lab booking system did you build?</h3>
+<p>“I built the part that shows which computers are free for a lab period. My classmate made the booking form. I took the room and period from that form, found all the computers in that room and removed the ones already booked for that period. I checked the result against a timetable I had made on paper. That is how I noticed we were also hiding computers booked for the next period.”</p>
+<p><b>Why they ask</b> — A clear boundary lets the interviewer ask about code you wrote. <b>Common mistake</b> — Claiming the whole booking system and then struggling to explain the form.</p>
+<h3>How would you find computers with no booking in SQL?</h3>
+<p>“I would start with the computers table because I want to include machines that have never been booked. I would use a left join, which keeps each computer even if it has no matching booking for the date and period. Then I would keep rows where the booking ID is missing. If a machine is booked only tomorrow, the join should find no match for today. I would expect that machine to appear in today’s free list.”</p>
+<p><b>Why they ask</b> — This checks whether you can reason about missing rows. <b>Common mistake</b> — Filtering by booking date after the join and losing the computers with no match.</p>
+<h3>How would you test a change to the booking rule?</h3>
+<p>“Suppose the lab now allows a student to book two consecutive periods. I would try the first period on its own and then add the next one. I would also try two periods with a gap. Before deciding whether that last case should pass, I would ask the lab assistant if separate bookings are allowed. Finally, I would check that the second booking cannot take a computer already given to someone else.”</p>
+<p><b>Why they ask</b> — A change can leave part of the rule unclear. <b>Common mistake</b> — Testing only the new case that should succeed.</p>
+<h2>HR practice about teamwork and career goals</h2>
+<h3>How did you settle a disagreement with a teammate?</h3>
+<p>“My teammate wanted one long list of every lab booking. I wanted a separate page for each room. We asked the lab assistant to find a free computer for a student who had arrived late. She first asked which lab the student was in. We kept one list and added a room filter at the top. My teammate could reuse his page and the assistant could narrow the list straight away.”</p>
+<p><b>Why they ask</b> — The interviewer wants to hear how the team reached a decision. <b>Common mistake</b> — Spending the whole answer proving the other person wrong.</p>
+<h3>What did you do when you were about to miss a deadline?</h3>
+<p>“The night before our review, the weekly timetable still showed old bookings after a cancellation. I told the group we could show the daily view correctly but could not rely on the weekly one yet. We agreed to leave that screen out of the demo and tell our guide why. I fixed the refresh problem the next day and asked the teammate who found it to repeat the cancellation.”</p>
+<p><b>Why they ask</b> — This shows how you tell others about a delay and follow it up. <b>Common mistake</b> — Ending with “we stayed up late” without saying what you delivered.</p>
+<h3>Which skill would you like to develop in your first job?</h3>
+<p>“I want to learn how to review someone else’s code properly. On our project I could tell when a screen showed the wrong bookings, but I found it hard to spot the cause just by reading the changes. I started writing down one example before each review and tracing it through the code. I would like to see how an experienced developer checks a change and explains a concern to the author.”</p>
+<p><b>Why they ask</b> — A practical learning goal gives the interviewer something specific to discuss. <b>Common mistake</b> — Listing courses without explaining where you needed the skill.</p>
+<h3>After one or two years in a job</h3>
+<p>For the deadline question, mention who relied on your update. For example, “I warned the support team before they promised the weekly report. I sent the checked daily figures and confirmed the weekly total with them after the fix.”</p>
 <h2>A 20-minute practice plan for Capgemini</h2>
-<p>Use your free demo to find one or two answers that need work. This is a suggested practice plan, not an estimate of the employer’s interview duration.</p>
+<p>Allow five minutes to choose a project, seven for the demo and eight to review and repeat an answer on your own. This is a suggested practice plan, not an estimate of the employer’s interview duration.</p>
   <ol>
-    <li>Upload the CV with the project you will be asked about, and add the job description if you have it.</li>
-    <li>Choose English. If the communication round is what worries you, this is the round to rehearse.</li>
-    <li>Answer out loud in full sentences. Do not summarise, and do not stop at the first full stop.</li>
+    <li>Upload the CV with the project you want to explain, and add the job description if you have it.</li>
+    <li>Choose English if that is the language you need to practise. Answer out loud in full sentences.</li>
     <li>When a follow-up asks for more detail, answer that point directly before returning to the rest of your explanation.</li>
-    <li>Read the report for answer feedback and speaking measures such as pace and pauses. These can guide practice; they are not the employer’s scoring rubric.</li>
+    <li>Read the report for answer feedback and speaking measures such as pace and pauses. Choose one weak answer for your next practice session.</li>
+    <li>Pick a different prompt from the <a href="../guides/capgemini-interview-questions-freshers.html">Capgemini fresher guide</a>. Give a teammate’s view of the same incident, then explain your decision.</li>
   </ol>
 
   <div class="ex-brief ex-prep"><a href="/prep/"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v3 M9 21h6"/></svg>Prep Sarthi</span></a><p>A mock interview that feels like a real interview.</p><small>An interviewer asks questions aloud about your CV and the job. It follows up on your answers and gives you scores and tips.</small></div>
@@ -212,15 +290,15 @@
 <h3>What should I upload?</h3><p>Use the CV you plan to submit and the actual job description, if available. Check that your project details and dates are accurate before starting.</p>
 <h3>What should I do with the feedback?</h3><p>Review the weak answers, check suggested facts against your own experience and practise those answers again. AI feedback can be wrong and is not an employer score.</p>
 <h3>Can I practise for Capgemini for free?</h3><p>Yes. Your first Prep Sarthi mock is a free 7-minute demo with your full scored report, with nothing to set up. A paid pass is ₹99 for 30 days of unlimited mock interviews.</p>
-<h2>Official source and scope</h2><p class="sources">Official page checked 24 September 2026: <a href="https://www.capgemini.com/in-en/careers/join-capgemini/recruitment-process/" rel="noopener">Capgemini India recruitment process</a>. The preparation advice and example questions are our own. Confirm the requirements in your current invitation; hiring processes can change between roles and drives.</p>
+<h2>Official source and scope</h2><p class="sources">The <a href="https://www.capgemini.com/in-en/careers/join-capgemini/recruitment-process/" rel="noopener">Capgemini India recruitment process</a> (checked on 30 December 2026) covers both general hiring and fresher placements. The preparation advice and example questions are our own. Confirm the requirements in your current invitation.</p>
 <h2>Keep reading</h2>
   <ul>
     <li><a href="mock-interview-from-resume.html">How to practise a mock interview from your resume</a>, with real setup and feedback screenshots</li>
-    <li><a href="../guides/capgemini-interview-questions-freshers.html">Capgemini interview questions for freshers</a>, if you want the questions and answers rather than the practice</li>
+    <li><a href="../guides/capgemini-interview-questions-freshers.html">Capgemini interview questions for freshers</a>, for another project and a group discussion exercise</li>
     <li><a href="./">How Prep Sarthi works</a>, and what the report card measures</li>
     <li><a href="ai-mock-interview-price-india.html">What AI mock interviews cost in India</a>, with price sources and verification limits</li>
     <li><a href="../guides/">All interview guides</a>: company rounds, self introduction, salary expectations</li>
-    <li><a href="../apply/">ApplySarthi</a>, if you are still looking for the interview</li>
+    <li><a href="../apply/">Apply Sarthi</a>, if you are still looking for the interview</li>
   </ul>
 </article>
 
