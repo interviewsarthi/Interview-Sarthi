@@ -12,9 +12,9 @@
  */
 
 import { AudioIO } from "./audio.js?v=20261008-bluetooth";
-import { GeminiLive } from "./live.js?v=20261229-person";
-import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261229-person";
-import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261229-person";
+import { GeminiLive } from "./live.js?v=20261231-topics";
+import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261231-topics";
+import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261231-topics";
 import { readDocFile, tidy, guessName } from "./cv.js";
 import { computeMetrics } from "./metrics.js";
 import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261229-person";
@@ -38,7 +38,7 @@ import { fillFrom, readProfile, saveFromPrep, saveKey } from "./mysarthi.js?v=20
 import { carryFocus, reportChanges, summarize, trackKey } from "./progress.js";
 import { coachingBrief } from "./coaching.js?v=20261001-faststart";
 import { refreshAnalyses } from "./insights.js?v=20261012-models38";
-import { REDRILL_SECONDS, buildRedrillInstructions, compareAnswers, redrillItem, redrillNotes, redrillProgress, redrillSource } from "./redrill.js?v=20261229-person";
+import { REDRILL_SECONDS, buildRedrillInstructions, compareAnswers, redrillItem, redrillNotes, redrillProgress, redrillSource } from "./redrill.js?v=20261231-topics";
 
 const $ = (id) => document.getElementById(id);
 // Technical output is available only when support explicitly requests this URL.

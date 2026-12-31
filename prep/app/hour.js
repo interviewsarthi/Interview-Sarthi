@@ -54,7 +54,7 @@ const ANGLES = [
  * projects is not a repeat (31 Dec 2026: three wrong "we covered that" in 23 minutes). */
 const FRAME = ("looking back anything differently different today half twice size changed change changes approach hardest hard knew worked considered " +
   "consider decided decide nearly wrong ready give gave learned later first checked explain somebody someone field part result results time first main challenge " +
-  "challenges faced face ensure ensured handle handled manage managed specific specifically particular exactly").split(" ");
+  "challenges faced face ensure ensured handle handled manage managed specific specifically particular exactly resume").split(" ");
 const GUARD_REARM_S = 25;
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 

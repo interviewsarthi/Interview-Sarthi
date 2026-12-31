@@ -19,7 +19,7 @@
  * Google.
  */
 
-import { NOTES } from "./interviewer.js?v=20261229-person";
+import { NOTES } from "./interviewer.js?v=20261231-topics";
 
 // Two voice models that both answer the free tier. The first is the default; the other takes over when Google
 // retires the first, or when the first keeps failing mid-call (3 and 4 Oct 2026: "Internal error encountered"
