@@ -326,6 +326,12 @@ export function createLongInterview(o) {
     return n >= Math.min(3, x.size, y.size) && n / Math.max(1, Math.min(x.size, y.size)) >= 0.5;
   }
 
+  /* Two questions built with the same standard words ("Looking back, what would you do differently today?") sound alike by meaning too. */
+  const sameFrame = (a, b) => {
+    const f = (s) => new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => FRAME_SET.has(w)));
+    return overlap(f(a), f(b)) >= 2;
+  };
+
   /* An asked question that repeats one from 3+ minutes ago, by words (now) or by meaning (a moment later). */
   function wordGuard(u) {
     const q = questionOf(u.text);
@@ -355,7 +361,7 @@ export function createLongInterview(o) {
       if (a === item || !a.vec || item.at - a.at < REPEAT_GAP_S || a.at >= blockStartAt) continue;
       const s = cosine(v, a.vec); if (s > bs) { bs = s; best = a; }
     }
-    if (!best || bs < REPEAT_MEANING || !sameSubject(item.q, best.q) || item.at - lastGuardAt < GUARD_REARM_S) return false;
+    if (!best || bs < REPEAT_MEANING || (sameFrame(item.q, best.q) && !sameSubject(item.q, best.q)) || item.at - lastGuardAt < GUARD_REARM_S) return false;
     return sendGuardNote(item, best, "meaning");
   }
 
