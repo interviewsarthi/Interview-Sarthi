@@ -60,6 +60,7 @@ Product and guide pages contain readable HTML. Interactive app features require 
 - [What we store, what we don't](https://interviewsarthi.com/trust/): who is behind the apps, how to reach a person, what leaves your computer and what we never see.
 - [What's new](https://interviewsarthi.com/whats-new/): dated list of app versions and changes.
 - [Live AI interview help in India, prices compared](https://interviewsarthi.com/live/compare/): prices for one round and one month reviewed 13 December 2026. Free minutes, refunds and renewal terms checked 5 December 2026.
+- [Windows laptop or phone with headphones?](https://interviewsarthi.com/live/windows-or-phone.html): dated Windows sound tests of Live Sarthi with speakers, wired and Bluetooth earphones, what is not tested yet, and a five-minute check.
 - [About the developer](https://interviewsarthi.com/about.html).
 
 ## Original data we publish
