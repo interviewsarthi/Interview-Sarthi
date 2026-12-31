@@ -12,7 +12,7 @@
  */
 
 import { AudioIO } from "./audio.js?v=20261008-bluetooth";
-import { GeminiLive } from "./live.js?v=20261231-topics";
+import { GeminiLive } from "./live.js?v=20261231-mic";
 import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261231-topics";
 import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261231-topics";
 import { readDocFile, tidy, guessName } from "./cv.js";
@@ -27,7 +27,7 @@ import { interviewContext } from "./interview-plan.js";
 import { keyHash, entitlement, entitlementBySession, tick, rememberInvite, rememberSource, requestDemo, requestLiveTest, demoTransport, demoUsed, demoReplace, deviceInvite, session as accountSession, LICENSE_API } from "./billing.js?v=20261212-pack";
 import { initPasses, isIntl, noticeLiveGift, openPasses, priceOf, refreshPasses, renderInvite } from "./pass.js?v=20261212-pack";
 import { Wheel } from "../wheel.js";
-import { MIC_HELP, MIC_DEAD_RMS } from "./miccheck.js";
+import { MIC_HELP, MIC_DEAD_RMS, micRefused } from "./miccheck.js?v=20261231-mic";
 import { beginDiagnostics, diagnosticEvent, errorClass, flushDiagnostics } from './diagnostics.js';
 // Help: report a problem, and the rating under a report. Logic here; screens in support-view.js.
 import { createSupport, recentAttempts } from "./support.js?v=20261021-prephelp";
@@ -73,7 +73,7 @@ const LOW_FREE_SECONDS = 5 * 60;      // when the pass offer appears during a fr
 
 const S = { cv: "", jd: "", practiceFocus: "role", targetRole: "", targetLevel: "", name: "", language: "English", minutes: 12, voice: "Kore", key: "", hash: "", ent: null, plan: "m" };
 // This build, in the diagnostics timelines and Help reports: compare problems before and after a release by it.
-const RELEASE = "20261229-person";
+const RELEASE = "20261231-mic";
 let lastScreen = "s-cv";
 let assessmentPlan = null, planPending = null, startController = null;
 let audio = null, live = null, timer = null, startedAt = 0, plannedSeconds = 0, ending = false;
@@ -819,7 +819,7 @@ function wireAudio() {
 
 $("start").onclick = () => startInterview();
 
-/* Start, in one step: the microphone, the demo's token and a fresh entitlement side by side,
+/* Start, in one step: the microphone and a fresh entitlement side by side, the demo's token as soon as the microphone is open,
  * then straight into the call, and the interviewer speaks as soon as it is connected. Nothing waits for an
  * interview plan: that is made in the background for the report only (preparePlan), and a microphone that delivers
  * nothing is caught during the call (onSecond) instead of by a mic check first. On 30 Sep 2026 the old sequence,
@@ -859,11 +859,16 @@ async function startInterview() {
     if (muted && phase !== "idle") showMicFix("Your system reports the microphone as muted. Unmute it, then answer out loud.");
   };
   const isDemo = S.ent.kind === "demo", isTest = S.ent.kind === "livetest";
-  if (isDemo || isTest) diagnosticEvent('demo_requested', { stage: isTest ? 'livetest' : 'demo' });
+  const mic = audio.start().then(() => null, (err) => err);
   const [micError, grant, fresh] = await Promise.all([
-    audio.start().then(() => null, (err) => err),
-    // Asked for only now, at Start: a visitor who never presses it never uses one up.
-    isTest ? requestLiveTest() : isDemo ? requestDemo() : null,
+    mic,
+    // Asked for only now, at Start, and only with an open microphone: three presses with a blocked one used the free
+    // interview up without a word spoken (4 and 11 Dec 2026).
+    isDemo || isTest ? mic.then((err) => {
+      if (err || cancelled()) return null;
+      diagnosticEvent('demo_requested', { stage: isTest ? 'livetest' : 'demo' });
+      return isTest ? requestLiveTest() : requestDemo();
+    }) : null,
     // A pass can expire between loading the page and pressing Start. A demo or a test has no key to look up.
     isDemo || isTest || redrill || !S.hash ? S.ent : entitlement(S.hash),
   ]);
@@ -871,7 +876,7 @@ async function startInterview() {
   if (micError) {
     log("mic_error", { error: String(micError) });
     await cancelStart('failed');
-    notice("live-notice", "Microphone not available: " + micError.message + ". Allow the mic for this site and try again.", "bad");
+    notice("live-notice", micRefused(micError, { mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) }), "bad");
     return;
   }
   if (isTest) {
