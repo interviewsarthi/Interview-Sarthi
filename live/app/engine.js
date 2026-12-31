@@ -1,7 +1,7 @@
 /* Live Sarthi on the phone: the listening engine. */
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
-import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, splitMadeUp, otherScript } from "./protocol.js?v=20261229-line";
+import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, splitMadeUp, otherScript, withoutQuestionBack } from "./protocol.js?v=20261229-line";
 import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
@@ -827,7 +827,7 @@ export class PhoneLive {
 
   _finish(card) {
     const parsed = parseAnswer(card.text);
-    if (parsed) Object.assign(card, { view: parsed });
+    if (parsed) { parsed.answer = withoutQuestionBack(parsed.answer, card.question); Object.assign(card, { view: parsed }); }
     card.state = "done"; card.endedAt = now();
     const answer = (parsed && parsed.answer) || card.text;
     if (card.kept) card.kept.a = answer;                       // a finished answer that went on: the same entry
