@@ -83,9 +83,17 @@ const CLOSING_RE = /\b(questions?\s+(do\s+you\s+have\s+)?for\s+(me|us)|any\s+(ot
 
 const now = () => performance.now() / 1000;
 
+/* Google's text of the interviewer's voice now and then has one word of another language in an English question ("you had to
+ * consider[Thai word] speed and safety?"): it is left out. In a question about a language it stays. */
+const OTHER = "(?:(?![\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u1eff\\u2100-\\u214f\\uff00-\\uff5e\\u{1d400}-\\u{1d7ff}])\\p{L})";
+const WORD = OTHER + "[^\\s\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u2bff\\u3000-\\u303f\\uff00-\\uff5e]*";      // with its vowel signs and tone marks
+const A_STRAY = new RegExp(OTHER, "u"), STRAY = new RegExp(`(?<=[A-Za-z0-9,.;:!?])[ \\t]*${WORD}(?:,?[ \\t]+${WORD}){0,2}(?=[\\s,.;:!?]|$)`, "gu");
+const NAMES_A_LANGUAGE = /\b(?:arabic|urdu|persian|farsi|hebrew|chinese|mandarin|cantonese|japanese|korean|russian|ukrainian|thai|bengali|bangla|tamil|telugu|kannada|malayalam|gujarati|punjabi|marathi|odia|assamese|nepali|sinhala|burmese|khmer|lao|georgian|armenian|amharic|translat\w*|alphabet|script|unicode|character)\b/i;
+export const withoutStrays = (text) => (!A_STRAY.test(text) || NAMES_A_LANGUAGE.test(text) ? text : text.replace(STRAY, ""));
+
 export class Transcript {
   /* Ordered utterances: {who: "interviewer"|"candidate", text, start, end, interrupted}. */
-  constructor() { this.items = []; this.open = { interviewer: null, candidate: null }; this.justClosed = null; }
+  constructor(latinOnly = false) { this.items = []; this.open = { interviewer: null, candidate: null }; this.justClosed = null; this.latinOnly = latinOnly; }
 
   append(who, piece, t) {
     let u = this.open[who];
@@ -105,7 +113,7 @@ export class Transcript {
 
   close(who, { interrupted = false } = {}) {
     const u = this.open[who];
-    if (u) { u.interrupted = interrupted; u.text = u.text.replace(/\s+/g, " ").trim(); }
+    if (u) { u.interrupted = interrupted; u.text = u.text.replace(/\s+/g, " ").trim(); if (this.latinOnly && who === "interviewer") u.text = withoutStrays(u.text); }
     this.open[who] = null;
     return u;
   }
@@ -142,6 +150,7 @@ export class GeminiLive {
    * @param {function} [o.onNotice]      (text) => void   human-readable
    * @param {function} [o.onEvent]       (name, data) => void   diagnostics
    * @param {{opening?:string, reconnect?:string}} [o.notes]  replaces the full interview's stage notes (a re-answer call)
+   * @param {boolean} [o.latinOnly]      an interview in English or Hinglish: a stray word of another script is left out of the text
    * @param {function} [o.partContext]   () => short context for a planned part switch (the 60-minute interview, hour.js)
    */
   constructor(o) {
@@ -157,7 +166,7 @@ export class GeminiLive {
     this.onAudio = o.onAudio; this.onInterrupted = o.onInterrupted; this.onTranscript = o.onTranscript;
     this.onStatus = o.onStatus; this.onNotice = o.onNotice; this.onEvent = o.onEvent;
 
-    this.transcript = new Transcript();
+    this.transcript = new Transcript(!!o.latinOnly);
     this.usage = {};
     this._usageMessages = 0;
     this.ws = null;

@@ -1010,6 +1010,7 @@ function startCall() {
     notes: redrill ? redrillNotes() : undefined,
     getInterviewProgress: (args) => hour ? hour.progress(currentProgress(), args) : currentProgress(),
     partContext: hour ? hour.partContext : undefined,
+    latinOnly: ["English", "Hinglish"].includes(redrill ? redrill.source.language || S.language : S.language),
     onAudio: (pcm) => !exitCardOpen && !ending && audio && audio.play(pcm),
     onInterrupted: () => audio && audio.clear(),
     onTranscript,
