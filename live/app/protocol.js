@@ -173,14 +173,15 @@ export function rewriteTo(mode, question, answer) {
 /** Worth asking the code writer: the question reads like a coding task, or the answer promises code. */
 const ASKS = /\b(write|implement|coding|snippet|program|script|regex|pseudo-?code|likho|likhiye|likh ke)\b|\b(?:a|the|this|your) (?:function|method|class|query)\b|\b(?:a|the|this) code\b(?! review)|\bcode (?:for|to|that|it|this)\b/i;
 const NOSQL = /\bno-?\s?sql\b/i, SQL = /\bsql\b/i;       // "SQL" alone is a subject as often as a task
-const ONLY_TALK = /\b(?:differences? between|compare[ds]?|vs|versus|experience|comfortable|familiar|have you|how (?:good|well)|prefer(?:red)?)\b|\b(?:what(?:'s|\u2019s| is| are)|explain|define|describe)\b(?:\W+\w+){0,4}?\W+sql\b/i;
-const TO_DO = /\b(?:query|statement|find|select|remove|delete|calculate|fetch|rank)\b/i;
+const SQL_TERM = String.raw`(?:an? |the )?(?:delete|truncate|drop|where|having|union(?: all)?|(?:dense_?\s?)?rank|row_?\s?number|(?:inner|outer|left|right|full|cross|self)(?: outer)?(?: join)?|joins?|char|varchar|n?varchar2?|(?:primary|foreign|unique|candidate|composite|surrogate)(?: key)?|views?|tables?|index(?:es)?|(?:non-?\s?)?clustered(?: index)?|functions?|(?:stored )?procedures?|triggers?|ctes?|sub-?\s?quer(?:y|ies)|in|exists|group by|order by|null|zero|count|temp(?:orary)? tables?|(?:t-?|pl\W?|my|ms\W?)?sql(?: server)?|postgres\w*|oracle|mongo\w*|python|excel|ddl|dml|oltp|olap)\b`;
+const SQL_TASK = /\bsql\s+(?:(?:query|statement|table|code)\s+)?(?:to|for|that|which|you(?:'d| would| will)|jisse|jo)\b(?! you\b)|\b(?:this|these|following|given)\b.{0,20}\b(?:sql|tables?|quer)/i;
+const SQL_TALK = new RegExp(String.raw`\b(?:differences? between|differences? of|compare|versus|vs\.?|choose|choosing|pick|prefer(?:red)?)\s+${SQL_TERM}|${SQL_TERM}\s+(?:versus|vs\.?|or|aur|and)\s+${SQL_TERM}|\b(?:experience|comfortable|familiar|confiden\w+|worked (?:with|on|in)|(?:have|did|where|when) (?:you|aapne)\b.{0,12}\bus(?:e|ed)|you used|how (?:good|well|strong|many years|much)|good (?:at|in)|know sql|rate your\w*|level in|like more|kitna|aata hai|aati hai|aapne|kahan|resume|cv)\b|\bwhy (?:did|do|are|is)\b|\bwhich\b.{0,20}\b(?:sql\s+)?databases?\b|\binjection\b|\b(?:optimi[sz]\w*|tun(?:e|ing)|performance|slow|faster)\b|\border of execution\b|\btypes? of\b|\bis sql\b|\bsql compare|\b(?:what(?:'s| is| are)|explain|define|describe)\s+(?:(?:an?|the)\s+)?(?:(?!with\b)[\w-]+\s+){0,2}?(?:in\s+)?sql\b|\bkya (?:hai|hota|hoti|hote|farak|fark|difference|antar)\b`, "i");
 const SAYS = /write it like this|here'?s the code|the code (?:would|is)|i'?d write (?:it|this|something|the (?:code|function|query|loop)|an? (?:\w+ )?(?:function|query|loop|script|class|method))\b|code like this/i;
 export function wantsCode(question, card) {
   if (card && card.code) return true;
   if (card && SAYS.test(card.answer || "")) return true;
-  const q = question || "";
-  return ASKS.test(q) || (SQL.test(q) && !NOSQL.test(q) && (TO_DO.test(q) || !ONLY_TALK.test(q)));
+  const q = String(question || "").replace(/\u2019/g, "'").split(/\s+/).join(" ").trim();
+  return ASKS.test(q) || (SQL.test(q) && !NOSQL.test(q) && (SQL_TASK.test(q) || !SQL_TALK.test(q)));
 }
 
 /** The code writer's reply: { code, explain, lang } or null for NO_CODE. */
