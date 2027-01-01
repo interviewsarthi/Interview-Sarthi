@@ -2,7 +2,7 @@
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
 import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, splitMadeUp, otherScript, withoutQuestionBack } from "./protocol.js?v=20270102-line";
-import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20270102-line";
+import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20270102-again";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
@@ -568,7 +568,7 @@ export class PhoneLive {
     const p = this.passed, half = p && now() - p.at <= PASSED_JOIN_S && words(p.text) >= 5 && !/[.?!\u2026\u0964]["'\u201d\u2019)\s]*$/.test(p.text) ? p.text + " " : "";
     this.passed = { text, at: now() };
     this._candidateSaid(text);
-    if (!/\?["')\s]*$/.test(text) || words(half + text) < 5 || this._readingAloud(text)) return;
+    if (!/\?["')\s]*$/.test(text) || words(half + text) < 5 || this._readingAloud(text) || this._askedAlready(text)) return;
     const card = { id: Math.random().toString(36).slice(2), question: half + text, text: "", started: Date.now(), state: "continuing", whole: true, shown: false };
     // Such a half and then a question to "you" is the interviewer's: the server's model may not say NO_ANSWER (it did 2 times in 3)
     if (half && /\byour?\b/i.test(text) && REAL_QUESTION.test(text) && !SMALL_TALK.test(text)) card.heardAt = now();
@@ -626,6 +626,9 @@ export class PhoneLive {
     this.backup = null;
     this.heard = next ? more : "";
   }
+
+  /* The candidate says the question once more, to think: its answer is on the screen. */
+  _askedAlready(text) { return this.cards.slice(0, 2).some((c) => c.text && saidAgain(text, { parts: [c.question], chases: [] })); }
 
   /* The candidate reading an answer on the screen aloud is heard too: that is not a question. */
   _readingAloud(text) { return this.cards.slice(0, 2).some((c) => c.text && readsAloud(text, c.text)); }

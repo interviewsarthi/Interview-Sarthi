@@ -3,7 +3,7 @@
 import { loadSetup, saveSetup, deviceId, reasonText, LOCAL, post } from "./api.js?v=20261224-demo";
 import { readCvFile, readCvText, readJdFile, checkKey } from "./cv.js?v=20261226-models";
 import { Mic } from "./mic.js?v=20261123-follow";
-import { PhoneLive } from "./engine.js?v=20270102-line";
+import { PhoneLive } from "./engine.js?v=20270102-again";
 import { answerHtml, partialView, tellsOfThePast, esc, withoutStrays } from "./protocol.js?v=20270102-line";
 import { hear, norm } from "./follow.js?v=20261123-jump";
 import { A, loggedIn, googleClientId, logIn, loadAccount, logOutHere, deleteSaved, saveNow, passLine } from "./account.js?v=20261224-demo";
