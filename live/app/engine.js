@@ -673,7 +673,7 @@ export class PhoneLive {
   /* The voice model has begun to answer: something was asked. */
   async _write(turn, opening = "") {
     const card = turn.card, ac = new AbortController(), t0 = now(), was = turn.writer || {};
-    const whole = turn.wentOn || (A_STORY.test(card.question) && OWN_MISTAKE.test(this.setupOf().stories || ""));
+    const whole = turn.wentOn || wantsCode(card.question, null) || (A_STORY.test(card.question) && OWN_MISTAKE.test(this.setupOf().stories || ""));
     const w = turn.writer = { said: opening ? was.said : "", ended: opening ? was.ended : "", firstAt: 0, asks: (was.asks || 0) + (opening ? 0 : 1), ac,
       opens: !opening && this.rules.open_words > 0 && !whole, shown: Boolean(opening) };
     const mine = () => turn.writer === w;

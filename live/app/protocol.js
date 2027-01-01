@@ -83,14 +83,18 @@ function dropLeadTags(text) {
   return [rest, unknown];
 }
 
+/* Without the quotes and backticks around a protocol word. The ``` of an answer that begins with code stays. */
+const CODE_FIRST = /^\s*```[a-zA-Z0-9_+#-]*[ \t]*\n(?!\s*(?:NO[_ ]ANSWER|ANSWER\s*:))/i, ONLY_CODE = "I'd write it like this:";
+const unwrap = (t) => (CODE_FIRST.test(t) ? t.trimStart() : t.replace(/^[`"' ]+/, ""));
+
 /** Streaming: null while the verdict is unknown, "" for NO_ANSWER, otherwise the visible answer so far. */
 export function stripAnswerPrefix(partial) {
-  const [rest, unknown] = dropLeadTags(String(partial || "").trimStart().replace(/^[`"' ]+/, ""));
+  const [rest, unknown] = dropLeadTags(unwrap(String(partial || "").trimStart()));
   if (unknown) return null;  // "<speak": a tag still arriving, nothing to show yet
-  const cleaned = rest.trimStart().replace(/^[`"' ]+/, "");
+  const cleaned = unwrap(rest.trimStart());
   const probe = cleaned.toUpperCase();
   if (probe.startsWith("NO_ANSWER") || probe.startsWith("NO ANSWER")) return "";
-  const shown = probe.startsWith("ANSWER:") ? cleaned.slice(7).trimStart().replace(/^[`"' ]+/, "") : cleaned;
+  const shown = probe.startsWith("ANSWER:") ? unwrap(cleaned.slice(7).trimStart()) : cleaned;
   if (ONLY_MARKS.test(shown)) return null;
   if (probe.startsWith("ANSWER:")) return shown || null;
   if (probe.length < 9 && ("NO_ANSWER".startsWith(probe) || "ANSWER:".startsWith(probe))) return null;
@@ -107,10 +111,10 @@ const plainSigns = (t) => t.replace(/\{\{([\p{L}\p{N}][^{}\n`]{0,58}[\p{L}\p{N})
 
 /** The parts of an answer for the card: words, the made-up label, sentences to defend, code. null = no answer. */
 export function parseAnswer(text) {
-  let cleaned = dropLeadTags(String(text || "").trim().replace(WRAPPING, ""))[0].trim().replace(WRAPPING, "");
+  let cleaned = unwrap(dropLeadTags(unwrap(String(text || "").trim()))[0].trim());
   const probe = cleaned.toUpperCase();
   if (!cleaned || probe.startsWith("NO_ANSWER") || probe.startsWith("NO ANSWER")) return null;
-  if (probe.startsWith("ANSWER:")) cleaned = cleaned.slice(7).trim().replace(/^[`"' ]+/, "");
+  if (probe.startsWith("ANSWER:")) cleaned = unwrap(cleaned.slice(7).trim());
   if (!HAS_LETTERS.test(cleaned.replace(JUNK, ""))) return null;
   let madeUp;
   [madeUp, cleaned] = splitMadeUp(cleaned);
@@ -124,7 +128,7 @@ export function parseAnswer(text) {
   for (const c of cleaned.matchAll(CLAIM)) if (c[1].trim()) claims.push(c[1].trim());
   cleaned = innerSpaces(looseMarks(cleaned)).replace(CLAIM, "$1").replace(/\[\[([^\[\]`\n]{1,60}?)\]\]/g, "$1").replace(OPEN_CLAIM, "").trim(); cleaned = plainSigns(cleaned).replace(TRAILING_CHECKIN, "").trimEnd();
   if (!cleaned && !code) return null;
-  return { answer: cleaned, madeUp, claims, code, codeTag };
+  return { answer: cleaned || ONLY_CODE, madeUp, claims, code, codeTag };
 }
 
 /** An answer that stops mid-sentence (a cut or stalled turn). */
