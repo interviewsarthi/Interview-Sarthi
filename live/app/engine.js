@@ -726,7 +726,7 @@ function oneWord(key, model) {
     const done = (ok) => { if (over) return; over = true; clearTimeout(timer); try { ws.close(); } catch (_) { /* closed */ } resolve(ok); };
     const timer = setTimeout(() => done("silent"), HOME_TRY_S * 1000);
     try { ws = new WebSocket(ONE_WORD_URL + encodeURIComponent(key)); } catch (_) { return done("line"); }
-    ws.onopen = () => ws.send(JSON.stringify({ setup: { model: `models/${model}`, generationConfig: { responseModalities: ["AUDIO"], maxOutputTokens: 16 }, systemInstruction: { parts: [{ text: "Reply with the one word yes." }] } } }));
+    ws.onopen = () => ws.send(JSON.stringify({ setup: { model: `models/${model}`, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: { parts: [{ text: "Reply with the one word yes." }] } } }));
     ws.onerror = () => done("line");
     ws.onclose = (e) => done(/quota|resource.exhausted|rate.limit/i.test(String((e && e.reason) || "")) ? "quota" : "line");
     ws.onmessage = async (e) => {
