@@ -171,12 +171,16 @@ export function rewriteTo(mode, question, answer) {
 }
 
 /** Worth asking the code writer: the question reads like a coding task, or the answer promises code. */
-const ASKS = /\b(write|implement|coding|snippet|program|script|sql|regex|pseudo-?code|likho|likhiye|likh ke)\b|\b(?:a|the|this|your) (?:function|method|class|query)\b|\b(?:a|the|this) code\b(?! review)|\bcode (?:for|to|that|it|this)\b/i;
+const ASKS = /\b(write|implement|coding|snippet|program|script|regex|pseudo-?code|likho|likhiye|likh ke)\b|\b(?:a|the|this|your) (?:function|method|class|query)\b|\b(?:a|the|this) code\b(?! review)|\bcode (?:for|to|that|it|this)\b/i;
+const NOSQL = /\bno-?\s?sql\b/i, SQL = /\bsql\b/i;       // "SQL" alone is a subject as often as a task
+const ONLY_TALK = /\b(?:differences? between|compare[ds]?|vs|versus|experience|comfortable|familiar|have you|how (?:good|well)|prefer(?:red)?)\b|\b(?:what(?:'s|\u2019s| is| are)|explain|define|describe)\b(?:\W+\w+){0,4}?\W+sql\b/i;
+const TO_DO = /\b(?:query|statement|find|select|remove|delete|calculate|fetch|rank)\b/i;
 const SAYS = /write it like this|here'?s the code|the code (?:would|is)|i'?d write (?:it|this|something|the (?:code|function|query|loop)|an? (?:\w+ )?(?:function|query|loop|script|class|method))\b|code like this/i;
 export function wantsCode(question, card) {
   if (card && card.code) return true;
   if (card && SAYS.test(card.answer || "")) return true;
-  return ASKS.test(question || "");
+  const q = question || "";
+  return ASKS.test(q) || (SQL.test(q) && !NOSQL.test(q) && (TO_DO.test(q) || !ONLY_TALK.test(q)));
 }
 
 /** The code writer's reply: { code, explain, lang } or null for NO_CODE. */
