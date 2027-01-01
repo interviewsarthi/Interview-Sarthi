@@ -1,8 +1,8 @@
 /* Live Sarthi on the phone: the listening engine. */
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
-import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, splitMadeUp, otherScript, withoutQuestionBack } from "./protocol.js?v=20261229-line";
-import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261229-line";
+import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo, splitMadeUp, otherScript, withoutQuestionBack } from "./protocol.js?v=20270102-line";
+import { PIECES_MAX, asks, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20270102-line";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";

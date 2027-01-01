@@ -117,38 +117,44 @@
 
   <p class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Set up a Gemini API key for Interview Sarthi</p>
 <h1>Set up a Gemini API key for Interview Sarthi</h1>
-  <p class="lead">A Gemini API key is a free code from your Google account that lets the app use Google’s AI. Our pages call it your Google key; the Windows app calls it your AI key. Keep it private. A pass key (the code in your purchase email) opens paid features. You need a different code for each purpose.</p><p>Source guidance reviewed 22 November 2026: <a href="https://aistudio.google.com/docs/api-key">API key documentation</a> and <a href="https://ai.google.dev/gemini-api/docs/rate-limits">rate limits</a>.</p>
+  <p class="lead">A Gemini API key is a free code from your Google account that lets the app use Google’s AI. Our pages call it your Google key; the Windows app calls it your AI key. Keep it private. A pass key (the code in your purchase email) opens paid features. You need a different code for each purpose.</p>
+  <p>Source guidance reviewed 22 November 2026. Google sources checked again on 31 December 2026 · <a href="https://aistudio.google.com/docs/api-key" rel="noopener">AI Studio keys and projects</a> · <a href="https://aistudio.google.com/docs/verification" rel="noopener">verification</a> · <a href="https://ai.google.dev/gemini-api/docs/rate-limits" rel="noopener">Gemini API limits</a> · <a href="https://aistudio.google.com/docs/api-errors" rel="noopener">error codes</a> · <a href="https://aistudio.google.com/docs/billing" rel="noopener">billing</a> · <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">terms</a>.</p>
 
-  <div class="box"><p style="margin:0"><b>Prefer to watch?</b> The setup video shows every click: <a href="/live/#video-gemini-key">get the key</a> · <a href="/live/#video-gemini-paste">where it goes in the app</a>.</p></div>
+  <div class="box"><p style="margin:0"><b>Prefer to watch?</b> See the setup videos for Live Sarthi on Windows · <a href="/live/#video-gemini-key">get the key</a> · <a href="/live/#video-gemini-paste">where it goes in the app</a>.</p></div>
 
   <div class="ex-brief ex-live"><a href="/live/"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 13h3l3-9 5 16 3-11 1 4h3"/></svg>Live Sarthi</span></a><p>Shows answers from your CV during your interview, and the answer window stays hidden from the interviewer when you share your screen. Your CV (resume) lists your skills and work.</p><small>Hidden only from supported screen sharing (showing your screen to others) on Windows 10 version 2004 or later and Windows 11. Test it first. Use it only where allowed.</small></div>
-<h2>Which apps need a Google key?</h2><p>Use one Google key for Live on Windows or your phone, Apply, Meeting and paid Prep practice. The Prep demo and public job lists work without it. For client meetings, use a key with billing turned on.</p><h2>The steps</h2>
+<h2>Which apps need a Google key?</h2>
+  <p>Live Sarthi on Windows and paid Prep Sarthi practice need a Google key. On your phone, you can try the Live demo without one. You need your own key and CV after the demo. The Prep demo and public job lists work without a key. For client calls in Meeting Sarthi, use a key with billing turned on.</p>
+  <p>Before you start, check <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Google’s terms</a>. You must be 18 or older. Google limits AI Studio and the Gemini API to developers building for professional or business purposes. Check that your use qualifies before creating a key.</p>
+  <div class="warn"><p><b>Keep your setup test private.</b> Google may use material sent with a free key to improve its products. Google’s <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a> say to keep personal, confidential and sensitive information out of unpaid services. Use made-up details for a setup test. For client work, turn billing on and follow your workplace’s rules.</p></div>
+
+  <h2>Set up the key on your Windows computer</h2>
   <ol class="steps">
-    <li><div><b>Open Google AI Studio</b><span>In Live Sarthi press <b>Get my free key</b>, or go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Log in with a personal Gmail. The first time, read and accept Google’s terms. You must be 18 or older.</span></div></li>
-    <li><div><b>Open the API Keys page</b><span>If you land somewhere else, click <b>Get API key</b> in the left menu. If a key is already listed there, you can copy that one.</span></div></li>
-    <li><div><b>Create the key</b><span>Click <b>Create API key</b>. Select your project, or choose <b>Create project</b> and give it any name. Then click <b>Create key</b>. The free tier needs no card, where Google offers it.</span></div></li>
-    <li><div><b>Copy the key</b><span>Click the copy icon next to the key. That copies the whole key, although only a few letters are shown. Treat it like a password.</span></div></li>
+    <li><div><b>Open Google AI Studio</b><span>In Live Sarthi press <b>Get my free key</b>, or open <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">API Keys in Google AI Studio</a>. Sign in to your Google account. Read the terms before accepting them.</span></div></li>
+    <li><div><b>Check for an existing key</b><span>For new users, AI Studio creates a default project and key after you accept the terms. Your project keeps the keys, access permissions and billing together. If you see a usable key for your project, go to step 4.</span></div></li>
+    <li><div><b>Choose a project and create a key if needed</b><span>Already have a Google Cloud project that is missing from the list? Open <b>Dashboard</b>, then <b>Projects</b> and <b>Import projects</b>. Find and select the project, then click <b>Import</b>. Return to <b>API Keys</b>, select <b>Create API key</b> and follow the prompts for that project.</span></div></li>
+    <li><div><b>Copy the key</b><span>Check the project name and the <b>Key Type</b> column before copying. The Gemini API rejects unrestricted <b>Standard</b> keys. If yours is one of these, choose <b>Create API key</b> for a new one. Keep the code out of messages and screenshots.</span></div></li>
     <li><div><b>Paste it in Live Sarthi</b><span>On Your free AI key, press <b>Paste</b> and wait for “Gemini key works.”, then press <b>Next</b>. Later: AI key in the left menu, paste, then <b>Test</b>. Your pass key is a different key.</span></div></li>
   </ol>
 
   <h2>What the free tier actually includes</h2>
-  <p>Google sets the free limits. Check yours in AI Studio. A pass does not increase them. Test the key with the account you plan to use. Google charges separately for paid use.</p>
+  <p>Google sets the free limits. Check yours in AI Studio. A pass does not increase them. Google charges separately for paid use.</p>
+  <p>Open Google’s <a href="https://aistudio.google.com/docs/rate-limits" rel="noopener">rate limits guide</a> and follow <b>View your active rate limits in AI Studio</b>. Check the project that owns your key. Two keys in that project share the same limits.</p>
+  <ul>
+    <li><b>RPM</b> counts requests per minute. <b>TPM</b> counts the pieces of input, called tokens, sent per minute. Either limit can stop a request even if you have daily allowance left.</li>
+    <li><b>RPD</b> counts requests per day. Google resets this allowance at midnight Pacific time. In India, waiting until local midnight can leave you with the same error.</li>
+  </ul>
+  <p>To check before paying, look at <b>Billing Tier</b> for the project in AI Studio. <b>Set up billing</b> starts Google’s paid upgrade process. You do not need to choose it just to copy a key.</p>
 
+  <h2>What to do when a key fails</h2>
+  <p><b>No permission to create a key.</b> Check the project name. If your organisation manages the project, ask its administrator for permission to create a key there.</p>
+  <p><b>403 with a request to verify the project.</b> Find <b>Verification needed</b> on <b>Projects</b>. Choose <b>Verify project</b>, then <b>Verify device</b>. Scan the QR code with your phone camera and follow the prompt. Wait for “Project verified”. Google requires permission to edit the project for this step. Other 403 errors can involve access or billing, so check the full message.</p>
+  <p><b>401 just after creation.</b> A new key can take up to a minute to become active. Wait about a minute and test it again. If an older key is marked <b>Blocked</b>, create a new one in AI Studio.</p>
+  <p><b>429 or “Too Many Requests”.</b> Read which limit you reached. If you sent too many requests at once, pause before trying again. For the daily limit, wait for the daily reset. Creating another key in the same project will not help.</p>
 
-  <div class="warn"><p><b>Before you share sensitive information</b> · Google may use material sent with a free key to improve its products. For client work, turn billing on and follow your workplace’s rules. Read the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>.</p></div>
-
-  <h2>Keep the key safe: it's a password</h2>
-  <p>Anyone with your key can use your Google allowance. Keep it out of screenshots and messages. If you shared it, go back to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">the key page</a>, delete it, and create a new one, takes thirty seconds and old copies die instantly.</p>
-
-  <h2>Current key requirements</h2><p>Use the type of key Google currently offers and test it in the app. If it fails, send support the error message. Keep the code itself private.</p><h2>Common problems</h2>
-  <p><b>"Create API key" is greyed out or errors.</b> Select a project, or create one, first. If it still fails, it is usually a work or college account with API access switched off by its admin: use a personal Gmail.</p>
-  <p><b>The key works, then fails.</b> Read the error. If you reached Google’s limit, wait for it to reset or check your billing options. Otherwise check your connection and account permissions. Follow Google’s usage rules.</p>
-
-  <p><b>Key rejected where you pasted it.</b> Check for a trailing space or missing first characters. Copy the complete key and check current key-type requirements in the Google documentation.</p>
-
-  <h2>Why tools like ours ask for <i>your</i> key</h2>
-  <p>Interview Sarthi uses your Gemini key so AI processing goes directly from your computer to Google. Your software pass and Google API usage are separate. Read the <a href="privacy.html">privacy policy</a> before sending sensitive information, and never email your key to support.</p>
-
+  <h2>What if you sent someone your key?</h2>
+  <p>Return to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and create a replacement under <b>API Keys</b>. Replace the old key wherever you used it and test the new one. Once it works, disable or delete the exposed key and check usage and billing for activity you do not recognise.</p>
+  <p>For help, email <a href="mailto:support@interviewsarthi.com">support@interviewsarthi.com</a> with the step and error message. Remove any key from the message first. Read the <a href="privacy.html">privacy policy</a> before sending sensitive information.</p>
 
   <div class="ctarow"><a class="cta" href="/live/">See what Interview Sarthi does with the key →</a></div>
 

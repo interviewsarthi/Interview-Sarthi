@@ -48,3 +48,28 @@ export const MIC_HELP = {
   "silent": "Your microphone is sending pure silence. It is probably muted, or the browser picked the wrong one.",
   "quiet": "I can hear something, but it is too faint to be your voice.",
 };
+
+/* Why the browser gave no microphone, and where to click. `err` is getUserMedia's error; Chrome says "by system" when Windows
+ * itself, not the browser, is the one that blocks it. */
+export function micRefused(err, { mobile = false } = {}) {
+  const name = String(err?.name || ""), text = String(err?.message || ""), again = " Then press Start again.";
+  if (/NotAllowed|Security|PermissionDenied/i.test(name)) {
+    if (/system/i.test(text)) {
+      return mobile
+        ? "Your phone is blocking the microphone for this browser. Open the phone's Settings, then Apps, choose your browser, and allow Microphone." + again
+        : "Your computer is blocking the microphone. On Windows, open Settings, then Privacy & security, then Microphone, and turn on microphone access for apps and desktop apps." + again;
+    }
+    if (/dismissed/i.test(text)) return "The microphone question was closed without an answer. Press Start again and choose Allow.";
+    return mobile
+      ? "The microphone is blocked for this page. Tap the icon beside the web address at the top, open Permissions, and allow Microphone." + again
+      : "The microphone is blocked for this page. Click the icon just left of the web address at the top, and turn Microphone on." + again;
+  }
+  if (/NotFound|DevicesNotFound|Overconstrained/i.test(name)) {
+    return mobile ? "No microphone was found. If you use earphones, unplug them and plug them in again." + again
+      : "No microphone was found on this computer. Plug in earphones with a microphone, or use your laptop's own." + again;
+  }
+  if (/NotReadable|TrackStart|Abort/i.test(name)) {
+    return "Your microphone could not be opened. Another app may be using it. Close Zoom, Teams, Meet and other call apps." + again;
+  }
+  return "Your microphone could not be opened. Check that it is connected, or try Chrome or Edge." + again;
+}

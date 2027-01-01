@@ -12,6 +12,11 @@
  * - the hour runs as three 20-minute parts, each a fresh session started silently right after a question, on the main
  *   voice model, with the part's focus, the last few turns and the whole list of questions already asked.
  *
+ * She always has one direction for her next question, and it is the last thing she reads (31 Dec 2026, 15 repeats among
+ * 1,826 questions of three nights: 13 were asked again after a part switch, when she remembers nothing, and 8 came right
+ * after a clock note, which had covered the topic note): the clock note and the part's note end with that direction, and
+ * the second follow-up is one certain angle, not "another follow-up", where she took an old topic.
+ *
  * Notes are sent the moment the interviewer's turn ends: sent 0.2 s later (after the meaning check) they made the
  * voice model ask its question a second time (11 times in one hour).
  */
@@ -30,6 +35,51 @@ const EMBED_MODEL = "gemini-embedding-2";
 const TOPIC_MEANING = 0.78;      // a suggested topic this close to any asked question is dropped
 const REPEAT_MEANING = 0.86;     // an asked question this close to one asked 3+ minutes earlier is withdrawn
 const REPEAT_GAP_S = 180;
+/* The second follow-up on a topic: one angle after the other, from a random one on,
+ * each at most once in an interview (an hour has about 35; with 12 angles the same sentence came back three times). */
+const ANGLES = [
+  "what was hardest in it, and what they did about that",
+  "how they knew that it worked: the number, the check or the reaction that showed it",
+  "which other way they considered, and why they did not take it",
+  "what they would do differently today, and why",
+  "who disagreed or was affected by it, and how they dealt with that",
+  "what would change with half the time or twice the size",
+  "what exactly was their own part, and what others did",
+  "what nearly went wrong, and what they had ready for that",
+  "what they had to give up to get this result",
+  "how they would explain it to somebody who does not know the field",
+  "what they checked first, and what that told them",
+  "what they learned from it that they used again later",
+  "what it cost in money or time, and how they kept that down",
+  "which number in it surprised them, and why",
+  "what they assumed at the start that turned out to be wrong",
+  "who had the last word on it, and how they won that person over",
+  "what they did in the very first week of it",
+  "which tool or method they chose for it, and what spoke against that one",
+  "how they tested it before it went to everybody",
+  "what happens to it now that they are not looking after it",
+  "how a new colleague would learn to run it",
+  "which part of it they would hand to somebody else, and which they would never hand over",
+  "what they left out on purpose",
+  "which warning sign they watch, and what they do when it shows",
+  "what the people who use it complained about",
+  "how they kept to the deadline, or what made it late",
+  "what information was missing, and how they went on without it",
+  "how they noticed the problem in the first place",
+  "what a competitor or another team does better there",
+  "which rule, standard or safety point limited them",
+  "what they wrote down about it, and for whom",
+  "which decision in it was the most expensive to undo",
+  "how they split the work into steps, and why in that order",
+  "what they told their manager when it was not going well",
+  "what would break first if the volume grew ten times",
+  "which small detail made the biggest difference",
+];
+/* The standard words of such questions say nothing about their topic: "What would you do differently today?" about two
+ * projects is not a repeat (31 Dec 2026: three wrong "we covered that" in 23 minutes). */
+const FRAME = ("looking back anything differently different today half twice size changed change changes approach hardest hard knew worked considered " +
+  "consider decided decide nearly wrong ready give gave learned later first checked explain somebody someone field part result results time first main challenge " +
+  "challenges faced face ensure ensured handle handled manage managed specific specifically particular exactly resume").split(" ");
 const GUARD_REARM_S = 25;
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 
@@ -38,6 +88,13 @@ export const REPEAT_REQUEST_RE = /didn'?t (quite |really )?(catch|hear|understan
 const STOPWORDS = new Set(("about after again also answer asked been before between both could describe detail does from have how into " +
   "just like made make more most other over regarding said should some specific such than that their them then there these they this " +
   "those through tell under using walk well were what when where which while with would your yours project projects topic").split(" "));
+
+const FRAME_SET = new Set(FRAME);
+/* What a question is about: its content words without the standard ones. */
+function subjectWords(s) {
+  return new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
+    .filter((w) => w.length >= 4 && !STOPWORDS.has(w) && !FRAME_SET.has(w)).map((w) => w.replace(/(ing|ed|es|s)$/, "")));
+}
 
 function contentWords(s) {
   return new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
@@ -112,13 +169,14 @@ export function createLongInterview(o) {
   const onEvent = o.onEvent || (() => {});
   const parts = Math.min(3, Math.ceil(o.plannedSeconds / PART_SECONDS));
   let live = null, timer = null, planNow = null;
-  if (o.plan && o.plan.then) o.plan.then((p) => { planNow = p; }, () => {});
+  if (o.plan && o.plan.then) o.plan.then((p) => { planNow = p; return tieToCv(); }).catch(() => {});
 
   const askedLog = [];                       // {q, at, w, vec}
-  let pool = null, refilling = false, lastRefill = -1e9, refillWait = 150;
+  let pool = null, reserve = [], tied = null, refilling = false, lastRefill = -1e9, refillWait = 150;
   const embCache = new Map(), embDone = new Map();
   let lastGuardAt = -1e9, lastPushed = null;
-  let sinceTopic = 1, blockStartAt = -1e9, pendingTopic = null, pendingFollowUp = false, lastTopicFor = "";
+  let sinceTopic = 0, blockStartAt = -1e9, lastTopicFor = "";
+  let direction = "", angle = Math.floor(Math.random() * ANGLES.length), anglesUsed = 0;             // what her next question is about: also the end of the clock note and of a part's note
   let partNow = 1, partDue = null;
   const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
 
@@ -158,51 +216,69 @@ export function createLongInterview(o) {
     return false;
   }
 
+  /* The plan's areas come first, each asked about this person's own work (tieToCv); its general follow-ups are kept for
+   * the case that no new topics can be made. */
   function ensurePool() {
     if (pool) return;
-    pool = [];
     const reqs = planNow && Array.isArray(planNow.requirements) ? planNow.requirements : [];
-    const lists = reqs.map((r) => [r.question, ...(Array.isArray(r.followups) ? r.followups : [])].filter(Boolean)
-      .map((q) => `${r.label}: ${String(q).slice(0, 180)}`));
-    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) pool.push(l[i]);   // area by area
+    pool = reqs.map((r, i) => (tied && tied[i] ? "New topic: " + tied[i] : `${r.label}: ${String(r.question || "").slice(0, 180)}`));
+    const lists = reqs.map((r) => (Array.isArray(r.followups) ? r.followups : []).filter(Boolean).map((q) => `${r.label}: ${String(q).slice(0, 180)}`));
+    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) reserve.push(l[i]);   // area by area
     pool.forEach((c) => embed(topicCore(c)));
     if (!pool.length) refill();   // the plan can time out: top up from the CV
+  }
+
+  /* A JSON list of questions from the first text model that gives one: {list, model}, or null. */
+  async function askForQuestions(prompt, event) {
+    for (const model of TEXT_MODELS) {
+      try {
+        const r = await doFetch(`${API}${model}:generateContent?key=${encodeURIComponent(o.apiKey)}`, {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.8, maxOutputTokens: 3000, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "minimal" } } }) });
+        const j = await r.json();
+        const list = parseQuestionList(j?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "");
+        if (r.ok && Array.isArray(list) && list.length) return { list: list.map((q) => String(q).trim().slice(0, 220)), model };
+        onEvent(event + "_error", { model, status: r.status });
+      } catch (e) { onEvent(event + "_error", { model, message: String(e).slice(0, 100) }); }
+    }
+    return null;
+  }
+  const roleName = () => [o.targetRole, o.targetLevel].filter(Boolean).join(", ") || "the candidate's target role";
+  const FROM_THE_CV = "from one particular line of the CV and name what it is about (the project, employer, tool, number or duty), so that it could only be asked to this person.";
+
+  /* The plan is made for the role, so its questions could be put to anybody (29 Dec 2026: 1 in 3 questions of the first
+   * 20 minutes). While the introduction runs, each area gets its question about this person's own work. */
+  async function tieToCv() {
+    const reqs = planNow && Array.isArray(planNow.requirements) ? planNow.requirements : [];
+    if (!reqs.length || !String(o.cv || "").trim()) return;
+    const got = await askForQuestions(`You prepare an interviewer for a ${roleName()} practice interview. For each area below write ONE opening question for the candidate whose CV follows. Start it ${FROM_THE_CV} Take the line that fits the area best, a different one for each area. Where no line fits, write a short practical scenario for the area instead. One sentence each, under 25 words, no trivia. Keep the order. Reply with a JSON array of ${reqs.length} strings only.\n\nAREAS:\n${reqs.map((r, i) => `${i + 1}. ${r.label}: ${r.question}`).join("\n")}\n\nCANDIDATE CV:\n${String(o.cv).slice(0, 12000)}`, "hour_topics_tied");
+    if (!got || got.list.length !== reqs.length || pool) return;          // too late or incomplete: the plan's own questions stand
+    tied = got.list; tied.forEach((q) => embed(topicCore("New topic: " + q)));
+    onEvent("hour_topics_tied", { model: got.model, n: tied.length });
   }
 
   async function refill() {
     if (refilling || now() - lastRefill < refillWait) return;
     refilling = true; lastRefill = now(); refillWait = 20;   // a failed top-up is retried after 20 s
-    const asked = askedSoFar(60).concat(pool || []).slice(-70);
-    const role = [o.targetRole, o.targetLevel].filter(Boolean).join(", ") || "the candidate's target role";
-    const prompt = `You prepare an interviewer for a ${role} practice interview. Using the candidate CV below, write 12 NEW broad opening questions, each opening a different area for a 2-3 question discussion: 9 about the candidate's own projects and the core skills of the role (each on a different project area: design choices, a hard problem, a trade-off, a practical scenario built on that project), and 3 behavioural or general questions (collaboration, mistakes, learning, ownership, working under pressure) that the candidate can answer from the work in the CV. Mix them, with one behavioural or general question after every three project questions. Avoid narrow trivia such as exact parameters, colour spaces, isolation levels or library internals. Each must be NOT covered by the already-asked list. Never repeat or reword an already-asked question. One sentence each. Reply with a JSON array of 12 strings only.\n\nALREADY ASKED:\n${asked.map((q, i) => (i + 1) + ". " + q).join("\n")}\n\nCANDIDATE CV:\n${String(o.cv || "").slice(0, 12000)}`;
+    const asked = askedSoFar(120).concat(pool || []);
+    const prompt = `You prepare an interviewer for a ${roleName()} practice interview. Using the candidate CV below, write 12 NEW broad opening questions, each opening a different area for a 2-3 question discussion: 9 about the candidate's own projects and the core skills of the role (each on a different project area: design choices, a hard problem, a trade-off, a practical scenario built on that project), and 3 behavioural or general questions (collaboration, mistakes, learning, ownership, working under pressure) that the candidate can answer from the work in the CV. Mix them, with one behavioural or general question after every three project questions. Start each question, the behavioural ones too, ${FROM_THE_CV} Take a different line for each, beginning with the lines the already-asked questions have not touched. Avoid narrow trivia such as exact parameters, colour spaces, isolation levels or library internals. Each must be NOT covered by the already-asked list. Never repeat or reword an already-asked question. One sentence each, under 25 words. Reply with a JSON array of 12 strings only.\n\nALREADY ASKED:\n${asked.map((q, i) => (i + 1) + ". " + q).join("\n")}\n\nCANDIDATE CV:\n${String(o.cv || "").slice(0, 12000)}`;
     try {
-      for (const model of TEXT_MODELS) {
-        try {
-          const r = await doFetch(`${API}${model}:generateContent?key=${encodeURIComponent(o.apiKey)}`, {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.8, maxOutputTokens: 3000, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "minimal" } } }) });
-          const j = await r.json();
-          const txt = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-          const arr = parseQuestionList(txt);
-          if (r.ok && Array.isArray(arr) && arr.length) {
-            pool.push(...arr.map((q) => "New topic: " + String(q).slice(0, 180)));
-            arr.forEach((q) => embed(String(q).slice(0, 180)));
-            refillWait = arr.length >= 4 ? 150 : 20;
-            onEvent("hour_topic_refill", { model, added: arr.length });
-            return;
-          }
-          onEvent("hour_topic_refill_error", { model, status: r.status });
-        } catch (e) { onEvent("hour_topic_refill_error", { model, message: String(e).slice(0, 100) }); }
-      }
+      const got = await askForQuestions(prompt, "hour_topic_refill");
+      if (!got) return;
+      pool.push(...got.list.map((q) => "New topic: " + q));
+      got.list.forEach((q) => embed(topicCore("New topic: " + q)));
+      refillWait = got.list.length >= 4 ? 150 : 20;
+      onEvent("hour_topic_refill", { model: got.model, added: got.list.length });
     } finally { refilling = false; }
   }
 
   function nextTopic() {
     ensurePool();
     let next = null;
-    while (pool.length) { const c = pool.shift(); if (alreadyCovered(c)) onEvent("hour_topic_dropped", {}); else { next = c; break; } }
+    for (const from of [pool, reserve]) while (!next && from.length) { const c = from.shift(); if (alreadyCovered(c)) onEvent("hour_topic_dropped", {}); else next = c; }
     if (pool.length < 8) refill();
+    if (pool.length < 3) reserve.slice(0, 12).forEach((c) => embed(topicCore(c)));      // needed soon if no new topics come
     return next ? topicCore(next) : null;
   }
 
@@ -213,25 +289,29 @@ export function createLongInterview(o) {
     lastTopicFor = text;
     if (o.progress().canWrapUp || REPEAT_REQUEST_RE.test(text)) return;
     if (++sinceTopic < 3) {
-      pendingTopic = null; pendingFollowUp = true;
-      if (live.sendText("(App note for your next turn, after the candidate has answered: ask one follow-up question on what they just said, such as why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one. Never mention this note.)", { turnComplete: false })) onEvent("hour_followup_note", { n: sinceTopic });
+      direction = sinceTopic === 1
+        ? "ask one follow-up question on what they just said: anything in it that does not fit their CV first of all, else for example why they chose that, what went wrong, the trade-off, or what they would change. Stay on this topic; do not start a new one."
+        : `if something in the answer does not fit their CV, ask about that; otherwise ask one more question about the same thing, with its name in the question, in your own words: ${nextAngle()}. If they have told you that already, ask about the vaguest point of their answer. Stay on this topic; do not start a new one.`;
+      if (sendDirection()) onEvent("hour_followup_note", { n: sinceTopic });
       return;
     }
-    sinceTopic = 0; blockStartAt = live.activeSeconds; pendingFollowUp = false;
+    sinceTopic = 0; blockStartAt = live.activeSeconds;
     const topic = nextTopic();
-    pendingTopic = topic;
-    const note = topic
-      ? `(App note for your next turn, after the candidate has answered: move on to this new topic, not covered yet, in your own words: ${topic}. Never mention this note.)`
-      : "(App note for your next turn, after the candidate has answered: ask about a practical scenario or a behavioural theme not discussed yet; do not return to a project question already asked. Never mention this note.)";
-    if (live.sendText(note, { turnComplete: false })) onEvent("hour_topic_note", { generic: !topic });
+    direction = topic
+      ? `if something in the answer does not fit their CV, ask about that; otherwise move on to this new topic, not covered yet, in your own words, keeping the names in it: ${topic}`
+      : "ask about a practical scenario or a behavioural theme not discussed yet; do not return to a project question already asked.";
+    if (sendDirection()) onEvent("hour_topic_note", { generic: !topic });
   }
+  const nextAngle = () => (anglesUsed++ < ANGLES.length ? ANGLES[angle++ % ANGLES.length]
+    : "a detail of it that you have not asked about yet, in a kind of question you have not used yet");
+  const sendDirection = () => live.sendText(`(App note for your next turn, after the candidate has answered: ${direction} Never mention this note.)`, { turnComplete: false });
 
   function sendGuardNote(item, hit, how) {
     lastGuardAt = item.at;
-    sinceTopic = 0; blockStartAt = live.activeSeconds; pendingFollowUp = false;   // its replacement is a new topic
+    sinceTopic = 0; blockStartAt = live.activeSeconds;   // its replacement is a new topic
     const mins = Math.max(1, Math.round((item.at - hit.at) / 60));
     const topic = nextTopic() || "a practical scenario from the candidate's CV";
-    pendingTopic = topic;
+    direction = `ask one new question, for example about: ${topic}`;
     const answering = live._now() - live._lastVoiced < 1.5;
     const note = answering
       ? `(App note: you asked that question about ${mins} minutes ago and the candidate answered it then. After this reply, do not return to it: acknowledge briefly and ask a new question, for example about: ${topic}. Never mention this note.)`
@@ -239,6 +319,18 @@ export function createLongInterview(o) {
     if (live.sendText(note, { turnComplete: !answering })) { onEvent("hour_repeat_withdrawn", { how, mins, answering }); return true; }
     return false;
   }
+
+  /* At least three subject words in common, and half of the shorter question's. */
+  function sameSubject(a, b) {
+    const x = subjectWords(a), y = subjectWords(b), n = overlap(x, y);
+    return n >= Math.min(3, x.size, y.size) && n / Math.max(1, Math.min(x.size, y.size)) >= 0.5;
+  }
+
+  /* Two questions built with the same standard words ("Looking back, what would you do differently today?") sound alike by meaning too. */
+  const sameFrame = (a, b) => {
+    const f = (s) => new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => FRAME_SET.has(w)));
+    return overlap(f(a), f(b)) >= 2;
+  };
 
   /* An asked question that repeats one from 3+ minutes ago, by words (now) or by meaning (a moment later). */
   function wordGuard(u) {
@@ -249,7 +341,7 @@ export function createLongInterview(o) {
     if (w.size >= 3 && !/\b(repeat|clarify|say that again|still there|hear me)\b/i.test(q)) for (const a of askedLog) {
       if (at - a.at < REPEAT_GAP_S || a.at >= blockStartAt) continue;   // follow-ups on the current topic are fine
       const n = overlap(w, a.w);
-      if (n >= 5 && n / Math.min(w.size, a.w.size) >= 0.6) { hit = a; break; }
+      if (n >= 5 && n / Math.min(w.size, a.w.size) >= 0.6 && sameSubject(q, a.q)) { hit = a; break; }
     }
     const item = { q, at, w, vec: null };
     askedLog.push(item); lastPushed = item;
@@ -269,7 +361,7 @@ export function createLongInterview(o) {
       if (a === item || !a.vec || item.at - a.at < REPEAT_GAP_S || a.at >= blockStartAt) continue;
       const s = cosine(v, a.vec); if (s > bs) { bs = s; best = a; }
     }
-    if (!best || bs < REPEAT_MEANING || item.at - lastGuardAt < GUARD_REARM_S) return false;
+    if (!best || bs < REPEAT_MEANING || (sameFrame(item.q, best.q) && !sameSubject(item.q, best.q)) || item.at - lastGuardAt < GUARD_REARM_S) return false;
     return sendGuardNote(item, best, "meaning");
   }
 
@@ -293,9 +385,7 @@ export function createLongInterview(o) {
     if (p && p.n !== partNow && !partDue) partDue = p;
     if (!partDue || !live.quietAfterQuestion()) return;
     const due = partDue; partDue = null; partNow = due.n;
-    const carry = pendingTopic
-      ? ` For your next question, after the answer: if the answer left an important gap, ask one short follow-up about it; otherwise ask, in your own words, about this topic not covered yet: ${pendingTopic}.`
-      : pendingFollowUp ? " For your next question, after the answer: ask one follow-up on what the candidate just said, on the same topic." : "";
+    const carry = direction ? ` For your next question, after the answer: ${direction}` : "";
     const note = `(Part ${due.n} of ${due.of} of this interview starts now in a fresh session. Your last question is in the turns above and the candidate is about to answer it: do not speak now, do not greet or recap. Listen to the answer, then continue with this part's focus.${carry})`;
     if (live.refreshForPart(note)) onEvent("hour_part", { part: due.n, of: due.of, active: Math.round(live.activeSeconds) });
   }
@@ -307,7 +397,7 @@ export function createLongInterview(o) {
     progress(p, args) {
       if (!p || p.canWrapUp) return p;
       const out = { ...p, long: true };
-      if (args && args.forNote) out.already_asked = askedSoFar().slice(-12).map((q) => q.slice(0, 110));
+      if (args && args.forNote) { out.already_asked = askedSoFar().slice(-12).map((q) => q.slice(0, 110)); out.next = direction; }
       return out;
     },
     /* Call with every finished interviewer turn. */

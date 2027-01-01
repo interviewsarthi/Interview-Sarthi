@@ -98,7 +98,7 @@ export async function generateReport({ apiKey, cv, jd, language, transcript, met
   const lines = transcript.map((u, i) => `[${i + 1}] ${u.who === "interviewer" ? "INTERVIEWER" : "CANDIDATE"}: ${u.text}${u.interrupted ? " [cut off]" : ""}`);
   const user = [
     `Mock interview length: ${minutes} minutes. ${jd ? "The role:\n" + jd + "\n" : ""}`,
-    `CANDIDATE CV:\n${cv || "(none)"}`,
+    `CANDIDATE CV (today is ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}; a job "to present" runs until today):\n${cv || "(none)"}`,
     `DELIVERY METRICS (measured from the microphone):\n${describeMetrics(metrics).join("\n")}`,
     `TRANSCRIPT:\n${lines.join("\n")}`,
     ...(assessmentPlan ? [
@@ -134,7 +134,7 @@ export async function generateReport({ apiKey, cv, jd, language, transcript, met
     generationConfig: { temperature: 0.3, maxOutputTokens: assessmentPlan ? 12000 : 7000, responseMimeType: "application/json", responseSchema: schema },
   });
   let last = "no model answered";
-  const seen = new Set();     // what went wrong, per model: "busy" (Google's side), "network" (ours), "other"
+  const seen = new Set();     // what went wrong, per model: "busy" (Google's side), "network" (ours), "daily" (allowance used up), "other"
   for (const model of REPORT_MODELS) {
     if (model !== REPORT_MODELS[0]) diagnosticEvent('model_fallback', { stage: 'report', model });
     let res;
@@ -146,14 +146,16 @@ export async function generateReport({ apiKey, cv, jd, language, transcript, met
           }));
     } catch (err) { last = `Gemini unreachable (${err.message})`; seen.add("network"); continue; }
     if (!res.ok) {
-      let detail = "";
-      try { detail = (await res.json()).error.message; } catch (_) { /* no body */ }
+      let problem = {};
+      try { problem = (await res.json()).error || {}; } catch (_) { /* no body */ }
+      const detail = problem.message || "";
       last = `Gemini HTTP ${res.status}${detail ? ": " + detail : ""}`;
       // 504 is the licence server giving up on a hung model ("Gemini too slow"): on 30 Sep 2026 two free demos
       // lost their report to it while the next model was fine.
       if ([404, 429, 500, 502, 503, 504].includes(res.status)) {
-        // A key's daily limit will not clear in a minute; everything else here is Google's bad moment.
-        seen.add(res.status === 404 || (res.status === 429 && /quota|exceeded|limit/i.test(detail)) ? "other" : "busy");
+        // A key's daily limit will not clear in a minute; its limit per minute and everything else here will.
+        const quota = res.status === 429 && /quota|exceeded|limit/i.test(detail) && !/PerMinute/i.test(JSON.stringify(problem));
+        seen.add(res.status === 404 ? "other" : quota ? "daily" : "busy");
         continue;
       }
       throw new Error(last);
@@ -166,11 +168,13 @@ export async function generateReport({ apiKey, cv, jd, language, transcript, met
     }
     catch { diagnosticEvent('request_error', { stage: 'report', model, error: 'invalid_response' }); last = "Gemini returned malformed JSON"; seen.add("other"); continue; }
   }
-  // Both models busy or hung (30 Sep and 5 Oct 2026, six minutes at a time): the app says so and tries again
-  // by itself. Anything else is final until the person presses the button.
+  // One model busy or hung is enough (both were on 30 Sep and 5 Oct 2026, six minutes at a time; on 29 Dec one was busy
+  // and the other's allowance was used up): the app says so and tries again by itself. Anything else is final until the
+  // person presses the button.
   const err = new Error(last);
-  err.busy = seen.has("busy") && !seen.has("other");
-  err.network = seen.has("network") && !seen.has("busy") && !seen.has("other");
+  err.busy = seen.has("busy");
+  err.network = !err.busy && seen.has("network");
+  err.daily = !err.busy && !err.network && seen.has("daily");
   throw err;
 }
 

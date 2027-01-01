@@ -1,0 +1,29 @@
+Campus placement practice · Fictional visitor desk role
+Interviewer card
+Run one 12-minute turn per candidate. Pass these questions to the next interviewer after each turn. Cut off the three case strips, fold them with the letters showing and give each interviewer just their case. Keep the clue covered until minute 5.
+00–12 · B asks A, C observes. 12–24 · C asks B, A observes. 24–36 · A asks C, B observes. Reset the turn clock each time.
+
+00–03 · Introduction
+“You are applying for a trainee role at a college visitor desk. Introduce yourself and tell me about one time you helped someone find the right information.”
+Ask once, “Which part did you handle yourself?” Wait for the reply.
+
+03–07 · Unfamiliar problem
+Read the opening at 03. Ask, “What would you check first?” Give the new clue at 05, even if the candidate is unsure. Ask, “What would you now say to the visitor?” If asked for missing facts, say you can ask the desk lead.
+
+07–10 · Availability
+“Training starts on 8 July. Could you attend from that day?” Then ask, “The first session starts at 8 am. What do you need to confirm before you agree?” Accept real constraints or ask the candidate to use the fictional dates on their card.
+
+10–12 · Hand over
+Stop questioning. Give the observer a minute for one quote and one specific change. Allow 30 seconds for a retry and 30 seconds to pass the cards. No hints during scored answers.
+
+Candidate A · Room
+At 03 · A visitor’s pass says Hall 2. Your list says Hall 5. Where should the visitor go?
+At 05 · The visitor shows you a message confirming a move to Hall 5 for the afternoon only. It is 10 am.
+
+Candidate B · Time
+At 03 · A visitor’s pass says 11 am. The board says 11.30 am. What will you tell the visitor?
+At 05 · The board lists two sessions. The 11.30 entry is for returning students. This visitor is a first-year student.
+
+Candidate C · Queue
+At 03 · Two volunteers direct a visitor to different queues, blue and green. Which queue will you suggest?
+At 05 · The green sign is for visitors who already have a badge. The visitor has only a booking slip.

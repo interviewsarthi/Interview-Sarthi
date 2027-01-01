@@ -63,7 +63,7 @@
     if (u.eligible) {
       $("comeback").hidden = u.kind !== "comeback";
       // The amount comes from the server's quote for this key.
-      const amount = Number(u.amount) > 0 ? Number(u.amount) : 150;
+      const amount = Number(u.amount) > 0 ? Number(u.amount) : 200;
       $("comeback").textContent = Number(u.paid) > 0 ? `Your ₹${Number(u.paid)} still counts.` : "What you paid still counts.";
       $("upgrade-title").textContent = `Make this pass a month: ₹${amount} more`;
       $("upgrade-pay").textContent = `Pay ₹${amount} with UPI`;

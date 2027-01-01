@@ -52,7 +52,7 @@
       "headline": "TCS mock interview practice from your CV | Prep Sarthi",
       "description": "Practise for TCS with a voice AI mock interview based on your CV and job description. Get weak-answer feedback. Free 7-minute demo.",
       "datePublished": "2026-09-21",
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-31",
       "image": "https://interviewsarthi.com/assets/og-prep.png",
       "author": {
         "@type": "Organization",
@@ -96,6 +96,62 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How did you check your program handled repeated values?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I used a list with the same roll number twice. I expected a single entry, but the report showed two. I checked for an existing number before adding a row. Then I repeated the test with another student between the two entries. The corrected report showed each student once. I also tried two students with the same name and different roll numbers. Both stayed on the list.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What other input could break that fix?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would try a blank roll number. If I let a blank into the set of numbers I have seen, the first blank would count as a student. I would remove spaces at the ends of each entry and check that a value remains before adding it. I would show the row number of any missing value so the class representative could check the original sheet.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why use a set if you already have a list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“My list keeps the order in which students arrived. A set stores each roll number only once and helps me check whether I have seen it before. If I search the growing list from the start for every entry, I may compare the same numbers many times. With a hash set I can usually check a number in one quick lookup. I still need extra memory for the set, so I would mention that cost too.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you count attendance across several classes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would ask whether we want the number of students or the number of classes each student attended. For the second report I would keep a set of pairs. Each pair has a class session ID and a roll number. I would count a student again only for a different session. If a student attends two labs on Monday and signs twice for the first lab, the count should still be two.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What responsibility did you take on outside coding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I worked with the class representatives to collect sample attendance sheets. Each section used a different heading for the roll number, so our first import missed a column. I prepared a blank sheet with an example row and explained the format at the next class meeting. I asked one representative to fill it in without help. That trial showed me which instructions still needed to be clearer.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you move to another city for your first assignment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I can relocate after my final practical exam. I entered my preferred cities when I applied because I have family there, but I can arrange a room elsewhere if I know the location in advance. I would like to confirm where I need to report and whether that location is only for training. That will help me decide how long to book accommodation for.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why would you be interested in maintaining an existing application?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I enjoyed the part of our attendance project that came after the first demo. One section had roll numbers beginning with zero. When we read them as numbers, the zeros disappeared. I traced it to the import step, kept the values as text and checked that the earlier files still worked. I would like to learn how to make changes like that in a larger application without disturbing the people using it.”"
+          }
+        },
         {
           "@type": "Question",
           "name": "Does this reproduce the TCS interview?",
@@ -178,27 +234,58 @@
 
 <article>
   <p class="crumb"><a href="../">Home</a> &rsaquo; <a href="./">Prep Sarthi</a> &rsaquo; TCS NQT practice</p>
-  <p class="meta">Reviewed 21 September 2026</p>
+  <p class="meta">Reviewed 31 December 2026</p>
   <h1>Practise the TCS NQT interview out loud</h1>
-  <p class="lede">Practise explaining your own projects and answering follow-up questions before your TCS interview. Add your CV (a list of your education, skills and work) and the actual job description, then speak your answers out loud and review the feedback.</p>
+  <p class="lede">Start a free 7-minute Prep Sarthi mock on your phone or computer browser to prepare for a TCS interview after NQT. Practise explaining what your program does when a student signs an attendance sheet twice. Pick the programming skill on your CV (a list of your education, skills and work) that you can demonstrate with a small input.</p>
 
   <div class="note"><p style="margin:0"><b>Independent practice, based on your CV.</b> Prep Sarthi is not affiliated with TCS. It creates practice questions from your CV and role; it does not reproduce an official interview or predict the questions you will be asked.</p></div>
-<h2>How did you check your program handled repeated values?</h2><p><b>Practice example</b> — “I used a list with the same roll number twice. I expected a single entry, but the report showed two. I checked for an existing number before adding a row.”</p><p><b>Follow-up</b> — “What other input could break that fix?”</p><p><b>Feedback</b> — Name a test case, such as a blank roll number, and give the result you expected.</p><p>Prep Sarthi offers a free 7-minute demo in your browser. In India, ₹99 buys 30 days of mock interviews up to 60 minutes each. <a href="app/">Try the demo with your microphone</a>.</p>
-<h2>Check your actual interview invitation</h2>
-<p>TCS’s linked NQT page covers the 2024–2026 graduate batches. It describes Foundation and Advanced test sections and interview categories based on test performance. The advertised registration is closed; use the official page for future notices. <a href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring" rel="noopener">TCS All India NQT hiring</a>.</p>
-<p>Use the invitation for timing, language, location, permitted tools and documents. This practice page does not guarantee a round count, salary, pass mark or selection result.</p>
+<h2>TCS NQT steps from registration to interview</h2>
+<p class="sources">NQT stands for <a href="https://www.tcs.com/who-we-are/tcs-way/article/tcs-national-qualifier-test-nqt-reimagine-talent-acquisition" rel="noopener">National Qualifier Test</a> (checked on 30 December 2026). The <a href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring" rel="noopener">TCS All India NQT hiring notice</a> (checked on 30 December 2026) covers the 2024–2026 graduate batches. <b>Registration for that drive is closed.</b></p>
+<ol>
+  <li><b>Apply.</b> On NextStep, TCS required an IT profile and the “Apply For Drive” step. Candidates chose a skill, test centres and preferred job cities. “Track Your Application” should show “Applied for Drive”.</li>
+  <li><b>Sit the test at the allotted TCS iON centre.</b> Foundation covers numerical, verbal and reasoning skills. Advanced covers harder maths and reasoning, plus coding. Prepare for both. TCS specifically requires Advanced for Digital and Prime.</li>
+  <li><b>Check your registered email.</b> TCS shortlists for Prime, Digital or Ninja interviews based on test performance. The notice does not prescribe a sequence of separate technical, managerial and human resources (HR) interviews. Read your interview email for the format.</li>
+</ol>
+<p>For a different batch, look for your own notice on the <a href="https://www.tcs.com/careers/india/entry-level" rel="noopener">TCS entry-level page</a> (checked on 30 December 2026). Check the full eligibility rules, including qualification, backlogs and education gaps.</p>
 <h2>What to practise</h2>
-<div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your NQT invitation</b></td><td>Confirm your eligibility, test instructions and hiring category. Do not assume another batch’s dates apply to you.</td></tr><tr><td><b>Technical preparation</b></td><td>Explain one project, revise the language on your CV and practise coding and SQL relevant to the role.</td></tr><tr><td><b>HR preparation</b></td><td>Check your application dates, documents, availability and relocation preferences.</td></tr></tbody></table></div>
-<h3>Explain your project beyond its summary</h3><p>Say what problem you worked on, what you personally built, why you chose that approach and what you would change. Be ready to support any numbers on your CV.</p>
-<h3>Practise a follow-up without starting again</h3><p>If asked for more detail, add a decision, example or test result. Repeating the opening answer does not fill the gap. Use the feedback report to choose one weak answer for your next practice session.</p>
+<div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your NQT invitation</b></td><td>Confirm your eligibility, test instructions and hiring category. Do not assume another batch’s dates apply to you.</td></tr><tr><td><b>Technical preparation</b></td><td>Explain one project, revise the language on your CV and practise coding and database queries in SQL relevant to the role.</td></tr><tr><td><b>HR preparation</b></td><td>Check your application dates, documents, availability and relocation preferences.</td></tr></tbody></table></div>
+<h3>Documents for the interview</h3>
+<p>For the closed drive, <a href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring" rel="noopener">TCS document FAQs 21 and 22</a> (checked on 30 December 2026) call for original Class 10 and 12 marksheets, degree certificates and marksheets through the latest semester, including diploma and postgraduate records where applicable. For previous jobs, bring experience or relieving letters or records showing start and end dates for each employer.</p>
+<p>If invited to a video interview, check the link, camera and microphone on your laptop in advance. Keep any documents the email requests in order by year.</p>
+<h2>Technical and project practice after NQT</h2>
+<p>We wrote these typical questions for this kind of round using a class attendance project. Try a roll number list on paper before reading the answers. Use your own examples when you speak.</p>
+<h3>How did you check your program handled repeated values?</h3>
+<p>“I used a list with the same roll number twice. I expected a single entry, but the report showed two. I checked for an existing number before adding a row. Then I repeated the test with another student between the two entries. The corrected report showed each student once. I also tried two students with the same name and different roll numbers. Both stayed on the list.”</p>
+<p><b>Why they ask</b> — The example shows exactly what counts as a duplicate. <b>Common mistake</b> — Removing entries by name and losing a different student.</p>
+<h3>What other input could break that fix?</h3>
+<p>“I would try a blank roll number. If I let a blank into the set of numbers I have seen, the first blank would count as a student. I would remove spaces at the ends of each entry and check that a value remains before adding it. I would show the row number of any missing value so the class representative could check the original sheet.”</p>
+<p><b>Why they ask</b> — A fix for repeated values still has to handle missing data. <b>Common mistake</b> — Silently dropping a bad row and telling the user the import succeeded.</p>
+<h3>Why use a set if you already have a list?</h3>
+<p>“My list keeps the order in which students arrived. A set stores each roll number only once and helps me check whether I have seen it before. If I search the growing list from the start for every entry, I may compare the same numbers many times. With a hash set I can usually check a number in one quick lookup. I still need extra memory for the set, so I would mention that cost too.”</p>
+<p><b>Why they ask</b> — You can explain a choice in terms of both time and space. <b>Common mistake</b> — Promising that every lookup takes exactly the same time.</p>
+<h3>How would you count attendance across several classes?</h3>
+<p>“I would ask whether we want the number of students or the number of classes each student attended. For the second report I would keep a set of pairs. Each pair has a class session ID and a roll number. I would count a student again only for a different session. If a student attends two labs on Monday and signs twice for the first lab, the count should still be two.”</p>
+<p><b>Why they ask</b> — A new report can need a different rule for identifying a row. <b>Common mistake</b> — Using the date alone when two classes can happen on the same day.</p>
+<h2>HR and teamwork questions to say aloud</h2>
+<h3>What responsibility did you take on outside coding?</h3>
+<p>“I worked with the class representatives to collect sample attendance sheets. Each section used a different heading for the roll number, so our first import missed a column. I prepared a blank sheet with an example row and explained the format at the next class meeting. I asked one representative to fill it in without help. That trial showed me which instructions still needed to be clearer.”</p>
+<p><b>Why they ask</b> — A useful contribution can involve organising work across groups. <b>Common mistake</b> — Giving yourself a team lead title without naming a task.</p>
+<h3>Can you move to another city for your first assignment?</h3>
+<p>“I can relocate after my final practical exam. I entered my preferred cities when I applied because I have family there, but I can arrange a room elsewhere if I know the location in advance. I would like to confirm where I need to report and whether that location is only for training. That will help me decide how long to book accommodation for.”</p>
+<p><b>Why they ask</b> — The recruiter can distinguish a preference from a firm constraint. <b>Common mistake</b> — Agreeing to travel immediately when an exam is still due.</p>
+<h3>Why would you be interested in maintaining an existing application?</h3>
+<p>“I enjoyed the part of our attendance project that came after the first demo. One section had roll numbers beginning with zero. When we read them as numbers, the zeros disappeared. I traced it to the import step, kept the values as text and checked that the earlier files still worked. I would like to learn how to make changes like that in a larger application without disturbing the people using it.”</p>
+<p><b>Why they ask</b> — A small repair can explain your interest in maintenance work. <b>Common mistake</b> — Describing maintenance as something you would only do until a new project came along.</p>
+<h3>With one or two years of experience</h3>
+<p>For maintenance, show how you checked the effect of a real change. “I replayed an old import file in our test system and compared the counts before and after my change. I sent the difference to the colleague who had reported the issue.”</p>
+<p>Prep Sarthi offers a free 7-minute demo in your browser. In India, ₹99 buys 30 days of mock interviews up to 60 minutes each. <a href="app/">Practise your TCS project answer by voice</a>.</p>
 <h2>A 20-minute practice plan for TCS</h2>
-<p>Use your free demo to find one or two answers that need work. This is a suggested practice plan, not an estimate of the employer’s interview duration.</p>
+<p>At home, take four minutes to prepare a sample attendance sheet, seven for the demo and nine to review and repeat your weakest answer.</p>
   <ol>
-    <li>Upload your real CV, not a tidied one. The whole point is that the questions come from what the panel will be holding.</li>
-    <li>Choose the language requested for your interview. Practise switching only if the interviewer permits it.</li>
+    <li>Upload the CV you submitted. Choose the language requested for your interview. Practise switching only if the interviewer permits it.</li>
     <li>Answer out loud, at speaking pace. Reading an answer you have written is not the same skill.</li>
-    <li>When a question about your project comes back a second time asking for more, do not repeat yourself. That second ask is the panel checking whether there is anything underneath.</li>
-    <li>Read the report before you practise again. The pause before your answer and your words per minute are measured from your microphone, and both are things a panel notices without naming.</li>
+    <li>If asked for more detail, add a decision, example or test result. Try the coding prompts in the <a href="../guides/tcs-interview-questions-freshers.html">TCS fresher interview guide</a> with a different input.</li>
+    <li>Read the report before you practise again. Check your pace and pauses, then repeat the answer until a friend can trace each step.</li>
   </ol>
 
   <div class="ex-brief ex-prep"><a href="/prep/"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v3 M9 21h6"/></svg>Prep Sarthi</span></a><p>A mock interview that feels like a real interview.</p><small>An interviewer asks questions aloud about your CV and the job. It follows up on your answers and gives you scores and tips.</small></div>
@@ -213,15 +300,16 @@
 <h3>What should I upload?</h3><p>Use the CV you plan to submit and the actual job description, if available. Check that your project details and dates are accurate before starting.</p>
 <h3>What should I do with the feedback?</h3><p>Review the weak answers, check suggested facts against your own experience and practise those answers again. AI feedback can be wrong and is not an employer score.</p>
 <h3>Can I practise for TCS for free?</h3><p>Yes. Your first Prep Sarthi mock is a free 7-minute demo with your full scored report, with nothing to set up. A paid pass is ₹99 for 30 days of unlimited mock interviews.</p>
-<h2>Official source and scope</h2><p class="sources">Official page checked 24 September 2026: <a href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring" rel="noopener">TCS All India NQT hiring</a>. The preparation advice and example questions are our own. Confirm the requirements in your current invitation; hiring processes can change between roles and drives.</p>
+<h2>Official source and scope</h2><p class="sources">The <a href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring" rel="noopener">TCS hiring page</a> (checked on 30 December 2026) explains how test performance affects the interview category. Use the examples here for practice before the interview.</p>
 <h2>Keep reading</h2>
   <ul>
     <li><a href="mock-interview-from-resume.html">How to practise a mock interview from your resume</a>, with real setup and feedback screenshots</li>
-    <li><a href="../guides/tcs-interview-questions-freshers.html">TCS interview questions for freshers</a>, if you want the questions and answers rather than the practice</li>
+    <li><a href="../guides/tcs-interview-questions-freshers.html">TCS interview questions for freshers</a>, for more coding and teamwork prompts</li>
+    <li><a href="final-year-project-mock-interview.html">Final-year project mock interview</a>, with five follow-ups on your part in a team project</li>
     <li><a href="./">How Prep Sarthi works</a>, and what the report card measures</li>
     <li><a href="ai-mock-interview-price-india.html">What AI mock interviews cost in India</a>, with price sources and verification limits</li>
     <li><a href="../guides/">All interview guides</a>: company rounds, self introduction, salary expectations</li>
-    <li><a href="../apply/">ApplySarthi</a>, if you are still looking for the interview</li>
+    <li><a href="../apply/">Apply Sarthi</a>, if you are still looking for the interview</li>
   </ul>
 </article>
 

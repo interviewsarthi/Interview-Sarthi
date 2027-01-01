@@ -52,7 +52,7 @@
       "headline": "Infosys mock interview practice from your CV | Prep Sarthi",
       "description": "Practise for Infosys with a voice AI mock interview based on your CV and job description. Get weak-answer feedback. Free 7-minute demo.",
       "datePublished": "2026-09-21",
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-31",
       "image": "https://interviewsarthi.com/assets/og-prep.png",
       "author": {
         "@type": "Organization",
@@ -96,6 +96,62 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How would you explain a technical problem to a customer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“In our college shop project a classmate played the store manager. I told the store manager that the weekly total included cancelled orders. I showed one cancelled order in the report and explained why the total looked high. I said I would check the other days before sending a corrected figure. I also asked the manager to wait for that check before using the report to plan the next week’s purchases.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would the manager know the new total was right?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would take a day with just a few sales and compare the paid orders with the till receipts. Suppose the receipts show sales of four and seven notebooks, and an order for three notebooks was cancelled before payment. The old report would show fourteen notebooks sold. The corrected figure should be eleven. I would ask the manager to pick a second day and repeat the check with me using that day’s receipts.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you calculate daily sales in one pass through the orders?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would start with an empty dictionary. It stores a value against a key. Here the key is the sale date and the value is the total for that date. For each paid order I would add its amount to the running total, starting at zero for a new date. I would skip cancelled orders. I would try two sales on Monday with a Tuesday sale between them to check that the second Monday sale gets added.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the shop needs a row even on a day with no sales?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“My first version only created a row when the shop made a sale. That meant a closed day disappeared from the chart. I would now ask for the start and end dates and prepare a row with zero for every day in that range. Then I would add the payments. I would try a week with no orders at all and expect seven rows, each showing zero.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why are you applying to Infosys for this role?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I picked this opening because the description mentions testing changes as well as writing code. In my college shop project I spent more time checking why a total was wrong than writing the fix. I enjoyed working through it with someone who cared about the final figure. I want to learn how a team decides which checks to repeat before it sends a change to users.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How did you respond when your guide questioned your work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I had drawn a sales graph with a smooth line across the holidays. My guide asked whether the shop had actually been open. I realised I could not tell from the order file alone. I went back to the student who managed the shop and asked for its opening days. We added a separate label for closed days so the report could distinguish a holiday from a quiet day.”"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How would you learn a programming language you have never used?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "“I would start with a task where I already know the right answer. For example, I could take the shop’s sample orders and write a small program in the new language to add the paid amounts. I would compare it with my manual total. Next I would ask someone to review how I read the file and handle missing fields. That would give me a specific topic to study next.”"
+          }
+        },
         {
           "@type": "Question",
           "name": "Does this reproduce the Infosys interview?",
@@ -178,27 +234,60 @@
 
 <article>
   <p class="crumb"><a href="../">Home</a> &rsaquo; <a href="./">Prep Sarthi</a> &rsaquo; Infosys practice</p>
-  <p class="meta">Reviewed 21 September 2026</p>
+  <p class="meta">Reviewed 31 December 2026</p>
   <h1>Practise the Infosys interview out loud</h1>
-  <p class="lede">Practise explaining your own projects and answering follow-up questions before your Infosys interview. Add your CV (a list of your education, skills and work) and the actual job description, then speak your answers out loud and review the feedback.</p>
+  <p class="lede">Rehearse an Infosys project discussion in a free 7-minute Prep Sarthi mock on your phone or computer browser. Practise explaining why a report was wrong and answering a follow-up about your fix. Use one claim from your CV (a list of your education, skills and work) and demonstrate how you checked it.</p>
 
   <div class="note"><p style="margin:0"><b>Independent practice, based on your CV.</b> Prep Sarthi is not affiliated with Infosys. It creates practice questions from your CV and role; it does not reproduce an official interview or predict the questions you will be asked.</p></div>
-<h2>How would you explain a technical problem to a customer?</h2><p><b>Practice example</b> — “I told the store manager that the weekly total included cancelled orders. I showed one cancelled order in the report and explained why the total looked high.”</p><p><b>Follow-up</b> — “How would the manager know the new total was right?”</p><p><b>Feedback</b> — Describe a check the manager could repeat, such as comparing one day’s paid orders with the till receipts.</p><p>Prep Sarthi offers a free 7-minute demo in your browser. In India, ₹99 buys 30 days of mock interviews up to 60 minutes each. <a href="app/">Try the demo with your microphone</a>.</p>
-<h2>Check your actual interview invitation</h2>
-<p>Infosys’s HackWithInfy page describes a coding competition with possible pre-placement interview opportunities. It is one route into Infosys; it does not establish a fixed interview format for every graduate role. <a href="https://www.infosys.com/careers/hackwithinfy.html" rel="noopener">Infosys HackWithInfy</a>.</p>
-<p>Use the invitation for timing, language, location, permitted tools and documents. This practice page does not guarantee a round count, salary, pass mark or selection result.</p>
+<h2>Choose the Infosys route in your invitation</h2>
+<p>The <a href="https://www.infosys.com/careers/power-programmers.html" rel="noopener">Infosys Power Programmers page</a> (checked on 30 December 2026) lists Specialist Programmer among its roles. It sets out this order for that programme.</p>
+<ol>
+  <li>Register through a route such as a campus initiative or referral.</li>
+  <li>Complete coding assessments.</li>
+  <li>Discuss technical problems and write code live with interviewers.</li>
+  <li>If selected, move to an internship, training or a project.</li>
+</ol>
+<p><a href="https://www.infosys.com/careers/hackwithinfy.html" rel="noopener">Infosys HackWithInfy 2026</a> (checked on 30 December 2026) describes a separate competition. An online qualifier comes before an in-person coding contest. That contest gives you a chance at the final and a possible pre-placement interview for roles including Specialist Programmer.</p>
+<p>Neither page sets a fixed HR (human resources) round for all graduates. For a campus interview outside these routes, use your registration email to choose what to practise.</p>
 <h2>What to practise</h2>
-<div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your hiring route</b></td><td>Read the role, test instructions and interview invitation. Campus hiring and competition-based hiring can differ.</td></tr><tr><td><b>Technical discussion</b></td><td>Practise explaining your project decisions, OOP, SQL and the programming skills in the job description.</td></tr><tr><td><b>HR discussion</b></td><td>Prepare an introduction, a specific reason for applying and honest answers about availability and location.</td></tr></tbody></table></div>
-<h3>Explain your project beyond its summary</h3><p>Say what problem you worked on, what you personally built, why you chose that approach and what you would change. Be ready to support any numbers on your CV.</p>
-<h3>Practise a follow-up without starting again</h3><p>If asked for more detail, add a decision, example or test result. Repeating the opening answer does not fill the gap. Use the feedback report to choose one weak answer for your next practice session.</p>
+<div class="tablewrap" role="region" aria-label="Interview preparation checklist" tabindex="0"><table><thead><tr><th>Prepare for</th><th>What to do</th></tr></thead><tbody><tr><td><b>Your hiring route</b></td><td>Read the role, test instructions and interview invitation. Campus hiring and competition-based hiring can differ.</td></tr><tr><td><b>Technical discussion</b></td><td>Practise explaining your project decisions, object-oriented programming (OOP), database queries in SQL and the programming skills in the job description.</td></tr><tr><td><b>HR discussion</b></td><td>Prepare an introduction, a specific reason for applying and honest answers about availability and location.</td></tr></tbody></table></div>
+<h3>Before you practise coding on a call</h3>
+<p>Keep the invitation, your submitted CV and any documents the invite names ready. If the round is online, try the specified editor on your laptop. Check the microphone while typing and make sure you can read the output without moving away from the camera.</p>
+<h2>Technical practice with a sales report</h2>
+<p>These typical questions for this kind of round are our own. Follow one error from a college project through to the fix. Substitute a calculation you have checked yourself.</p>
+<h3>How would you explain a technical problem to a customer?</h3>
+<p>“In our college shop project a classmate played the store manager. I told the store manager that the weekly total included cancelled orders. I showed one cancelled order in the report and explained why the total looked high. I said I would check the other days before sending a corrected figure. I also asked the manager to wait for that check before using the report to plan the next week’s purchases.”</p>
+<p><b>Why they ask</b> — The listener needs to know what the error means for a decision. <b>Common mistake</b> — Starting with the database query and never saying which total is wrong.</p>
+<h3>How would the manager know the new total was right?</h3>
+<p>“I would take a day with just a few sales and compare the paid orders with the till receipts. Suppose the receipts show sales of four and seven notebooks, and an order for three notebooks was cancelled before payment. The old report would show fourteen notebooks sold. The corrected figure should be eleven. I would ask the manager to pick a second day and repeat the check with me using that day’s receipts.”</p>
+<p><b>Why they ask</b> — An independent check gives the customer a way to verify the result. <b>Common mistake</b> — Comparing two screens that both use the same faulty calculation.</p>
+<h3>How would you calculate daily sales in one pass through the orders?</h3>
+<p>“I would start with an empty dictionary. It stores a value against a key. Here the key is the sale date and the value is the total for that date. For each paid order I would add its amount to the running total, starting at zero for a new date. I would skip cancelled orders. I would try two sales on Monday with a Tuesday sale between them to check that the second Monday sale gets added.”</p>
+<p><b>Why they ask</b> — You need to show how a program remembers results as it reads new rows. <b>Common mistake</b> — Assuming that orders always arrive sorted by date.</p>
+<h3>What if the shop needs a row even on a day with no sales?</h3>
+<p>“My first version only created a row when the shop made a sale. That meant a closed day disappeared from the chart. I would now ask for the start and end dates and prepare a row with zero for every day in that range. Then I would add the payments. I would try a week with no orders at all and expect seven rows, each showing zero.”</p>
+<p><b>Why they ask</b> — A small change in the request can change the correct output. <b>Common mistake</b> — Checking only the sum and missing a gap in the chart.</p>
+<h2>HR practice for a first software job</h2>
+<h3>Why are you applying to Infosys for this role?</h3>
+<p>“I picked this opening because the description mentions testing changes as well as writing code. In my college shop project I spent more time checking why a total was wrong than writing the fix. I enjoyed working through it with someone who cared about the final figure. I want to learn how a team decides which checks to repeat before it sends a change to users.”</p>
+<p><b>Why they ask</b> — This connects one duty in the vacancy to your reason for applying. <b>Common mistake</b> — Using this example when the vacancy says nothing about testing.</p>
+<h3>How did you respond when your guide questioned your work?</h3>
+<p>“I had drawn a sales graph with a smooth line across the holidays. My guide asked whether the shop had actually been open. I realised I could not tell from the order file alone. I went back to the student who managed the shop and asked for its opening days. We added a separate label for closed days so the report could distinguish a holiday from a quiet day.”</p>
+<p><b>Why they ask</b> — A question from a reviewer can reveal an assumption you missed. <b>Common mistake</b> — Saying you accept feedback without showing what you changed.</p>
+<h3>How would you learn a programming language you have never used?</h3>
+<p>“I would start with a task where I already know the right answer. For example, I could take the shop’s sample orders and write a small program in the new language to add the paid amounts. I would compare it with my manual total. Next I would ask someone to review how I read the file and handle missing fields. That would give me a specific topic to study next.”</p>
+<p><b>Why they ask</b> — A concrete plan shows how you check what you learn. <b>Common mistake</b> — Offering to finish a whole course before attempting a small task.</p>
+<h3>How to answer after a year or two at work</h3>
+<p>For the feedback question, give a review comment and the check you added. “A colleague spotted that a missing file looked like a day with zero sales. I added a warning and tested the report with the file missing and with a valid empty file.”</p>
+<p>Prep Sarthi offers a free 7-minute demo in your browser. In India, ₹99 buys 30 days of mock interviews up to 60 minutes each. <a href="app/">Try the demo with your microphone</a>.</p>
 <h2>A 20-minute practice plan for Infosys</h2>
-<p>Use your free demo to find one or two answers that need work. This is a suggested practice plan, not an estimate of the employer’s interview duration.</p>
+<p>Allow three minutes to prepare your figures. Use the seven-minute demo to speak and the last ten minutes to check your answers and explain one again to a friend.</p>
   <ol>
     <li>Upload your CV and add the Infosys job description if you have it.</li>
-    <li>Start on your project and the core subjects, and answer as you would in the technical round.</li>
-    <li>When the questions turn personal, let your delivery change with them. Warmer, slower, first person.</li>
-    <li>Have a real answer for why Infosys. One specific thing, not three general ones.</li>
-    <li>Check the report for your words per minute. People speed up when they are uncomfortable, and the HR round is where that shows.</li>
+    <li>Write a small input and expected result on paper. Put the paper aside and talk through your calculation.</li>
+    <li>When the questions turn personal, let your delivery change with them. Give one specific reason for applying.</li>
+    <li>Check the report for your words per minute. Repeat the part where you rushed the figures and let a friend check the sum.</li>
+    <li>For a different coding problem, try the <a href="../guides/infosys-interview-questions-freshers.html">Infosys interview questions for freshers</a> without reading the answers.</li>
   </ol>
 
   <div class="ex-brief ex-prep"><a href="/prep/"><span class="ex-name"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v3 M9 21h6"/></svg>Prep Sarthi</span></a><p>A mock interview that feels like a real interview.</p><small>An interviewer asks questions aloud about your CV and the job. It follows up on your answers and gives you scores and tips.</small></div>
@@ -213,15 +302,16 @@
 <h3>What should I upload?</h3><p>Use the CV you plan to submit and the actual job description, if available. Check that your project details and dates are accurate before starting.</p>
 <h3>What should I do with the feedback?</h3><p>Review the weak answers, check suggested facts against your own experience and practise those answers again. AI feedback can be wrong and is not an employer score.</p>
 <h3>Can I practise for Infosys for free?</h3><p>Yes. Your first Prep Sarthi mock is a free 7-minute demo with your full scored report, with nothing to set up. A paid pass is ₹99 for 30 days of unlimited mock interviews.</p>
-<h2>Official source and scope</h2><p class="sources">Official page checked 24 September 2026: <a href="https://www.infosys.com/careers/hackwithinfy.html" rel="noopener">Infosys HackWithInfy</a>. The preparation advice and example questions are our own. Confirm the requirements in your current invitation; hiring processes can change between roles and drives.</p>
+<h2>Official source and scope</h2><p class="sources">The <a href="https://www.infosys.com/about/esg/reports/2025-26/social-digital-talent.html" rel="noopener">Infosys graduate hiring report for 2025–26</a> (checked on 30 December 2026) describes assessments followed by in-person interviews, then onboarding for roles including Specialist Programmer (SP) and Digital Specialist Engineer (DSE). It gives no separate DSE round order. Check the venue on your own invitation before making travel plans.</p>
 <h2>Keep reading</h2>
   <ul>
     <li><a href="mock-interview-from-resume.html">How to practise a mock interview from your resume</a>, with real setup and feedback screenshots</li>
-    <li><a href="../guides/infosys-interview-questions-freshers.html">Infosys interview questions for freshers</a>, if you want the questions and answers rather than the practice</li>
+    <li><a href="../guides/infosys-interview-questions-freshers.html">Infosys interview questions for freshers</a>, with an example from another college project</li>
+    <li><a href="campus-placement-mock-interview.html">Campus placement mock interview</a>, with a problem to solve aloud and a score sheet for a classmate</li>
     <li><a href="./">How Prep Sarthi works</a>, and what the report card measures</li>
     <li><a href="ai-mock-interview-price-india.html">What AI mock interviews cost in India</a>, with price sources and verification limits</li>
     <li><a href="../guides/">All interview guides</a>: company rounds, self introduction, salary expectations</li>
-    <li><a href="../apply/">ApplySarthi</a>, if you are still looking for the interview</li>
+    <li><a href="../apply/">Apply Sarthi</a>, if you are still looking for the interview</li>
   </ul>
 </article>
 

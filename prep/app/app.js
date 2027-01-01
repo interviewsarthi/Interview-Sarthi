@@ -12,12 +12,12 @@
  */
 
 import { AudioIO } from "./audio.js?v=20261008-bluetooth";
-import { GeminiLive } from "./live.js?v=20261229-hold";
-import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261022-hour";
-import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261022-hour";
+import { GeminiLive } from "./live.js?v=20261231-mic";
+import { buildInterviewerInstructions, interviewerPersona } from "./interviewer.js?v=20261231-topics";
+import { createHearingCheck, createLongInterview, isLongInterview, speechTermsFrom } from "./hour.js?v=20261231-topics";
 import { readDocFile, tidy, guessName } from "./cv.js";
 import { computeMetrics } from "./metrics.js";
-import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261012-models38";
+import { RUBRIC_VERSION, generateReport } from "./report.js?v=20261229-person";
 import { interviewProgress } from "./assessment.js";
 import { assessmentText } from "./assessment-view.js?v=20260923-jd-plan";
 import { reportHtml, wireReport } from "./report-view.js?v=20261001-site";
@@ -27,7 +27,7 @@ import { interviewContext } from "./interview-plan.js";
 import { keyHash, entitlement, entitlementBySession, tick, rememberInvite, rememberSource, requestDemo, requestLiveTest, demoTransport, demoUsed, demoReplace, deviceInvite, session as accountSession, LICENSE_API } from "./billing.js?v=20261212-pack";
 import { initPasses, isIntl, noticeLiveGift, openPasses, priceOf, refreshPasses, renderInvite } from "./pass.js?v=20261212-pack";
 import { Wheel } from "../wheel.js";
-import { MIC_HELP, MIC_DEAD_RMS } from "./miccheck.js";
+import { MIC_HELP, MIC_DEAD_RMS, micRefused } from "./miccheck.js?v=20261231-mic";
 import { beginDiagnostics, diagnosticEvent, errorClass, flushDiagnostics } from './diagnostics.js';
 // Help: report a problem, and the rating under a report. Logic here; screens in support-view.js.
 import { createSupport, recentAttempts } from "./support.js?v=20261021-prephelp";
@@ -38,7 +38,7 @@ import { fillFrom, readProfile, saveFromPrep, saveKey } from "./mysarthi.js?v=20
 import { carryFocus, reportChanges, summarize, trackKey } from "./progress.js";
 import { coachingBrief } from "./coaching.js?v=20261001-faststart";
 import { refreshAnalyses } from "./insights.js?v=20261012-models38";
-import { REDRILL_SECONDS, buildRedrillInstructions, compareAnswers, redrillItem, redrillNotes, redrillProgress, redrillSource } from "./redrill.js?v=20261022-hour";
+import { REDRILL_SECONDS, buildRedrillInstructions, compareAnswers, redrillItem, redrillNotes, redrillProgress, redrillSource } from "./redrill.js?v=20261231-topics";
 
 const $ = (id) => document.getElementById(id);
 // Technical output is available only when support explicitly requests this URL.
@@ -73,7 +73,7 @@ const LOW_FREE_SECONDS = 5 * 60;      // when the pass offer appears during a fr
 
 const S = { cv: "", jd: "", practiceFocus: "role", targetRole: "", targetLevel: "", name: "", language: "English", minutes: 12, voice: "Kore", key: "", hash: "", ent: null, plan: "m" };
 // This build, in the diagnostics timelines and Help reports: compare problems before and after a release by it.
-const RELEASE = "20261229-hold";
+const RELEASE = "20261231-mic";
 let lastScreen = "s-cv";
 let assessmentPlan = null, planPending = null, startController = null;
 let audio = null, live = null, timer = null, startedAt = 0, plannedSeconds = 0, ending = false;
@@ -123,6 +123,8 @@ function show(id) {
 }
 function notice(id, text, cls = "") {
   const el = $(id); el.textContent = text || ""; el.className = "notice " + cls;
+  // Shown out of sight on a phone (below the call card), people pressed Start again and again (Dec 2026).
+  if (cls === "bad" && text && el.getClientRects().length) { el.tabIndex = -1; el.focus({ preventScroll: true }); el.scrollIntoView({ block: "center" }); }
   // A problem on screen can be reported right where it shows; support-view.js styles the button.
   if (cls === "bad" && text && NOTICE_HOOKS[id]) el.append(" ", supportHook(NOTICE_HOOKS[id], id));
 }
@@ -819,7 +821,7 @@ function wireAudio() {
 
 $("start").onclick = () => startInterview();
 
-/* Start, in one step: the microphone, the demo's token and a fresh entitlement side by side,
+/* Start, in one step: the microphone and a fresh entitlement side by side, the demo's token as soon as the microphone is open,
  * then straight into the call, and the interviewer speaks as soon as it is connected. Nothing waits for an
  * interview plan: that is made in the background for the report only (preparePlan), and a microphone that delivers
  * nothing is caught during the call (onSecond) instead of by a mic check first. On 30 Sep 2026 the old sequence,
@@ -859,11 +861,16 @@ async function startInterview() {
     if (muted && phase !== "idle") showMicFix("Your system reports the microphone as muted. Unmute it, then answer out loud.");
   };
   const isDemo = S.ent.kind === "demo", isTest = S.ent.kind === "livetest";
-  if (isDemo || isTest) diagnosticEvent('demo_requested', { stage: isTest ? 'livetest' : 'demo' });
+  const mic = audio.start().then(() => null, (err) => err);
   const [micError, grant, fresh] = await Promise.all([
-    audio.start().then(() => null, (err) => err),
-    // Asked for only now, at Start: a visitor who never presses it never uses one up.
-    isTest ? requestLiveTest() : isDemo ? requestDemo() : null,
+    mic,
+    // Asked for only now, at Start, and only with an open microphone: three presses with a blocked one used the free
+    // interview up without a word spoken (4 and 11 Dec 2026).
+    isDemo || isTest ? mic.then((err) => {
+      if (err || cancelled()) return null;
+      diagnosticEvent('demo_requested', { stage: isTest ? 'livetest' : 'demo' });
+      return isTest ? requestLiveTest() : requestDemo();
+    }) : null,
     // A pass can expire between loading the page and pressing Start. A demo or a test has no key to look up.
     isDemo || isTest || redrill || !S.hash ? S.ent : entitlement(S.hash),
   ]);
@@ -871,7 +878,7 @@ async function startInterview() {
   if (micError) {
     log("mic_error", { error: String(micError) });
     await cancelStart('failed');
-    notice("live-notice", "Microphone not available: " + micError.message + ". Allow the mic for this site and try again.", "bad");
+    notice("live-notice", micRefused(micError, { mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) }), "bad");
     return;
   }
   if (isTest) {
@@ -1010,6 +1017,7 @@ function startCall() {
     notes: redrill ? redrillNotes() : undefined,
     getInterviewProgress: (args) => hour ? hour.progress(currentProgress(), args) : currentProgress(),
     partContext: hour ? hour.partContext : undefined,
+    latinOnly: ["English", "Hinglish"].includes(redrill ? redrill.source.language || S.language : S.language),
     onAudio: (pcm) => !exitCardOpen && !ending && audio && audio.play(pcm),
     onInterrupted: () => audio && audio.clear(),
     onTranscript,
@@ -1224,7 +1232,7 @@ async function endInterview(reason) {
 
 /* The end of a Live Sarthi test: did it work, and how to have it in the real interview. Live's cheapest pass, as
  * license-server src/core.js PLANS "2d" sells it (rupees through Cashfree, dollars through Dodo). */
-const PRICES = {"2d": 149, "30d": 299, "pack": 399, "m30d": 299, "prep": 99, "apply": 99};   // rupee prices, kept by the admin panel
+const PRICES = {"2d": 199, "30d": 399, "pack": 499, "m30d": 399, "prep": 99, "apply": 99};   // rupee prices, kept by the admin panel
 const LIVE_2D = { inr: "Rs " + PRICES["2d"], usd: "$9.99" };
 function showLiveTestDone(elapsed) {
   $("lt-price").textContent = `Passes from ${isIntl() ? LIVE_2D.usd : LIVE_2D.inr} for 2 days.`;
@@ -1253,6 +1261,12 @@ const REPORT_RETRY_SECONDS = (window.__PREP_TEST && window.__PREP_TEST.retrySeco
 const PENDING_REPORT_HOURS = 24;      // older than this the answers are stale, and the pending report is dropped
 const DEMO_REPORT_MINUTES = 55;       // the licence server stops answering a demo's report an hour after its start
 let reportBusyWake = null;            // ends the current wait early: true = try now, false = stop trying
+
+/** When a free Google key can be used again: midnight in California, in this person's own time. */
+function allowanceBack(now = new Date()) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
+  return new Date(now.getTime() + (24 * 60 - h * 60 - m) * 60000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
 
 function rememberPendingReport(job) { store.set("ps_pending_report", JSON.stringify(job)); return job; }
 function makeReportJob(turns, elapsed, usage, purchase = false) {
@@ -1345,11 +1359,13 @@ async function writeReport(turns, elapsed, usage, pending = null) {
     void flushDiagnostics();
     track("mock_fail_report", { demo: !!job.demo, message: String(err && err.message || "").slice(0, 90), busy: !!err.busy });
     waitWheel.stop(); $("report-wait").style.display = "none";
-    if (!err.busy && !err.network) forgetPendingReport();       // waiting would not change this answer
+    if (!err.busy && !err.network && !err.daily) forgetPendingReport();       // waiting would not change this answer
     const reason = err.busy ? "Google's servers are busy: their side, not your microphone or this app."
-      : err.network ? "Google could not be reached from your connection." : escapeHtml(err.message);
-    const keep = err.busy || err.network ? ` It will also be written by itself the next time you open Prep Sarthi on this device${job.demo && !S.key ? " within the hour" : ""}.` : "";
-    $("report").innerHTML = `<div class="card"><h2 style="font-size:28px">${err.busy ? "Google is busy right now" : "The report could not be written"}</h2><p class="muted">${reason}</p><p class="muted">Your answers are kept. Try again now, or download your transcript below.${keep}</p><div class="actions"><button class="pill" id="report-retry">Write my report again</button></div><p class="muted support-hook-row"><button type="button" class="linkink support-hook" data-support="prep_report" data-support-from="report_failed">Report this problem</button></p></div>`;
+      : err.network ? "Google could not be reached from your connection."
+      : err.daily ? (job.demo && !S.key ? "The free allowance for reports is used up right now. This is on our side, not your microphone."
+        : `Today's free allowance of your Google key is used up. It starts again at ${allowanceBack()}, your time.`) : escapeHtml(err.message);
+    const keep = err.busy || err.network || err.daily ? ` It will also be written by itself the next time you open Prep Sarthi on this device${job.demo && !S.key ? " within the hour" : ""}.` : "";
+    $("report").innerHTML = `<div class="card"><h2 style="font-size:28px">${err.busy ? "Google is busy right now" : err.daily ? "Your report has to wait" : "The report could not be written"}</h2><p class="muted">${reason}</p><p class="muted">Your answers are kept. Try again now, or download your transcript below.${keep}</p><div class="actions"><button class="pill" id="report-retry">Write my report again</button></div><p class="muted support-hook-row"><button type="button" class="linkink support-hook" data-support="prep_report" data-support-from="report_failed">Report this problem</button></p></div>`;
     // The same interview again, not a new one: both Hyderabad demos that lost their report on 30 Sep were redone in full.
     // The waiting card keeps a hidden button with the same id, so look inside this card only.
     $("report").querySelector("#report-retry").onclick = () => { track("mock_report_retry", { demo: !!job.demo }); void whileWriting(() => writeReport(turns, elapsed, usage, job)); };

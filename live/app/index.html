@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261224-demo">
+  <link rel="stylesheet" href="./app.css?v=20261231-try">
 </head>
 <body>
 <main id="app">
@@ -214,6 +214,11 @@
       <p class="acct-line" id="acct-cv"></p>
       <p class="acct-line" id="acct-style"></p>
     </div>
+    <div class="try-alone" id="try-alone" hidden>
+      <b>Try it now, without a laptop</b>
+      <p>Tap <b>Start listening</b>. Then say to your phone: <b>“Tell me about yourself.”</b> It answers as if you are the interviewer.</p>
+    </div>
+    <p class="real-title" id="real-title" hidden>In your real interview</p>
     <ul class="checks">
       <li>Interview sound on the <b>laptop's loudspeaker</b>, not earphones</li>
       <li>This phone <b>just below your webcam</b>, screen up, within an arm's length of the speaker</li>
@@ -246,6 +251,7 @@
       <div class="ear" aria-hidden="true">👂</div>
       <h2>Listening for the interviewer…</h2>
       <p>The bar above moves when the phone hears the laptop. An answer appears here when a question is asked.</p>
+      <p class="try-say" id="try-say" hidden>No laptop here? Say to your phone: <b>“Tell me about yourself.”</b></p>
       <p class="hearing" id="hearing"></p>
     </div>
     <div id="cards" aria-live="polite"></div>
@@ -286,6 +292,6 @@
   </section>
 
 </main>
-<script type="module" src="./app.js?v=20261229-line"></script>
+<script type="module" src="./app.js?v=20270102-line"></script>
 </body>
 </html>

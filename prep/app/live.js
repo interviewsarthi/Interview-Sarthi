@@ -19,7 +19,7 @@
  * Google.
  */
 
-import { NOTES } from "./interviewer.js?v=20261022-hour";
+import { NOTES } from "./interviewer.js?v=20261231-topics";
 
 // Two voice models that both answer the free tier. The first is the default; the other takes over when Google
 // retires the first, or when the first keeps failing mid-call (3 and 4 Oct 2026: "Internal error encountered"
@@ -61,25 +61,39 @@ const EARLY_CLOSE_MIN_SECONDS = 90;
  * finished in the middle of an answer and starts to reply; most of these replies it takes back by itself, half a second later
  * (night test, 29 Dec 2026: 84 of 107, the latest after 1.5 s; real calls: 6 in 100 turns). So a reply waits here until the
  * person has been quiet for HOLD_QUIET_S. Taken back meanwhile = nobody heard it. While the voice goes on it waits
- * HOLD_MOST_S at most.
+ * HOLD_LONG_S at most when this room has been quiet lately, because then the voice is theirs (six one-hour tests: 1 to 5 long
+ * answers in an hour were cut after 8 s); else HOLD_MOST_S. A reply that is only a hum when the wait runs out is dropped.
  * A voice is clearly louder than the quietest moments of the last seconds; a fan or a street is not, so they hold nothing. A
  * television can: each time the wait ran out it is half as long the next time, until the room was quiet once. */
-const HOLD_QUIET_S = 1.5, HOLD_MOST_S = 8;
+const HOLD_QUIET_S = 1.5, HOLD_MOST_S = 8, HOLD_LONG_S = 20, ROOM_QUIET_S = 90;
+const AGAIN_S = 1.5;            // another reply, begun this soon after her own question (_holdUnasked)
 /* Google can miss that an answer is over, mostly after it took a reply back (29 Dec 2026: 1 to 3 silences of 10 s in an hour).
  * Not the softest sound for this long and still no reply: tell it that the sound has ended. The next microphone chunk opens the stream again. */
 const PUSH_S = 5;
-/* About once an hour her whole reply was "..." (29 Dec 2026): sound without a word, the turn was over, and both waited
- * for the other until the person spoke up. When the person stays quiet after that, she is asked to go on. */
+/* ... and when that brings nothing either, she is asked in words (3 of 5 such silences lasted 15 s, until the person spoke up). */
+const ASK_AFTER_PUSH_S = 3;
+/* Up to nine times an hour her whole reply was "..." or "hmm" (29 Dec 2026): sound without a word, the turn was over, and both
+ * waited for the other until the person spoke up. When the person stays quiet after that, she is asked to go on. */
 const GO_ON_NOTE = "(App note: your last turn had no words in it, and the candidate is waiting. Respond now to what they said last, in the current interview stage. Never mention this note.)";
+const FINISHED_NOTE = "(App note: the candidate has finished speaking and is waiting for you. Respond now to what they said last, in the current interview stage. Never mention this note.)";
+const wordless = (text) => !/[\p{L}\p{N}]/u.test(text.replace(/<[^>]*>|\{[^}]*\}|\[[^\]]*\]/g, "").replace(/\b(h+m+|m+h*m+|u+h+|u+m+|a+h+|o+h+)\b/gi, ""));
 const TALK_RMS = 0.012, TALK_OVER_FLOOR = 3, FLOOR_CHUNKS = 50;
 
 const CLOSING_RE = /\b(questions?\s+(do\s+you\s+have\s+)?for\s+(me|us)|any\s+(other\s+|more\s+|further\s+)?questions|wrap(ping)?\s+(it\s+)?up|that'?s\s+all\s+(from|for)|thank\s+you\s+for\s+your\s+time|good\s?bye|be\s+in\s+touch)\b/i;
 
 const now = () => performance.now() / 1000;
 
+/* Google's text of the interviewer's voice now and then has one word of another language in an English question ("you had to
+ * consider[Thai word] speed and safety?"): it is left out. In a question about a language it stays. */
+const OTHER = "(?:(?![\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u1eff\\u2100-\\u214f\\uff00-\\uff5e\\u{1d400}-\\u{1d7ff}])\\p{L})";
+const WORD = OTHER + "[^\\s\\u0000-\\u03ff\\u0900-\\u097f\\u1e00-\\u2bff\\u3000-\\u303f\\uff00-\\uff5e]*";      // with its vowel signs and tone marks
+const A_STRAY = new RegExp(OTHER, "u"), STRAY = new RegExp(`(?<=[A-Za-z0-9,.;:!?])[ \\t]*${WORD}(?:,?[ \\t]+${WORD}){0,2}(?=[\\s,.;:!?]|$)`, "gu");
+const NAMES_A_LANGUAGE = /\b(?:arabic|urdu|persian|farsi|hebrew|chinese|mandarin|cantonese|japanese|korean|russian|ukrainian|thai|bengali|bangla|tamil|telugu|kannada|malayalam|gujarati|punjabi|marathi|odia|assamese|nepali|sinhala|burmese|khmer|lao|georgian|armenian|amharic|translat\w*|alphabet|script|unicode|character)\b/i;
+export const withoutStrays = (text) => (!A_STRAY.test(text) || NAMES_A_LANGUAGE.test(text) ? text : text.replace(STRAY, ""));
+
 export class Transcript {
   /* Ordered utterances: {who: "interviewer"|"candidate", text, start, end, interrupted}. */
-  constructor() { this.items = []; this.open = { interviewer: null, candidate: null }; this.justClosed = null; }
+  constructor(latinOnly = false) { this.items = []; this.open = { interviewer: null, candidate: null }; this.justClosed = null; this.latinOnly = latinOnly; }
 
   append(who, piece, t) {
     let u = this.open[who];
@@ -99,7 +113,7 @@ export class Transcript {
 
   close(who, { interrupted = false } = {}) {
     const u = this.open[who];
-    if (u) { u.interrupted = interrupted; u.text = u.text.replace(/\s+/g, " ").trim(); }
+    if (u) { u.interrupted = interrupted; u.text = u.text.replace(/\s+/g, " ").trim(); if (this.latinOnly && who === "interviewer") u.text = withoutStrays(u.text); }
     this.open[who] = null;
     return u;
   }
@@ -136,6 +150,7 @@ export class GeminiLive {
    * @param {function} [o.onNotice]      (text) => void   human-readable
    * @param {function} [o.onEvent]       (name, data) => void   diagnostics
    * @param {{opening?:string, reconnect?:string}} [o.notes]  replaces the full interview's stage notes (a re-answer call)
+   * @param {boolean} [o.latinOnly]      an interview in English or Hinglish: a stray word of another script is left out of the text
    * @param {function} [o.partContext]   () => short context for a planned part switch (the 60-minute interview, hour.js)
    */
   constructor(o) {
@@ -151,7 +166,7 @@ export class GeminiLive {
     this.onAudio = o.onAudio; this.onInterrupted = o.onInterrupted; this.onTranscript = o.onTranscript;
     this.onStatus = o.onStatus; this.onNotice = o.onNotice; this.onEvent = o.onEvent;
 
-    this.transcript = new Transcript();
+    this.transcript = new Transcript(!!o.latinOnly);
     this.usage = {};
     this._usageMessages = 0;
     this.ws = null;
@@ -192,9 +207,12 @@ export class GeminiLive {
     this._lastTalk = -Infinity;     // the person was clearly speaking
     this._replying = false;         // the interviewer's reply has begun to arrive
     this._held = null;              // a reply that waits until they are done: { since, parts }
-    this._holdMost = HOLD_MOST_S;
+    this._holdMost = HOLD_LONG_S;
+    this._roomQuietAt = -Infinity;  // nobody spoke for HOLD_QUIET_S, she neither
     this._takenBack = false;        // ... and was taken back: the done signal that follows belongs to it
+    this._questionAt = null;        // when her question was over, until somebody answers (AGAIN_S)
     this._pushed = false;           // PUSH_S: once for each answer
+    this._pushedAt = null;          // ... and when; null = asked in words already, or not pushed
     this._herEnd = 0;               // when she was last heard: a push needs an answer after it, not only quiet
     this._wordlessAt = null;        // when her reply without a word was over (GO_ON_NOTE)
     this._askedAt = 0;              // the last note that asked for a reply
@@ -246,6 +264,7 @@ export class GeminiLive {
     this._lastMicAt = t; this._audioEnded = false;
     this._levels.push(rms); if (this._levels.length > FLOOR_CHUNKS) this._levels.shift();
     if (rms >= TALK_RMS && rms >= TALK_OVER_FLOOR * [...this._levels].sort((a, b) => a - b)[Math.floor(this._levels.length / 10)]) this._lastTalk = t;
+    if (!this._playing && t - Math.max(this._lastTalk, this._herEnd, this._connectedAt || 0) >= HOLD_QUIET_S) this._roomQuietAt = t;
     if (this._held) this._holdOver(t);
     if (rms >= VOICE_RMS) {
       this._lastVoiced = t;
@@ -454,8 +473,16 @@ export class GeminiLive {
     if (this._held) this._holdOver(t);
     if (this._replyPendingAt !== null && !this._pushed && !this._modelSpeaking && !this._playing && !this._audioEnded
         && this._lastTalk > Math.max(this._herEnd, this._lastOutput) && t - Math.max(this._lastVoiced, this._askedAt) >= PUSH_S) {
-      this._pushed = true;
+      this._pushed = true; this._pushedAt = t;
       if (this._sendJson({ realtimeInput: { audioStreamEnd: true } })) this._event("reply_pushed", { quiet_s: Math.round((t - this._lastVoiced) * 10) / 10 });
+    }
+    if (this._pushedAt !== null && (this._lastVoiced > this._pushedAt || this._modelSpeaking || this._playing)) {
+      if (this._lastTalk > this._pushedAt) this._pushed = false;         // they went on after a long pause: their end counts anew
+      this._pushedAt = null;
+    }
+    if (this._pushedAt !== null && t - this._pushedAt >= ASK_AFTER_PUSH_S) {
+      this._pushedAt = null;
+      if (this.sendText(FINISHED_NOTE)) this._event("reply_asked", { quiet_s: Math.round((t - this._lastVoiced) * 10) / 10 });
     }
     if (this._wordlessAt !== null && this._replyPendingAt === null && !this._modelSpeaking && !this._playing
         && t - this._lastVoiced >= PUSH_S && t - this._wordlessAt >= 1.5) {
@@ -638,12 +665,13 @@ export class GeminiLive {
 
     const heard = content.inputTranscription && content.inputTranscription.text;
     if (heard) {
+      this._questionAt = null;
       this._append("candidate", heard, t);
       if (!this._modelSpeaking && !this._playing) this._replyPendingAt = t;
     }
 
     const said = content.outputTranscription && content.outputTranscription.text;
-    if (said) this._reply(t, () => this._append("interviewer", said, this._now()));
+    if (said) { this._reply(t, () => this._append("interviewer", said, this._now())); if (this._held) this._held.text += said; }
 
     const parts = (content.modelTurn && content.modelTurn.parts) || [];
     for (const part of parts) {
@@ -676,37 +704,55 @@ export class GeminiLive {
       return;
     }
     if (content.turnComplete && this._takenBack) this._takenBack = false;
-    else if (content.turnComplete) this._reply(t, () => this._replyDone(this._now()), false);
+    else if (content.turnComplete) { if (this._held) this._held.done = true; this._reply(t, () => this._replyDone(this._now()), false); }
   }
 
   /* One piece of the interviewer's reply: now, or when the person has finished speaking. */
   _reply(t, piece, first = true) {
     if (first && !this._held && !this._replying) {
       this._replying = true; this._takenBack = false;
-      if (!this._playing && t - this._lastTalk < HOLD_QUIET_S) this._held = { since: t, parts: [] };
+      if (this._questionAt !== null && t - this._questionAt <= AGAIN_S && Math.max(this._askedAt, this._lastTalk) < this._questionAt) this._held = { since: t, parts: [], text: "", done: false, unasked: true };
+      else if (!this._playing && t - this._lastTalk < HOLD_QUIET_S) this._held = { since: t, parts: [], text: "", done: false,
+        most: t - this._roomQuietAt <= ROOM_QUIET_S ? this._holdMost : Math.min(HOLD_MOST_S, this._holdMost) };
     }
     if (this._held) this._held.parts.push(piece); else piece();
   }
 
   _holdOver(t) {
-    const { since, parts } = this._held, quiet = t - this._lastTalk >= HOLD_QUIET_S;
-    if (!quiet && t - since < this._holdMost) return;
-    this._holdMost = quiet ? HOLD_MOST_S : Math.max(HOLD_QUIET_S + 0.5, this._holdMost / 2);      // long enough to notice quiet again
+    if (this._held.unasked) return this._holdUnasked(t);
+    const { since, parts, text, done, most } = this._held, quiet = t - this._lastTalk >= HOLD_QUIET_S;
+    if (!quiet && t - since < most) return;
+    if (!quiet && done && wordless(text)) {
+      this._event("reply_held", { reason: "cancelled", delay_ms: Math.round((t - since) * 1000) });
+      this._held = null; this._modelSpeaking = this._replying = false; return;
+    }
+    this._holdMost = quiet ? HOLD_LONG_S : most > HOLD_MOST_S ? HOLD_MOST_S : Math.max(HOLD_QUIET_S + 0.5, most / 2);      // long enough to notice quiet again
     this._event("reply_held", { reason: quiet ? "quiet" : "timeout", delay_ms: Math.round((t - since) * 1000) });
     this._held = null;
     for (const piece of parts) piece();
   }
 
+  /* She has asked a question, nobody has said a word, the app has not asked for anything, and another reply comes: now and then a note
+   * for her next turn sets the model off. In 9 hours of test interviews (29 Dec 2026) that was never of use: the same question again,
+   * "...", or an answer to her own question. It is not played, and the person has the floor. */
+  _holdUnasked(t) {
+    const { since, done } = this._held;
+    if (!done && t - this._lastOutput < ANSWER_SETTLE_SECONDS) return;
+    this._event("reply_held", { reason: "skipped", delay_ms: Math.round((t - since) * 1000) });
+    this._held = null; this._takenBack = !done; this._modelSpeaking = this._replying = false;
+  }
+
   _replyDone(t) {
     this._settledAt = null;
     this._modelSpeaking = this._replying = false;
-    this._herEnd = t;
     this._trimUnspoken(); const u = this.transcript.close("interviewer");
+    if (u) this._herEnd = t;                   // a turn without a word from her: they paused, or she owes a reply (the push below)
+    this._questionAt = u && !u.interrupted && u.text.includes("?") ? t : null;
     if (u && this.onTranscript) this.onTranscript(u, true);
     const c = this.transcript.close("candidate");
     if (c && this.onTranscript) this.onTranscript(c, true);
     this._event("turn_complete", {});
-    if (u && !u.interrupted && !/[\p{L}\p{N}]/u.test(u.text)) this._wordlessAt = t;
+    if (u && !u.interrupted && wordless(u.text)) this._wordlessAt = t;
     if (u) this._nudgeIfClosingEarly(u.text, t);
   }
 

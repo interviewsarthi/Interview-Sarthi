@@ -1,0 +1,16 @@
+Fictional sample CV · For rehearsal only
+Imran Shaikh
+BCA graduate · Junior software tester · Nagpur
+
+Education
+- Bachelor of Computer Applications, 2026. Wrote small programs to compare dates in a college lab.
+
+College festival pass form · February 2026
+- Wrote six checks for a festival pass form used in a class exercise.
+- Found that the form rejected a one-day pass even though our brief allowed it.
+
+Skills in practice
+- Sent my project partner the dates, a picture of the error and the steps to repeat it.
+- Repeated all six checks after my partner changed the date rule. All six gave the expected result.
+
+Class mock interview only. All personal details and work examples are invented. Do not submit this CV.
