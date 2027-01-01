@@ -2,7 +2,7 @@
 
 import { API, post, promptBody } from "./api.js?v=20261224-demo";
 import { stripAnswerPrefix, parseAnswer, looksCutShort, wantsCode, parseCode, rewriteTo } from "./protocol.js?v=20261226-models";
-import { PIECES_MAX, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20261227-same";
+import { PIECES_MAX, saidAgain, clearlyNew, followupKind, addsNothing, readsAloud } from "./thread.js?v=20270102-again";
 
 const TOKEN_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const ONE_WORD_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
@@ -441,7 +441,7 @@ export class PhoneLive {
    * and 2 of 13 real questions were taken for the candidate's (27 Dec 2026): a clear question is looked at once more. */
   _notAnswered(text) {
     this._candidateSaid(text);
-    if (!/\?["')\s]*$/.test(text) || words(text) < 5 || this._readingAloud(text)) return;
+    if (!/\?["')\s]*$/.test(text) || words(text) < 5 || this._readingAloud(text) || this._askedAlready(text)) return;
     const card = { id: Math.random().toString(36).slice(2), question: text, text: "", started: Date.now(), state: "continuing", whole: true, shown: false };
     this._event("question_checked", { heard_words: words(text) });
     this._continue(card);
@@ -497,6 +497,9 @@ export class PhoneLive {
     this.backup = null;
     this.heard = next ? more : "";
   }
+
+  /* The candidate says the question once more, to think: its answer is on the screen. */
+  _askedAlready(text) { return this.cards.slice(0, 2).some((c) => c.text && saidAgain(text, { parts: [c.question], chases: [] })); }
 
   /* The candidate reading an answer on the screen aloud is heard too: that is not a question. */
   _readingAloud(text) { return this.cards.slice(0, 2).some((c) => c.text && readsAloud(text, c.text)); }
