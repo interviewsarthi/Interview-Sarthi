@@ -48,6 +48,9 @@ const READ_NOW = "CONTEXT ONLY, no reply: the candidate's full answer to the las
 const WRITE_REST_S = 60, WRITE_REST_MOST_S = 600, WRITE_ASKS = 3;
 const OPEN_LEAST_S = 2.5, OPEN_MOST_S = 7, READ_WORDS_S = 3;       // the first sentence is read aloud at 3 words a second at most: the rest has that long
 const WRITE_LATES = 3, WRITE_LATE_REST_S = 180;      // this many in a row came too late: left alone this long, then one try (text_writes.py)
+/* A story is asked for and the setup holds an own mistake: the answer starts with the written words. */
+const A_STORY = /\bdisagree|\bconflicts?\b|\bargu(?:ed|ments?)\b|\bclash(?:ed|es)?\b|\bdifferences? of opinion\b|\b(?:tell|describe|share|give|walk|talk)\b.{0,30}\b(?:time|situation|example|instance|occasion)\b/i;
+const OWN_MISTAKE = /mistake|weakness|failure|failed|galti|kamzori|गलती|ग़लती|कमजोरी|कमज़ोरी/i;
 const VOICED = 0.006;
 const MAX_CARDS = 12;
 const MEMORY_MAX = 60;
@@ -670,8 +673,9 @@ export class PhoneLive {
   /* The voice model has begun to answer: something was asked. */
   async _write(turn, opening = "") {
     const card = turn.card, ac = new AbortController(), t0 = now(), was = turn.writer || {};
+    const whole = turn.wentOn || (A_STORY.test(card.question) && OWN_MISTAKE.test(this.setupOf().stories || ""));
     const w = turn.writer = { said: opening ? was.said : "", ended: opening ? was.ended : "", firstAt: 0, asks: (was.asks || 0) + (opening ? 0 : 1), ac,
-      opens: !opening && this.rules.open_words > 0 && !turn.wentOn, shown: Boolean(opening) };
+      opens: !opening && this.rules.open_words > 0 && !whole, shown: Boolean(opening) };
     const mine = () => turn.writer === w;
     const put = () => { card.whole = false; card.shown = true; if (!card.hidden && !this.cards.includes(card)) this._show(card); this._render(); };
     const voice = (why) => {                      // the voice model's own answer, as without the rule
@@ -686,7 +690,7 @@ export class PhoneLive {
     w.voice = voice;
     if (w.opens) return;                       // asked when its first sentence is whole
     w.timer = setTimeout(() => voice("late"), opening ? Math.max(OPEN_LEAST_S, Math.min(OPEN_MOST_S, words(opening) / READ_WORDS_S)) * 1000
-      : Math.max(500, (this.rules.write_s * (turn.wentOn ? 2 : 1) - (t0 - turn.startedAt)) * 1000));      // a pause inside it: twice the time (engine.py _realtime_write)
+      : Math.max(500, (this.rules.write_s * (whole ? 2 : 1) - (t0 - turn.startedAt)) * 1000));      // a pause inside it: twice the time (engine.py _realtime_write)
     const s = this.setupOf();
     const body = { ...promptBody(s), session_id: this.session.id, session_token: this.session.token, kind: opening ? "continue" : "complete", first: true, paused: Boolean(turn.wentOn),
       question: card.question, partial: opening, earlier: this.memory.slice(-3).map((x) => x.a), context: this.lines.slice(-12) };
