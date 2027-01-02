@@ -1,7 +1,7 @@
 {
   "latest": "1.0.45",
-  "app_latest": "1.0.56",
-  "note": "Use Live on your phone by scanning a QR code. Add the job description and your own example answers from a file. Your answer now stays on screen, and you get a short debrief after each interview.",
+  "app_latest": "1.0.59",
+  "note": "Answers sound more like a person talking, and the first words come quickly. A question asked with a pause in it gets one full answer. Home shows the time left on your pass. Your setup, CV and pass stay as they are.",
   "url": "https://interviewsarthi.com/#download",
   "products": {
     "pack": {
