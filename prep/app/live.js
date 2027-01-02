@@ -39,6 +39,7 @@ const REPLY_TIMEOUT_SECONDS = 15;
 // 3.8 can send its done signal 8-20 s after its last audio (Live Sarthi, 11 Oct 2026). A finished sentence and this
 // much quiet ends the turn, instead of 15 s of "still speaking" that ignores the candidate and then reconnects.
 const ANSWER_SETTLE_SECONDS = 3;
+const SENTENCE_END = /[.?!।]["')\]]*\s*$/;
 // Only before the first connection: a call that has never connected says so and lets the page offer a way out.
 // Once the interview is running it keeps trying, as the desktop app does: ending it would lose the interview.
 const MAX_RETRIES = 5;
@@ -62,7 +63,7 @@ const EARLY_CLOSE_MIN_SECONDS = 90;
  * (night test, 29 Dec 2026: 84 of 107, the latest after 1.5 s; real calls: 6 in 100 turns). So a reply waits here until the
  * person has been quiet for HOLD_QUIET_S. Taken back meanwhile = nobody heard it. While the voice goes on it waits
  * HOLD_LONG_S at most when this room has been quiet lately, because then the voice is theirs (six one-hour tests: 1 to 5 long
- * answers in an hour were cut after 8 s); else HOLD_MOST_S. A reply that is only a hum when the wait runs out is dropped.
+ * answers in an hour were cut after 8 s), and then it is dropped; else HOLD_MOST_S, and then it is heard. Only a hum: dropped.
  * A voice is clearly louder than the quietest moments of the last seconds; a fan or a street is not, so they hold nothing. A
  * television can: each time the wait ran out it is half as long the next time, until the room was quiet once. */
 const HOLD_QUIET_S = 1.5, HOLD_MOST_S = 8, HOLD_LONG_S = 20, ROOM_QUIET_S = 90;
@@ -500,13 +501,13 @@ export class GeminiLive {
     }
     if (this._modelSpeaking && !this._playing && t - this._lastOutput >= ANSWER_SETTLE_SECONDS) {
       const open = this.transcript.open.interviewer;
-      if (open && /[.?!।]["')\]]*\s*$/.test(open.text)) { this._settle(t); return; }
+      if (open && SENTENCE_END.test(open.text)) { this._settle(t); return; }
     }
     // A short answer followed by silence used to fall outside the old
     // "voiced in the last ten seconds" test, leaving the visitor waiting forever.
     const waiting = this._replyPendingAt !== null && t - this._replyPendingAt >= REPLY_TIMEOUT_SECONDS;
     const cutOff = this._modelSpeaking && t - this._lastOutput >= REPLY_TIMEOUT_SECONDS;
-    if (!this._playing && (waiting || cutOff)) {
+    if (!this._playing && !this._held && (waiting || cutOff)) {      // a reply that waits for the person to finish is no stall
       this._event("stall_detected", { silentFor: Math.round(t - (this._replyPendingAt ?? this._lastOutput)) });
       // A silent generation can also be stuck in the resumable server session.
       // Rebuild it from the transcript instead of resuming that stuck state.
@@ -721,10 +722,16 @@ export class GeminiLive {
   _holdOver(t) {
     if (this._held.unasked) return this._holdUnasked(t);
     const { since, parts, text, done, most } = this._held, quiet = t - this._lastTalk >= HOLD_QUIET_S;
-    if (!quiet && t - since < most) return;
-    if (!quiet && done && wordless(text)) {
+    // Google streams faster than it speaks: a reply that stopped in the middle of a sentence will not go on. Nobody hears the piece.
+    const stopped = !done && t - this._lastOutput >= ANSWER_SETTLE_SECONDS && !SENTENCE_END.test(text);
+    if (!quiet && !stopped && t - since < most) return;
+    const theirs = most > HOLD_MOST_S;       // the room was quiet: the voice that still goes on is the person's, and this reply is out of date
+    if (stopped || (!quiet && (theirs || (done && wordless(text))))) {
       this._event("reply_held", { reason: "cancelled", delay_ms: Math.round((t - since) * 1000) });
-      this._held = null; this._modelSpeaking = this._replying = false; return;
+      this._held = null; this._takenBack = !done; this._modelSpeaking = this._replying = false;
+      if (!stopped && theirs) this._holdMost = HOLD_MOST_S;      // once: should it be a noise after all, the next reply is heard after HOLD_MOST_S
+      if (!done || theirs) this._replyPendingAt = t;
+      return;
     }
     this._holdMost = quiet ? HOLD_LONG_S : most > HOLD_MOST_S ? HOLD_MOST_S : Math.max(HOLD_QUIET_S + 0.5, most / 2);      // long enough to notice quiet again
     this._event("reply_held", { reason: quiet ? "quiet" : "timeout", delay_ms: Math.round((t - since) * 1000) });
