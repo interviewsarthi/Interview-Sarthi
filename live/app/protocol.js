@@ -87,18 +87,31 @@ function dropLeadTags(text) {
 const CODE_FIRST = /^\s*```[a-zA-Z0-9_+#-]*[ \t]*\n(?!\s*(?:NO[_ ]ANSWER|ANSWER\s*:))/i, ONLY_CODE = "I'd write it like this:";
 const unwrap = (t) => (CODE_FIRST.test(t) ? t.trimStart() : t.replace(/^[`"' ]+/, ""));
 
+/* What the voice model notes for itself instead of saying it: "<no speech>{pause} Uh, during my ..."; and the form of its own notes copied in
+ * front of the answer: "Q: Why do you ...? -> I've built ..." (answer_protocol.py without_notes, _ASKED_AGAIN). */
+const NOTE = "(?:no[ _-]?speech(?: detected)?|(?:background )?noise|silence|(?:short |long )?pause|breath(?:s|es|ing|e)?|sigh(?:s|ing)?|laugh(?:s|ter|ing)?|chuckles?|coughs?|clears throat|inaudible|hesitat(?:es|ion))";
+const STAGE_NOTE = new RegExp(`[ \\t]{0,3}(?:<\\s*${NOTE}\\s*/?>|\\{\\s*${NOTE}\\s*\\})(?=([ \\t]*)([.,;:!?]?))`, "gi");
+const ASKED_AGAIN = /^((?:\s*\[+\s*made[\s-]*up[^\[\]]*\]+\s*:?)?)\s*(?:\**Q(?:uestion)?\s*:[^\n]{3,500}?|[^\n?.!]{3,300}\?)\s*\**(?:->|\u2192)\s*/i;
+const ASKED_AGAIN_YET = /^(?:\s*\[+\s*made[\s-]*up[^\[\]]*\]+\s*:?)?\s*\**Q(?:uestion)?\s*:[^\n]{0,500}$/i;
+export function withoutNotes(text) {
+  const t = String(text || "");
+  if (!/[<{]/.test(t) || t.search(STAGE_NOTE) < 0) return t;
+  return t.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p) => (p.startsWith("`") ? p : p.replace(STAGE_NOTE, (m, space, mark, at) => (mark || space || !p.slice(0, at).trim() ? "" : " ")))).join("");
+}
+
 /** Streaming: null while the verdict is unknown, "" for NO_ANSWER, otherwise the visible answer so far. */
 export function stripAnswerPrefix(partial) {
-  const [rest, unknown] = dropLeadTags(unwrap(String(partial || "").trimStart()));
+  const said = withoutNotes(partial), [rest, unknown] = dropLeadTags(unwrap(said.trimStart()));
   if (unknown) return null;  // "<speak": a tag still arriving, nothing to show yet
   const cleaned = unwrap(rest.trimStart());
   const probe = cleaned.toUpperCase();
   if (probe.startsWith("NO_ANSWER") || probe.startsWith("NO ANSWER")) return "";
-  const shown = probe.startsWith("ANSWER:") ? unwrap(cleaned.slice(7).trimStart()) : cleaned;
-  if (ONLY_MARKS.test(shown)) return null;
+  let shown = probe.startsWith("ANSWER:") ? unwrap(cleaned.slice(7).trimStart()) : cleaned;
+  if (ONLY_MARKS.test(shown) || (ASKED_AGAIN_YET.test(shown) && !ASKED_AGAIN.test(shown))) return null;
+  shown = shown.replace(ASKED_AGAIN, "$1");
   if (probe.startsWith("ANSWER:")) return shown || null;
   if (probe.length < 9 && ("NO_ANSWER".startsWith(probe) || "ANSWER:".startsWith(probe))) return null;
-  return cleaned;
+  return shown;
 }
 
 /* A mark opened in front of plain words and never closed: the voice model began it and the text model finished the sentence
@@ -111,10 +124,11 @@ const plainSigns = (t) => t.replace(/\{\{([\p{L}\p{N}][^{}\n`]{0,58}[\p{L}\p{N})
 
 /** The parts of an answer for the card: words, the made-up label, sentences to defend, code. null = no answer. */
 export function parseAnswer(text) {
-  let cleaned = unwrap(dropLeadTags(unwrap(String(text || "").trim()))[0].trim());
+  let cleaned = unwrap(dropLeadTags(unwrap(withoutNotes(text).trim()))[0].trim());
   const probe = cleaned.toUpperCase();
   if (!cleaned || probe.startsWith("NO_ANSWER") || probe.startsWith("NO ANSWER")) return null;
   if (probe.startsWith("ANSWER:")) cleaned = unwrap(cleaned.slice(7).trim());
+  cleaned = cleaned.replace(ASKED_AGAIN, "$1");
   if (!HAS_LETTERS.test(cleaned.replace(JUNK, ""))) return null;
   let madeUp;
   [madeUp, cleaned] = splitMadeUp(cleaned);
