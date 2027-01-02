@@ -39,6 +39,7 @@ const REPLY_TIMEOUT_SECONDS = 15;
 // 3.8 can send its done signal 8-20 s after its last audio (Live Sarthi, 11 Oct 2026). A finished sentence and this
 // much quiet ends the turn, instead of 15 s of "still speaking" that ignores the candidate and then reconnects.
 const ANSWER_SETTLE_SECONDS = 3;
+const SENTENCE_END = /[.?!।]["')\]]*\s*$/;
 // Only before the first connection: a call that has never connected says so and lets the page offer a way out.
 // Once the interview is running it keeps trying, as the desktop app does: ending it would lose the interview.
 const MAX_RETRIES = 5;
@@ -500,7 +501,7 @@ export class GeminiLive {
     }
     if (this._modelSpeaking && !this._playing && t - this._lastOutput >= ANSWER_SETTLE_SECONDS) {
       const open = this.transcript.open.interviewer;
-      if (open && /[.?!।]["')\]]*\s*$/.test(open.text)) { this._settle(t); return; }
+      if (open && SENTENCE_END.test(open.text)) { this._settle(t); return; }
     }
     // A short answer followed by silence used to fall outside the old
     // "voiced in the last ten seconds" test, leaving the visitor waiting forever.
@@ -721,12 +722,15 @@ export class GeminiLive {
   _holdOver(t) {
     if (this._held.unasked) return this._holdUnasked(t);
     const { since, parts, text, done, most } = this._held, quiet = t - this._lastTalk >= HOLD_QUIET_S;
-    if (!quiet && t - since < most) return;
+    // Google streams faster than it speaks: a reply that stopped in the middle of a sentence will not go on. Nobody hears the piece.
+    const stopped = !done && t - this._lastOutput >= ANSWER_SETTLE_SECONDS && !SENTENCE_END.test(text);
+    if (!quiet && !stopped && t - since < most) return;
     const theirs = most > HOLD_MOST_S;       // the room was quiet: the voice that still goes on is the person's, and this reply is out of date
-    if (!quiet && (theirs || (done && wordless(text)))) {
+    if (stopped || (!quiet && (theirs || (done && wordless(text))))) {
       this._event("reply_held", { reason: "cancelled", delay_ms: Math.round((t - since) * 1000) });
       this._held = null; this._takenBack = !done; this._modelSpeaking = this._replying = false;
-      if (theirs) { this._holdMost = HOLD_MOST_S; this._replyPendingAt = t; }      // once: should it be a noise after all, the next reply is heard after HOLD_MOST_S
+      if (!stopped && theirs) this._holdMost = HOLD_MOST_S;      // once: should it be a noise after all, the next reply is heard after HOLD_MOST_S
+      if (!done || theirs) this._replyPendingAt = t;
       return;
     }
     this._holdMost = quiet ? HOLD_LONG_S : most > HOLD_MOST_S ? HOLD_MOST_S : Math.max(HOLD_QUIET_S + 0.5, most / 2);      // long enough to notice quiet again
