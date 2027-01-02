@@ -119,6 +119,23 @@ export function addsNothing(answer, thread) {
   return said.size > 0 && thread.answers.slice(-3).some((a) => shared(said, meaning(a)).length / said.size >= FOLLOWUP_SAME);
 }
 
+/* Said around a question that is asked again: "Sorry, let me ask again: why do you want to leave?" (engine.py _said_again). */
+const ASKS_AGAIN = new Set(("a an the so and but or then ok okay right now well yes yeah sorry please again hello hi um uh just i me my you can "
+  + "could hear said was asking ask repeat question let").split(" "));
+const SAID_AGAIN = 0.6;                // ... with this much of the first one's words in it, and no new word
+const LONG = { s: " is", re: " are", ve: " have", ll: " will", d: " would" };
+const everyWord = (text) => new Set(String(text).toLowerCase().replace(/\u2019/g, "'").replace(/n't(?![\p{L}\p{N}_])/gu, " not")
+  .replace(/'(s|re|ve|ll|d)(?![\p{L}\p{N}_])/gu, (_, end) => LONG[end]).match(/[^\s.,;:!?…–—।"()]+/g) || []);
+
+/** The same question in the same words, whole or nearly. One new word makes it another question. */
+export function saidAgain(question, thread) {
+  const mine = everyWord(question);
+  return [...thread.parts, thread.parts.join(" "), ...thread.chases.slice(-1)].some((text) => {
+    const first = everyWord(text), point = [...first].filter((w) => !ASKS_AGAIN.has(w)), both = point.filter((w) => mine.has(w));
+    return both.length >= 2 && both.length >= SAID_AGAIN * point.length && [...mine].every((w) => first.has(w) || ASKS_AGAIN.has(w));
+  });
+}
+
 const CUES = new Set("how why what which when where who said mentioned kaise kyun kya".split(" "));
 
 /** Is this the answer on the screen, read aloud? Most of its words come in the same order in one stretch of the answer, as heard
